@@ -87,8 +87,8 @@ export const MODULOS: Modulo[] = [
     resumo: 'Transmissores, manômetros, selos diafragma e instalação.',
     trilha: 'medicao',
     icone: 'pressao',
-    status: 'planejado',
-    topicos: ['Unidades e referências', 'Transmissores de pressão', 'Manifolds e tomadas', 'Calibração'],
+    status: 'disponivel',
+    topicos: ['Unidades e referências, com conversor', 'Manômetros, transmissores e selos diafragma', 'Tomadas, linhas de impulso e manifolds', 'Calibração: as found e as left', 'Práticas: manifold de 3 vias e bancada de calibração', 'Quiz com correção explicada'],
   },
   {
     id: 'nivel',
