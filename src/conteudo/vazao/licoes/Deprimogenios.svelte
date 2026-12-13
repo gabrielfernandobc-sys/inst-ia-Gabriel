@@ -1,6 +1,8 @@
 <script lang="ts">
   import Destaque from '../../../components/aula/Destaque.svelte'
   import Tag from '../../../components/aula/Tag.svelte'
+  import Figura from '../../../components/aula/Figura.svelte'
+  import FiguraOrificio from '../figuras/FiguraOrificio.svelte'
 </script>
 
 <p>
@@ -22,6 +24,10 @@
   <li>É preciso <strong>extrair a raiz quadrada</strong> (no transmissor ou no SDCD) para ter um sinal linear de vazão.</li>
   <li>A <strong>rangeabilidade</strong> fica em torno de 3:1 a 4:1. Abaixo de ~25–30% da vazão máxima, a exatidão piora muito.</li>
 </ul>
+
+<Figura legenda="O jato se estreita depois da placa (vena contracta). A diferença de pressão entre as tomadas H e L dá a vazão.">
+  <div class="fig-anim"><FiguraOrificio /></div>
+</Figura>
 
 <h3>A malha típica</h3>
 <p>

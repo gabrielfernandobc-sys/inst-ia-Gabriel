@@ -1,5 +1,7 @@
 <script lang="ts">
   import Destaque from '../../../components/aula/Destaque.svelte'
+  import Figura from '../../../components/aula/Figura.svelte'
+  import FiguraTomadaFluidos from '../figuras/FiguraTomadaFluidos.svelte'
 </script>
 
 <p>
@@ -18,6 +20,10 @@
     </tbody>
   </table>
 </div>
+
+<Figura legenda="A linha de impulso deve ter só a fase medida: o condensado e as bolhas voltam sozinhos para o processo.">
+  <div class="fig-anim"><FiguraTomadaFluidos /></div>
+</Figura>
 
 <h3>Manifolds</h3>
 <ul>

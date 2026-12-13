@@ -1,6 +1,8 @@
 <script lang="ts">
   import Destaque from '../../../components/aula/Destaque.svelte'
   import Tag from '../../../components/aula/Tag.svelte'
+  import Figura from '../../../components/aula/Figura.svelte'
+  import FiguraCascata from '../figuras/FiguraCascata.svelte'
 </script>
 
 <p>Uma malha simples resolve a maioria dos casos. Para os outros, existem estratégias que combinam controladores.</p>
@@ -13,6 +15,10 @@
   temperatura.
 </p>
 <p>Regra: o escravo precisa ser bem mais rápido que o mestre, e é sintonizado primeiro.</p>
+
+<Figura legenda="Cascata no forno: o escravo (FIC) corrige a queda de pressão do gás antes que a temperatura sinta.">
+  <div class="fig-anim"><FiguraCascata /></div>
+</Figura>
 
 <h3>Razão</h3>
 <p>

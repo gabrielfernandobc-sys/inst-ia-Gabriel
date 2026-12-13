@@ -1,5 +1,7 @@
 <script lang="ts">
   import Destaque from '../../../components/aula/Destaque.svelte'
+  import Figura from '../../../components/aula/Figura.svelte'
+  import FiguraTrechoReto from '../figuras/FiguraTrechoReto.svelte'
 </script>
 
 <p>O melhor medidor do mundo mede mal se for mal instalado. Alguns cuidados valem para quase todas as tecnologias.</p>
@@ -12,6 +14,10 @@
   <li><strong>Linhas de impulso</strong> de deprimogênios seguindo as regras da API RP 551 (uma só fase, inclinação, manifold).</li>
   <li><strong>Compensação</strong> de pressão e temperatura para gases e vapor, quando se mede volumétrico e se quer massa.</li>
 </ul>
+
+<Figura legenda="Curvas e válvulas deformam o perfil e criam redemoinho. O condicionador e o trecho reto entregam ao medidor um perfil desenvolvido.">
+  <div class="fig-anim"><FiguraTrechoReto /></div>
+</Figura>
 
 <h3>Medição fiscal e transferência de custódia</h3>
 <p>

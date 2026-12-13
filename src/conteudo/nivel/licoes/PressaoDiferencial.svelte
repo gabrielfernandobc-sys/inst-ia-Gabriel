@@ -1,6 +1,8 @@
 <script lang="ts">
   import Destaque from '../../../components/aula/Destaque.svelte'
   import Tag from '../../../components/aula/Tag.svelte'
+  import Figura from '../../../components/aula/Figura.svelte'
+  import FiguraNivelDp from '../figuras/FiguraNivelDp.svelte'
 </script>
 
 <p>
@@ -13,6 +15,10 @@
   O transmissor mede pressão, não nível. O nível é calculado com a <strong>densidade (ρ) de calibração</strong>. Se a
   densidade real mudar (outro produto, outra temperatura), o nível indicado erra na mesma proporção.
 </p>
+
+<Figura legenda="Mais altura de líquido, mais pressão no fundo. O transmissor mede o ΔP e calcula o nível pela densidade.">
+  <div class="fig-anim"><FiguraNivelDp /></div>
+</Figura>
 
 <h3>Tanque aberto e vaso pressurizado</h3>
 <ul>

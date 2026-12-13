@@ -1,5 +1,7 @@
 <script lang="ts">
   import Destaque from '../../../components/aula/Destaque.svelte'
+  import Figura from '../../../components/aula/Figura.svelte'
+  import FiguraDeslocador from '../figuras/FiguraDeslocador.svelte'
 </script>
 
 <p>
@@ -13,6 +15,10 @@
   maior o <strong>empuxo</strong> (Arquimedes) e menor o peso aparente. O transmissor converte essa força em nível.
   Como o empuxo depende da densidade, o deslocador também é sensível a mudanças de produto.
 </p>
+
+<Figura legenda="A água é mais densa que o óleo: quanto mais alta a interface, maior o empuxo sobre o deslocador.">
+  <div class="fig-anim"><FiguraDeslocador /></div>
+</Figura>
 
 <h3>Boia e indicadores magnéticos</h3>
 <ul>

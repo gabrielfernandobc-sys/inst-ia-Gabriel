@@ -1,5 +1,7 @@
 <script lang="ts">
   import Destaque from '../../../components/aula/Destaque.svelte'
+  import Figura from '../../../components/aula/Figura.svelte'
+  import FiguraStiction from '../figuras/FiguraStiction.svelte'
 </script>
 
 <p>
@@ -21,6 +23,10 @@
   "pular". A PV oscila em forma de serra e o controlador nunca acerta. É uma das causas mais comuns de malha oscilando,
   e não se corrige com sintonia: o remédio é manutenção (gaxeta, guia, haste) ou troca de internos.
 </p>
+
+<Figura legenda="Com agarramento, o sinal muda mas a haste fica parada até a força vencer o atrito; aí ela pula de uma vez.">
+  <div class="fig-anim"><FiguraStiction /></div>
+</Figura>
 
 <h3>Acessórios comuns</h3>
 <ul>

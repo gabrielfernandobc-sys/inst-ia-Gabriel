@@ -1,6 +1,8 @@
 <script lang="ts">
   import Destaque from '../../../components/aula/Destaque.svelte'
   import Tag from '../../../components/aula/Tag.svelte'
+  import Figura from '../../../components/aula/Figura.svelte'
+  import FiguraBourdon from '../figuras/FiguraBourdon.svelte'
 </script>
 
 <p>
@@ -15,6 +17,10 @@
   <li><strong>Com glicerina:</strong> amortece vibração e pulsação (descarga de bombas e compressores alternativos).</li>
   <li>Escolha a faixa para operar perto do meio da escala; trabalhar sempre no fim da escala cansa o Bourdon.</li>
 </ul>
+
+<Figura legenda="No Bourdon, a pressão tende a endireitar o tubo curvo; a ponta puxa o mecanismo e move o ponteiro.">
+  <div class="fig-anim"><FiguraBourdon /></div>
+</Figura>
 
 <h3>Sensores dos transmissores</h3>
 <div class="tabela-rolagem">

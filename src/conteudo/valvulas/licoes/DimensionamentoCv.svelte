@@ -1,5 +1,7 @@
 <script lang="ts">
   import Destaque from '../../../components/aula/Destaque.svelte'
+  import Figura from '../../../components/aula/Figura.svelte'
+  import FiguraCavitacao from '../figuras/FiguraCavitacao.svelte'
 </script>
 
 <p>
@@ -34,6 +36,10 @@
   vapor, o líquido vaporiza e não volta: é o <strong>flashing</strong>, que erode por velocidade. Internos especiais,
   materiais duros e mudança do ponto de queda de pressão ajudam.
 </p>
+
+<Figura legenda="Se a pressão na vena contracta cai abaixo da pressão de vapor e depois se recupera, as bolhas implodem junto às paredes.">
+  <div class="fig-anim"><FiguraCavitacao /></div>
+</Figura>
 
 <Destaque tipo="dica" titulo="Regra prática">
   <p>

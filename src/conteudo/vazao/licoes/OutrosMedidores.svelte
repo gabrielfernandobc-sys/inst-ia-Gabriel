@@ -1,5 +1,7 @@
 <script lang="ts">
   import Destaque from '../../../components/aula/Destaque.svelte'
+  import Figura from '../../../components/aula/Figura.svelte'
+  import FiguraVortice from '../figuras/FiguraVortice.svelte'
 </script>
 
 <p>Além da placa de orifício, quatro tecnologias dominam as novas instalações de refinaria.</p>
@@ -16,6 +18,10 @@
     </tbody>
   </table>
 </div>
+
+<Figura legenda="Vórtex: os redemoinhos se soltam alternadamente atrás do obstáculo. Mais velocidade, mais pulsos por segundo.">
+  <div class="fig-anim"><FiguraVortice /></div>
+</Figura>
 
 <h3>Como escolher, em três perguntas</h3>
 <ol>

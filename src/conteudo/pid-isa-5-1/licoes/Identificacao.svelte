@@ -3,6 +3,7 @@
   import Figura from '../../../components/aula/Figura.svelte'
   import Tag from '../../../components/aula/Tag.svelte'
   import ExplicadorTag from '../../../components/isa/ExplicadorTag.svelte'
+  import FiguraTagAnimada from '../figuras/FiguraTagAnimada.svelte'
 </script>
 
 <p>
@@ -27,6 +28,10 @@
     mexa numa vazão. Se essa válvula recebesse o sinal de um controlador de vazão, aí sim ela seria <Tag>FV</Tag>.
   </p>
 </Destaque>
+
+<Figura legenda="Cada letra tem uma posição e um significado: primeiro a variável medida, depois as funções, por fim o número da malha.">
+  <div class="fig-anim"><FiguraTagAnimada /></div>
+</Figura>
 
 <h3>Modificadores</h3>
 <p>

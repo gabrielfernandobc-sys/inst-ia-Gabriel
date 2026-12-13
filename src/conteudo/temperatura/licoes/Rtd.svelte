@@ -1,5 +1,7 @@
 <script lang="ts">
   import Destaque from '../../../components/aula/Destaque.svelte'
+  import Figura from '../../../components/aula/Figura.svelte'
+  import FiguraPt100 from '../figuras/FiguraPt100.svelte'
 </script>
 
 <p>
@@ -7,6 +9,10 @@
   mais usada é a <strong>Pt100</strong>: platina com 100 Ω a 0 °C, que sobe cerca de 0,385 Ω por °C (≈ 138,5 Ω a
   100 °C).
 </p>
+
+<Figura legenda="A platina aumenta de resistência de forma previsível com a temperatura: cerca de 0,385 Ω por °C na Pt100.">
+  <div class="fig-anim"><FiguraPt100 /></div>
+</Figura>
 
 <h3>Por que escolher uma Pt100</h3>
 <ul>
