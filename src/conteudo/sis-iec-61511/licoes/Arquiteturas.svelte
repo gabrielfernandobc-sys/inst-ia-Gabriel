@@ -2,6 +2,7 @@
   import Destaque from '../../../components/aula/Destaque.svelte'
   import Figura from '../../../components/aula/Figura.svelte'
   import FiguraPfd from '../pratica/FiguraPfd.svelte'
+  import FiguraVotacao from '../figuras/FiguraVotacao.svelte'
 </script>
 
 <p>
@@ -23,6 +24,10 @@
     </tbody>
   </table>
 </div>
+
+<Figura legenda="Na 2oo3, um sensor sozinho não derruba a unidade, e a SIF ainda atua se um dos três estiver com falha oculta.">
+  <div class="fig-anim"><FiguraVotacao /></div>
+</Figura>
 
 <h3>Falhas seguras e perigosas</h3>
 <ul>

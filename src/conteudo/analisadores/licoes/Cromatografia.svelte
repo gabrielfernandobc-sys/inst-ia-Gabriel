@@ -1,5 +1,7 @@
 <script lang="ts">
   import Destaque from '../../../components/aula/Destaque.svelte'
+  import Figura from '../../../components/aula/Figura.svelte'
+  import FiguraColunaGc from '../figuras/FiguraColunaGc.svelte'
 </script>
 
 <p>
@@ -16,6 +18,10 @@
   <li><strong>Cromatograma:</strong> o sinal ao longo do tempo forma picos. O <strong>tempo de retenção</strong> identifica o componente; a <strong>área</strong> do pico dá a concentração, comparada com a calibração.</li>
 </ol>
 <p>Um ciclo completo leva de poucos minutos a mais de dez, conforme o número de componentes.</p>
+
+<Figura legenda="Os componentes mais leves andam mais rápido na coluna e saem primeiro. Cada pico é um componente; a área dá a concentração.">
+  <div class="fig-anim"><FiguraColunaGc /></div>
+</Figura>
 
 <h3>Rotina de manutenção</h3>
 <ul>

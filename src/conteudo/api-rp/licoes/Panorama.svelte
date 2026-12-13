@@ -1,5 +1,7 @@
 <script lang="ts">
   import Destaque from '../../../components/aula/Destaque.svelte'
+  import Figura from '../../../components/aula/Figura.svelte'
+  import FiguraMapaApi from '../figuras/FiguraMapaApi.svelte'
 </script>
 
 <p>
@@ -32,6 +34,10 @@
     </tbody>
   </table>
 </div>
+
+<Figura legenda="Cada parte da instrumentação de uma unidade tem uma prática recomendada da API que trata dela.">
+  <div class="fig-anim"><FiguraMapaApi /></div>
+</Figura>
 
 <Destaque tipo="norma">
   <p>

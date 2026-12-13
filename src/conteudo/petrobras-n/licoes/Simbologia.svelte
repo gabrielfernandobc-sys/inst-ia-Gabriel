@@ -1,5 +1,7 @@
 <script lang="ts">
   import Destaque from '../../../components/aula/Destaque.svelte'
+  import Figura from '../../../components/aula/Figura.svelte'
+  import FiguraRevisoes from '../figuras/FiguraRevisoes.svelte'
 </script>
 
 <p>
@@ -28,6 +30,10 @@
   <li><strong>N-381</strong> trata da execução de desenhos e outros documentos: formatos, carimbo, escalas, revisões.</li>
   <li><strong>N-75</strong> reúne as abreviaturas aceitas em projetos.</li>
 </ul>
+
+<Figura legenda="Cada emissão do documento recebe uma revisão e um status no carimbo. Confira antes de montar ou testar.">
+  <div class="fig-anim"><FiguraRevisoes /></div>
+</Figura>
 
 <Destaque tipo="dica" titulo="Lendo um documento novo">
   <p>

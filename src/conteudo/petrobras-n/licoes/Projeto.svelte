@@ -1,6 +1,8 @@
 <script lang="ts">
   import Destaque from '../../../components/aula/Destaque.svelte'
   import Tag from '../../../components/aula/Tag.svelte'
+  import Figura from '../../../components/aula/Figura.svelte'
+  import FiguraTagDocumentos from '../figuras/FiguraTagDocumentos.svelte'
 </script>
 
 <p>
@@ -32,6 +34,10 @@
   conforme o fluido e a classe de pressão. A N-858 cobre a construção, montagem e o <strong>condicionamento</strong>
   (testes e verificações antes da partida): teste de malha, calibração, verificação de tags e sinais.
 </p>
+
+<Figura legenda="No comissionamento, o mesmo tag é conferido em todos os documentos: faixa, unidade e ação precisam ser iguais.">
+  <div class="fig-anim"><FiguraTagDocumentos /></div>
+</Figura>
 
 <Destaque tipo="campo">
   <p>

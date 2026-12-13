@@ -1,5 +1,7 @@
 <script lang="ts">
   import Destaque from '../../../components/aula/Destaque.svelte'
+  import Figura from '../../../components/aula/Figura.svelte'
+  import FiguraCamadasNormas from '../figuras/FiguraCamadasNormas.svelte'
 </script>
 
 <p>
@@ -14,6 +16,10 @@
   <li>Elas costumam <strong>adotar e complementar</strong> normas internacionais (ISA, IEC, API) e ABNT, definindo escolhas que a norma geral deixa em aberto: tipos preferenciais de instrumentos, formatos de documento, materiais.</li>
   <li>Em projetos e contratos para a Petrobras, as N- citadas na especificação passam a ser <strong>requisito contratual</strong>.</li>
 </ul>
+
+<Figura legenda="Os requisitos descem em camadas: o que é lei vale para todos; as N- completam as normas gerais; o projeto cita as N- e o campo executa.">
+  <div class="fig-anim"><FiguraCamadasNormas /></div>
+</Figura>
 
 <h3>Mapa das N- que mais aparecem para instrumentação</h3>
 <div class="tabela-rolagem">

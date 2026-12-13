@@ -12,7 +12,7 @@
   <path d="M10 110 H60 Q70 70 110 70 Q150 70 160 110 H210 V150 H160 Q150 190 110 190 Q70 190 60 150 H10 Z" class="corpo" />
   <path d="M60 130 H100 V120 H120 V140 H160" class="septo" />
   <rect x="96" y={94 - ab * 20} width="28" height="20" rx="4" class="obt" />
-  <line x1="110" y1={92 - ab * 26} x2="110" y2="30" class="haste" />
+  <line x1="110" y1={94 - ab * 20} x2="110" y2="30" class="haste" />
   <rect x="92" y="114" width="36" height="5" class="sede" />
   {#if ab > 0.05}
     <path d="M14 130 H90 Q110 {120 - ab * 20} 130 130 H206" class="fluxo" style:stroke-width={1 + ab * 7} />

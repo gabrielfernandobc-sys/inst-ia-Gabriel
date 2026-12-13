@@ -1,5 +1,7 @@
 <script lang="ts">
   import Destaque from '../../../components/aula/Destaque.svelte'
+  import Figura from '../../../components/aula/Figura.svelte'
+  import FiguraFogoGas from '../figuras/FiguraFogoGas.svelte'
 </script>
 
 <p>
@@ -32,6 +34,10 @@
   terrestres: tipos de detectores (gás inflamável, tóxico como H₂S, chama, fumaça, calor), cobertura, alarmes e ações
   automáticas.
 </p>
+
+<Figura legenda="Detecção de gás: a concentração cresce, o detector alarma e, num limite maior, o sistema age sozinho. Os limites reais vêm do projeto.">
+  <div class="fig-anim"><FiguraFogoGas /></div>
+</Figura>
 
 <Destaque tipo="campo">
   <p>

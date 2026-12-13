@@ -1,6 +1,8 @@
 <script lang="ts">
   import Destaque from '../../../components/aula/Destaque.svelte'
   import Tag from '../../../components/aula/Tag.svelte'
+  import Figura from '../../../components/aula/Figura.svelte'
+  import FiguraPurga from '../figuras/FiguraPurga.svelte'
 </script>
 
 <p>
@@ -46,6 +48,10 @@
   Também trata da <strong>purga</strong> antes do acendimento: ventilar a câmara para retirar gás acumulado antes de
   acender o piloto.
 </p>
+
+<Figura legenda="A partida segura segue uma ordem: purga completa, piloto, confirmação de chama e só depois o queimador principal.">
+  <div class="fig-anim"><FiguraPurga /></div>
+</Figura>
 
 <Destaque tipo="atencao" titulo="Partida de forno">
   <p>

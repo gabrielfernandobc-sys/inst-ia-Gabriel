@@ -13,7 +13,8 @@ export function usarTempo(congelado = 0) {
     let id = 0
     const inicio = performance.now() - congelado * 1000
     const laco = (agora: number) => {
-      t = (agora - inicio) / 1000
+      // o primeiro quadro pode ter carimbo um pouco anterior ao início: nunca deixar o tempo negativo
+      t = Math.max(0, (agora - inicio) / 1000)
       id = requestAnimationFrame(laco)
     }
     id = requestAnimationFrame(laco)

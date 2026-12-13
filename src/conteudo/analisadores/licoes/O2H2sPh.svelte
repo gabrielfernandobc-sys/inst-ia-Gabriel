@@ -1,5 +1,7 @@
 <script lang="ts">
   import Destaque from '../../../components/aula/Destaque.svelte'
+  import Figura from '../../../components/aula/Figura.svelte'
+  import FiguraZirconia from '../figuras/FiguraZirconia.svelte'
 </script>
 
 <p>Além dos cromatógrafos, alguns analisadores aparecem em praticamente todas as refinarias.</p>
@@ -11,6 +13,10 @@
   <li><strong>Paramagnético:</strong> usa a atração do oxigênio por campos magnéticos; comum em sistemas extrativos e de laboratório.</li>
   <li>Muitas vezes acompanhado de analisador de <strong>CO</strong> (infravermelho ou laser), que é mais sensível à combustão incompleta.</li>
 </ul>
+
+<Figura legenda="Quanto menos O₂ no gás de combustão, maior a diferença para o ar de referência e maior a tensão gerada pela célula.">
+  <div class="fig-anim"><FiguraZirconia /></div>
+</Figura>
 
 <h3>H₂S e enxofre</h3>
 <ul>

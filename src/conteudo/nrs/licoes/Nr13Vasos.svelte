@@ -1,5 +1,7 @@
 <script lang="ts">
   import Destaque from '../../../components/aula/Destaque.svelte'
+  import Figura from '../../../components/aula/Figura.svelte'
+  import FiguraVasoPsv from '../figuras/FiguraVasoPsv.svelte'
 </script>
 
 <p>
@@ -40,6 +42,10 @@
   <li>Meios contra o <strong>bloqueio inadvertido</strong> do dispositivo de segurança (DCBI), ou ao menos dispositivo físico com sinalização.</li>
   <li><strong>Placa de identificação</strong> com fabricante, ano, PMTA, pressão de teste hidrostático e código de projeto, além da categoria visível.</li>
 </ul>
+
+<Figura legenda="A PSV abre numa pressão igual ou inferior à PMTA e protege o vaso; o manômetro mostra a pressão de operação.">
+  <div class="fig-anim"><FiguraVasoPsv /></div>
+</Figura>
 
 <h3>Documentação</h3>
 <p>

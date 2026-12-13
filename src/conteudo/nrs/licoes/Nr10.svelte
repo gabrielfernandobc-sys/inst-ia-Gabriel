@@ -1,5 +1,7 @@
 <script lang="ts">
   import Destaque from '../../../components/aula/Destaque.svelte'
+  import Figura from '../../../components/aula/Figura.svelte'
+  import FiguraBloqueio from '../figuras/FiguraBloqueio.svelte'
 </script>
 
 <p>
@@ -39,6 +41,10 @@
   <li>Proteção dos elementos energizados que existam na zona controlada.</li>
   <li>Instalação da sinalização de impedimento de reenergização.</li>
 </ol>
+<Figura legenda="Só depois de todos os passos a instalação é considerada desenergizada.">
+  <div class="fig-anim"><FiguraBloqueio /></div>
+</Figura>
+
 <p>Na prática desta trilha você monta essa sequência na ordem certa.</p>
 
 <h3>Treinamentos</h3>
