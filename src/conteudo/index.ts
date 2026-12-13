@@ -9,6 +9,10 @@ const CONTEUDOS: Record<string, () => Promise<{ default: ConteudoModulo }>> = {
   'api-rp': () => import('./api-rp'),
   'nrs': () => import('./nrs'),
   'petrobras-n': () => import('./petrobras-n'),
+  vazao: () => import('./vazao'),
+  nivel: () => import('./nivel'),
+  temperatura: () => import('./temperatura'),
+  analisadores: () => import('./analisadores'),
 }
 
 export function temConteudo(moduloId: string): boolean {

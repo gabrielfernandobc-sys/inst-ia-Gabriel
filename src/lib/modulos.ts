@@ -96,8 +96,8 @@ export const MODULOS: Modulo[] = [
     resumo: 'Pressão diferencial, radar, deslocador e visores.',
     trilha: 'medicao',
     icone: 'nivel',
-    status: 'planejado',
-    topicos: ['Nível por pressão diferencial', 'Radar e ultrassom', 'Deslocador e boia', 'Interface'],
+    status: 'disponivel',
+    topicos: ['Nível por pressão diferencial, perna seca e molhada', 'Radar livre, radar guiado e ultrassom', 'Deslocador, boia e interface', 'Prática: simulador de nível DP com falhas', 'Quiz com correção explicada'],
   },
   {
     id: 'vazao',
@@ -105,8 +105,8 @@ export const MODULOS: Modulo[] = [
     resumo: 'Placa de orifício, Coriolis, magnético, vórtex e ultrassônico.',
     trilha: 'medicao',
     icone: 'vazao',
-    status: 'planejado',
-    topicos: ['Elementos deprimogênios', 'Coriolis', 'Magnético e vórtex', 'Medição fiscal'],
+    status: 'disponivel',
+    topicos: ['Fundamentos: mássica, volumétrica e Reynolds', 'Placa de orifício e extração de raiz', 'Coriolis, magnético, vórtex e ultrassônico', 'Instalação e medição fiscal', 'Prática: simulador de placa de orifício', 'Quiz com correção explicada'],
   },
   {
     id: 'temperatura',
@@ -114,8 +114,8 @@ export const MODULOS: Modulo[] = [
     resumo: 'Termopares, RTDs, poços termométricos e transmissores.',
     trilha: 'medicao',
     icone: 'temperatura',
-    status: 'planejado',
-    topicos: ['Termopares', 'Termorresistências (RTD)', 'Poços termométricos', 'Pirômetros'],
+    status: 'disponivel',
+    topicos: ['Termopares e cabos de compensação', 'Pt100 e ligação a 2, 3 e 4 fios', 'Poços termométricos, transmissores e pirômetros', 'Prática: erro de Pt100 pelos fios', 'Quiz com correção explicada'],
   },
   {
     id: 'valvulas',
@@ -132,8 +132,8 @@ export const MODULOS: Modulo[] = [
     resumo: 'Cromatógrafos, O₂, pH, condutividade, H₂S e sistemas de amostragem.',
     trilha: 'analitica',
     icone: 'analisador',
-    status: 'planejado',
-    topicos: ['Sistemas de amostragem', 'Cromatografia gasosa', 'Analisadores de O₂ e H₂S', 'pH e condutividade'],
+    status: 'disponivel',
+    topicos: ['Sistemas de amostragem e tempo de atraso', 'Cromatografia gasosa de processo', 'O₂, H₂S, pH e condutividade', 'Práticas: cromatograma animado e calculadora de atraso', 'Quiz com correção explicada'],
   },
   {
     id: 'sis-iec-61511',
