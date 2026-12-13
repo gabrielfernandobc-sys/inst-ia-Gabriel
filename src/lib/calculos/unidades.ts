@@ -67,7 +67,7 @@ export const UNIDADES: Record<Dimensao, Unidade[]> = {
     u('inHg', 'inHg', 3386.38864),
     u('atm', 'atm', 101325),
   ],
-  densidade: [u('rel', 'dens. relativa (água = 1)', RHO_AGUA), u('kgm3', 'kg/m³', 1), u('gcm3', 'g/cm³', 1000), u('lbft3', 'lb/ft³', 16.01846337)],
+  densidade: [u('rel', 'relativa', RHO_AGUA), u('kgm3', 'kg/m³', 1), u('gcm3', 'g/cm³', 1000), u('lbft3', 'lb/ft³', 16.01846337)],
   temperatura: [u('C', '°C', 1, 0), u('K', 'K', 1, -273.15), u('F', '°F', 5 / 9, -32 * (5 / 9)), u('R', '°R', 5 / 9, -273.15)],
   vazaoVol: [
     u('m3h', 'm³/h', 1 / 3600),
