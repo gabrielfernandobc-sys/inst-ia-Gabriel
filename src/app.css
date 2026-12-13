@@ -1,0 +1,122 @@
+:root {
+  --fundo: #0f1720;
+  --superficie: #16212d;
+  --superficie-2: #1d2b3a;
+  --borda: #2a3a4c;
+  --texto: #e8eef5;
+  --texto-2: #9fb0c3;
+  --destaque: #f5a524;
+  --destaque-fundo: rgb(245 165 36 / 0.12);
+  --ok: #34d399;
+  --perigo: #f87171;
+  --tubo: #3a4b5f;
+  --fluido: #38bdf8;
+  --raio: 14px;
+  --fonte: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --fonte-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Consolas, monospace;
+  --largura: 1080px;
+  --altura-abas: 64px;
+
+  color-scheme: dark;
+  font-family: var(--fonte);
+  color: var(--texto);
+  background: var(--fundo);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --fundo: #f3f5f8;
+    --superficie: #ffffff;
+    --superficie-2: #eef1f5;
+    --borda: #d5dce5;
+    --texto: #142030;
+    --texto-2: #52627a;
+    --destaque: #b86e00;
+    --destaque-fundo: rgb(184 110 0 / 0.1);
+    --ok: #0f8a5f;
+    --perigo: #c53030;
+    --tubo: #b8c4d2;
+    --fluido: #0284c7;
+    color-scheme: light;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  margin: 0;
+}
+
+a {
+  color: var(--destaque);
+}
+
+:focus-visible {
+  outline: 2px solid var(--destaque);
+  outline-offset: 2px;
+}
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--destaque);
+  color: #1a1204;
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+.botao-secundario {
+  background: transparent;
+  border-color: var(--borda);
+  color: var(--texto);
+}
+.botao-perigo {
+  background: var(--perigo);
+  color: #fff;
+}
+
+.cartao {
+  padding: 1.1rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.grade {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.tag-mono {
+  font-family: var(--fonte-mono);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

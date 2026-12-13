@@ -1,0 +1,150 @@
+<script lang="ts">
+  import BotaoInstalar from './components/BotaoInstalar.svelte'
+  import { link, rota } from './lib/rota.svelte'
+  import Inicio from './pages/Inicio.svelte'
+  import Modulo from './pages/Modulo.svelte'
+  import Modulos from './pages/Modulos.svelte'
+  import Progresso from './pages/Progresso.svelte'
+  import Sobre from './pages/Sobre.svelte'
+
+  const abas = [
+    { nome: 'inicio', rotulo: 'Início', caminho: '', d: 'M4 13 16 4l12 9v14a1 1 0 0 1-1 1h-7v-8h-8v8H5a1 1 0 0 1-1-1Z' },
+    { nome: 'modulos', rotulo: 'Módulos', caminho: 'modulos', d: 'M4 4h10v10H4Zm14 0h10v10H18ZM4 18h10v10H4Zm14 0h10v10H18Z' },
+    { nome: 'progresso', rotulo: 'Progresso', caminho: 'progresso', d: 'M4 28V18m8 10V10m8 18v-14m8 14V4' },
+    { nome: 'sobre', rotulo: 'Sobre', caminho: 'sobre', d: 'M16 29a13 13 0 1 0 0-26 13 13 0 0 0 0 26Zm0-15v8m0-12.5v.5' },
+  ] as const
+
+  const abaAtiva = $derived(rota.atual.nome === 'modulo' ? 'modulos' : rota.atual.nome)
+</script>
+
+<header class="topo">
+  <div class="topo-conteudo">
+    <a class="marca" href={link('')}>
+      <img src="{import.meta.env.BASE_URL}favicon.svg" alt="" width="32" height="32" />
+      <span>Instrumentação <strong>Industrial</strong></span>
+    </a>
+    <nav class="nav-desktop" aria-label="Principal">
+      {#each abas as aba (aba.nome)}
+        <a href={link(aba.caminho)} aria-current={abaAtiva === aba.nome ? 'page' : undefined}>{aba.rotulo}</a>
+      {/each}
+    </nav>
+    <BotaoInstalar />
+  </div>
+</header>
+
+<main class="conteudo">
+  {#if rota.atual.nome === 'inicio'}
+    <Inicio />
+  {:else if rota.atual.nome === 'modulos'}
+    <Modulos />
+  {:else if rota.atual.nome === 'modulo'}
+    {#key rota.atual.id}
+      <Modulo id={rota.atual.id} />
+    {/key}
+  {:else if rota.atual.nome === 'progresso'}
+    <Progresso />
+  {:else if rota.atual.nome === 'sobre'}
+    <Sobre />
+  {/if}
+</main>
+
+<nav class="abas" aria-label="Principal">
+  {#each abas as aba (aba.nome)}
+    <a href={link(aba.caminho)} aria-current={abaAtiva === aba.nome ? 'page' : undefined}>
+      <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+        <path d={aba.d} fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span>{aba.rotulo}</span>
+    </a>
+  {/each}
+</nav>
+
+<style>
+  .topo {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    padding-top: env(safe-area-inset-top);
+    background: color-mix(in srgb, var(--fundo) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--borda);
+  }
+  .topo-conteudo {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    max-width: var(--largura);
+    margin: 0 auto;
+    padding: 0.7rem 1rem;
+  }
+  .marca {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-right: auto;
+    color: var(--texto);
+    text-decoration: none;
+    font-size: 1.02rem;
+  }
+  .marca strong {
+    color: var(--destaque);
+  }
+  .nav-desktop {
+    display: none;
+    gap: 0.25rem;
+  }
+  .nav-desktop a {
+    padding: 0.4rem 0.8rem;
+    border-radius: 8px;
+    color: var(--texto-2);
+    text-decoration: none;
+    font-weight: 550;
+  }
+  .nav-desktop a:hover {
+    color: var(--texto);
+  }
+  .nav-desktop a[aria-current='page'] {
+    color: var(--texto);
+    background: var(--superficie-2);
+  }
+  .conteudo {
+    max-width: var(--largura);
+    margin: 0 auto;
+    padding: 1.25rem 1rem calc(var(--altura-abas) + 2rem + env(safe-area-inset-bottom));
+  }
+  .abas {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    height: calc(var(--altura-abas) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--superficie);
+    border-top: 1px solid var(--borda);
+  }
+  .abas a {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 0.15rem;
+    color: var(--texto-2);
+    text-decoration: none;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+  .abas a[aria-current='page'] {
+    color: var(--destaque);
+  }
+  @media (min-width: 760px) {
+    .nav-desktop {
+      display: flex;
+    }
+    .abas {
+      display: none;
+    }
+    .conteudo {
+      padding-bottom: 3rem;
+    }
+  }
+</style>
