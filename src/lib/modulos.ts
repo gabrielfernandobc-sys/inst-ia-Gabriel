@@ -12,6 +12,8 @@ export interface Modulo {
   status: StatusModulo
   /** Tópicos previstos, mostrados na página do módulo como sumário. */
   topicos: string[]
+  /** Rota própria (ferramentas como o glossário), em vez de #/modulo/<id>. */
+  rota?: string
 }
 
 export type TrilhaId = 'fundamentos' | 'medicao' | 'analitica' | 'normas' | 'ferramentas'
@@ -49,7 +51,7 @@ export const TRILHAS: Record<TrilhaId, { titulo: string; descricao: string }> = 
   },
   ferramentas: {
     titulo: 'Tira-dúvidas',
-    descricao: 'Glossário e assistente para consultas rápidas.',
+    descricao: 'Glossário e respostas rápidas para dúvidas de campo.',
   },
 }
 
@@ -202,17 +204,19 @@ export const MODULOS: Modulo[] = [
     resumo: 'Termos e siglas da instrumentação, com busca rápida.',
     trilha: 'ferramentas',
     icone: 'glossario',
-    status: 'planejado',
-    topicos: ['Siglas ISA', 'Termos de controle', 'Termos de segurança'],
+    status: 'disponivel',
+    rota: 'glossario',
+    topicos: ['Mais de 120 termos e siglas', 'Busca sem acento e por sigla', 'Filtro por assunto e link para o módulo'],
   },
   {
-    id: 'assistente',
-    titulo: 'Assistente tira-dúvidas',
-    resumo: 'Pergunte sobre instrumentação e receba explicações guiadas.',
+    id: 'duvidas',
+    titulo: 'Tira-dúvidas',
+    resumo: 'Pergunte com suas palavras e receba respostas curtas com link para a lição.',
     trilha: 'ferramentas',
     icone: 'duvida',
-    status: 'planejado',
-    topicos: ['Perguntas livres', 'Explicações com referência aos módulos'],
+    status: 'disponivel',
+    rota: 'duvidas',
+    topicos: ['Perguntas frequentes de campo', 'Busca no glossário e nos módulos', 'Pergunta pronta para levar a uma IA'],
   },
 ]
 

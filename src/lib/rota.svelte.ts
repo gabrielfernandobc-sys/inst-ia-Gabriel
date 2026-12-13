@@ -6,6 +6,8 @@ export type Rota =
   | { nome: 'modulo'; id: string; secao?: string; item?: string }
   | { nome: 'progresso' }
   | { nome: 'sobre' }
+  | { nome: 'glossario'; termo?: string }
+  | { nome: 'duvidas'; pergunta?: string }
 
 function ler(): Rota {
   const partes = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean)
@@ -26,6 +28,10 @@ function ler(): Rota {
       return { nome: 'progresso' }
     case 'sobre':
       return { nome: 'sobre' }
+    case 'glossario':
+      return { nome: 'glossario', termo: partes[1] ? decodeURIComponent(partes[1]) : undefined }
+    case 'duvidas':
+      return { nome: 'duvidas', pergunta: partes[1] ? decodeURIComponent(partes[1]) : undefined }
     default:
       return { nome: 'inicio' }
   }

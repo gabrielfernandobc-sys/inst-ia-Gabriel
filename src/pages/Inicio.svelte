@@ -32,7 +32,7 @@
 
 <section class="resumo">
   {#if ultimo}
-    <a class="cartao continuar" href={link(`modulo/${ultimo.id}`)}>
+    <a class="cartao continuar" href={link(ultimo.rota ?? `modulo/${ultimo.id}`)}>
       <span class="rotulo">Continuar de onde parou</span>
       <strong>{ultimo.titulo}</strong>
     </a>
