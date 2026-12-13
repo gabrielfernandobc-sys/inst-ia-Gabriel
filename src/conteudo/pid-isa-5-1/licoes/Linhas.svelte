@@ -6,6 +6,7 @@
   import { ROTULO_SINAL, type TipoSinal } from '../../../components/isa/tipos'
 
   const tipos: TipoSinal[] = ['processo', 'eletrico', 'pneumatico', 'dados', 'capilar', 'hidraulico']
+  import FiguraLinhasVivas from '../figuras/FiguraLinhasVivas.svelte'
 </script>
 
 <p>
@@ -30,6 +31,10 @@
   <li><strong>Link de dados:</strong> traço com pequenos círculos. Comunicação digital entre sistemas, como entre o SDCD e o SIS, ou redes de campo (Foundation Fieldbus, Profibus).</li>
   <li><strong>Capilar:</strong> traço com xis. Tubo capilar cheio de fluido, como nos transmissores com selo diafragma remoto, muito usados em fundo de torre e fluidos viscosos.</li>
 </ul>
+
+<Figura legenda="Uma malha completa: processo na tubulação, 4–20 mA até o SDCD e o I/P, ar até a válvula e dados até outros sistemas.">
+  <div class="fig-anim"><FiguraLinhasVivas /></div>
+</Figura>
 
 <Destaque tipo="dica" titulo="Tomada de impulso">
   <p>

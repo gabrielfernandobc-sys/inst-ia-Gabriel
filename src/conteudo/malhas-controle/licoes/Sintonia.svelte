@@ -1,5 +1,7 @@
 <script lang="ts">
   import Destaque from '../../../components/aula/Destaque.svelte'
+  import Figura from '../../../components/aula/Figura.svelte'
+  import FiguraDegrau from '../figuras/FiguraDegrau.svelte'
 </script>
 
 <p>
@@ -30,6 +32,10 @@
   <li><strong>Lambda:</strong> muito usado na indústria de processo; você escolhe quão rápido quer a malha e calcula Ti igual à constante de tempo do processo.</li>
   <li><strong>Ferramentas de autotune</strong> dos SDCDs fazem o teste e sugerem valores, que ainda precisam de bom senso.</li>
 </ul>
+
+<Figura legenda="Teste em degrau: o tempo morto, a constante de tempo (63% da resposta) e o ganho saem da curva.">
+  <div class="fig-anim"><FiguraDegrau /></div>
+</Figura>
 
 <h3>Regras de bolso por tipo de malha</h3>
 <div class="tabela-rolagem">

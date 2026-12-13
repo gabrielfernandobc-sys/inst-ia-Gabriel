@@ -1,5 +1,7 @@
 <script lang="ts">
   import Destaque from '../../../components/aula/Destaque.svelte'
+  import Figura from '../../../components/aula/Figura.svelte'
+  import FiguraRespostasPid from '../figuras/FiguraRespostasPid.svelte'
 </script>
 
 <p>
@@ -17,6 +19,10 @@
     </tbody>
   </table>
 </div>
+
+<Figura legenda="O mesmo degrau de SP com três controladores: só P para antes do SP (offset), PI chega lá com sobressinal, PID responde mais rápido.">
+  <div class="fig-anim"><FiguraRespostasPid /></div>
+</Figura>
 
 <h3>Ganho ou banda proporcional?</h3>
 <p>

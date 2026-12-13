@@ -1,5 +1,7 @@
 <script lang="ts">
   import Destaque from '../../../components/aula/Destaque.svelte'
+  import Figura from '../../../components/aula/Figura.svelte'
+  import FiguraCurvaCalibracao from '../figuras/FiguraCurvaCalibracao.svelte'
 </script>
 
 <p>
@@ -13,6 +15,10 @@
   <li><strong>Span</strong> = URV − LRV. O erro costuma ser expresso em % do span.</li>
   <li>Corrente esperada: <strong>I = 4 + 16 × (P − LRV) / span</strong>. Ex.: 0–10 bar, 2,5 bar → 8 mA.</li>
 </ul>
+
+<Figura legenda="Erro constante em todos os pontos é zero; erro que cresce com a pressão é span.">
+  <div class="fig-anim"><FiguraCurvaCalibracao /></div>
+</Figura>
 
 <h3>Roteiro de calibração</h3>
 <ol>
