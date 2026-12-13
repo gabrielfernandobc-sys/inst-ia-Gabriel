@@ -31,3 +31,16 @@ Stack: Vite + Svelte 5 + TypeScript + vite-plugin-pwa. As animações 3D (Three.
 ## Sobre as normas
 
 O conteúdo explica as normas com textos e animações próprios, sem reproduzir o texto delas. Consulte sempre a edição oficial.
+
+## Como criar um módulo com conteúdo
+
+O módulo "P&ID e simbologia ISA 5.1" é o modelo. Cada módulo tem lições, práticas e um quiz:
+
+1. Crie `src/conteudo/<id-do-modulo>/index.ts` exportando um `ConteudoModulo` (veja `src/conteudo/tipos.ts`).
+2. Escreva cada lição como um componente Svelte em `licoes/`, usando os blocos de `src/components/aula`
+   (`Destaque`, `Figura`, `Tag`) e os símbolos de `src/components/isa` (`Balao`, `LinhaSinal`, `Valvula`, `DecomporTag`).
+3. Práticas interativas (diagramas, simulações) são componentes livres; o P&ID da destilação
+   (`src/conteudo/pid-isa-5-1/diagrama`) mostra como desenhar a partir de dados.
+4. Registre o módulo em `src/conteudo/index.ts` e mude o `status` dele para `'disponivel'` em `src/lib/modulos.ts`.
+
+As rotas, a navegação entre etapas, o quiz (sorteio, correção explicada, nota) e o progresso já são genéricos.

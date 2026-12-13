@@ -17,6 +17,19 @@
   --largura: 1080px;
   --altura-abas: 64px;
 
+  /* Cores de produtos nos diagramas de processo (reutilizáveis entre módulos). */
+  --p-cru: #b7793a;
+  --p-quente: #f0702a;
+  --p-combustivel: #4ade80;
+  --p-vapor: #cbd5e1;
+  --p-topo: #e9a8f5;
+  --p-gas: #94a3b8;
+  --p-nafta: #facc15;
+  --p-querosene: #fdba74;
+  --p-diesel: #f97316;
+  --p-residuo: #8b5e34;
+  --p-alivio: #f87171;
+
   color-scheme: dark;
   font-family: var(--fonte);
   color: var(--texto);
@@ -39,6 +52,11 @@
     --perigo: #c53030;
     --tubo: #b8c4d2;
     --fluido: #0284c7;
+    --p-vapor: #64748b;
+    --p-nafta: #ca8a04;
+    --p-querosene: #ea8a3a;
+    --p-combustivel: #16a34a;
+    --p-topo: #c026d3;
     color-scheme: light;
   }
 }

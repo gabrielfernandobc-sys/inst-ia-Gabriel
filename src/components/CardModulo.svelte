@@ -14,7 +14,9 @@
     <span class="titulo">{modulo.titulo}</span>
     <span class="resumo">{modulo.resumo}</span>
     <span class="meta">
-      {#if modulo.status === 'em-producao'}
+      {#if modulo.status === 'disponivel'}
+        <span class="selo selo-disponivel">Disponível</span>
+      {:else if modulo.status === 'em-producao'}
         <span class="selo selo-producao">Em produção</span>
       {:else}
         <span class="selo">Em breve</span>
@@ -82,6 +84,10 @@
   .selo-producao {
     border-color: var(--destaque);
     color: var(--destaque);
+  }
+  .selo-disponivel {
+    border-color: var(--ok);
+    color: var(--ok);
   }
   .visto {
     color: var(--ok);
