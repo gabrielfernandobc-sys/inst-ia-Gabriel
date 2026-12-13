@@ -8,10 +8,12 @@
   import Sobre from './pages/Sobre.svelte'
   import Glossario from './pages/Glossario.svelte'
   import Duvidas from './pages/Duvidas.svelte'
+  import Simulacoes from './pages/Simulacoes.svelte'
 
   const abas = [
     { nome: 'inicio', rotulo: 'Início', caminho: '', d: 'M4 13 16 4l12 9v14a1 1 0 0 1-1 1h-7v-8h-8v8H5a1 1 0 0 1-1-1Z' },
     { nome: 'modulos', rotulo: 'Módulos', caminho: 'modulos', d: 'M4 4h10v10H4Zm14 0h10v10H18ZM4 18h10v10H4Zm14 0h10v10H18Z' },
+    { nome: 'simulacoes', rotulo: 'Simulações', caminho: 'simulacoes', d: 'M3 5h9v7H3Zm17 15h9v7h-9ZM12 8.5h4.5v15H20' },
     { nome: 'progresso', rotulo: 'Progresso', caminho: 'progresso', d: 'M4 28V18m8 10V10m8 18v-14m8 14V4' },
     { nome: 'sobre', rotulo: 'Sobre', caminho: 'sobre', d: 'M16 29a13 13 0 1 0 0-26 13 13 0 0 0 0 26Zm0-15v8m0-12.5v.5' },
   ] as const
@@ -53,6 +55,10 @@
     <Glossario termo={rota.atual.termo} />
   {:else if rota.atual.nome === 'duvidas'}
     <Duvidas pergunta={rota.atual.pergunta} />
+  {:else if rota.atual.nome === 'simulacoes'}
+    {#key `${rota.atual.tela}-${rota.atual.id}`}
+      <Simulacoes tela={rota.atual.tela} id={rota.atual.id} />
+    {/key}
   {/if}
 </main>
 
@@ -125,7 +131,7 @@
     inset: auto 0 0 0;
     z-index: 10;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     height: calc(var(--altura-abas) + env(safe-area-inset-bottom));
     padding-bottom: env(safe-area-inset-bottom);
     background: var(--superficie);
