@@ -1,6 +1,8 @@
 <script lang="ts">
   import Destaque from '../../../components/aula/Destaque.svelte'
   import Tag from '../../../components/aula/Tag.svelte'
+  import Figura from '../../../components/aula/Figura.svelte'
+  import FiguraPerdaAr from '../figuras/FiguraPerdaAr.svelte'
 </script>
 
 <p>
@@ -28,6 +30,10 @@
     </tbody>
   </table>
 </div>
+
+<Figura legenda="Enquanto há ar, as duas modulam. Quando o ar falta, a mola leva a FC a fechar e a FO a abrir.">
+  <div class="fig-anim"><FiguraPerdaAr /></div>
+</Figura>
 
 <h3>Como escolher a posição de falha</h3>
 <p>Pergunte: <strong>se faltar ar ou sinal, qual posição leva a unidade para a condição mais segura?</strong></p>

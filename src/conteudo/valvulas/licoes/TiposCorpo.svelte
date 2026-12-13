@@ -1,5 +1,7 @@
 <script lang="ts">
   import Destaque from '../../../components/aula/Destaque.svelte'
+  import Figura from '../../../components/aula/Figura.svelte'
+  import FiguraCorpos from '../figuras/FiguraCorpos.svelte'
 </script>
 
 <p>
@@ -28,6 +30,10 @@
   </table>
 </div>
 <p>Válvulas gaveta e macho são de bloqueio (abre ou fecha), não de controle.</p>
+
+<Figura legenda="Na globo, o obturador sobe e desce; na borboleta, o disco gira até 90°. Repare como a borboleta já deixa passar muito no começo do curso.">
+  <div class="fig-anim"><FiguraCorpos /></div>
+</Figura>
 
 <h3>Classes de vazamento na sede</h3>
 <p>

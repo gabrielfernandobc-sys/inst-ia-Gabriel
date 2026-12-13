@@ -1,5 +1,7 @@
 <script lang="ts">
   import Destaque from '../../../components/aula/Destaque.svelte'
+  import Figura from '../../../components/aula/Figura.svelte'
+  import FiguraPoco from '../figuras/FiguraPoco.svelte'
 </script>
 
 <p>
@@ -15,6 +17,10 @@
   <li>Poço longo demais em linha de alta velocidade é o caso clássico de falha. Soluções: poço mais curto ou cônico, maior diâmetro, ou colares/dispositivos que reduzam os vórtices.</li>
   <li>O poço atrasa a resposta: bom contato entre sensor e fundo do poço (comprimento certo, mola) ajuda.</li>
 </ul>
+
+<Figura legenda="O poço protege o sensor, mas acrescenta atraso: a leitura chega depois da mudança real do processo.">
+  <div class="fig-anim"><FiguraPoco /></div>
+</Figura>
 
 <h3>Transmissores de temperatura</h3>
 <ul>
