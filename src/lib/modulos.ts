@@ -1,7 +1,7 @@
-// Catálogo de módulos do app. Por enquanto só a estrutura: o conteúdo
-// (lições, animações e quizzes) entra nos próximos passos.
+// Catálogo de módulos do app. O conteúdo de cada módulo (lições, práticas e quiz)
+// fica em src/conteudo/<id>/ e é registrado em src/conteudo/index.ts.
 
-export type StatusModulo = 'em-producao' | 'planejado'
+export type StatusModulo = 'disponivel' | 'em-producao' | 'planejado'
 
 export interface Modulo {
   id: string
@@ -60,12 +60,14 @@ export const MODULOS: Modulo[] = [
     resumo: 'Leia fluxogramas de uma unidade de destilação tocando em cada instrumento.',
     trilha: 'fundamentos',
     icone: 'pid',
-    status: 'em-producao',
+    status: 'disponivel',
     topicos: [
       'Identificação de instrumentos (tags e letras)',
-      'Balões, linhas de sinal e localização',
+      'Balões, localização e tipo de função',
+      'Linhas de processo e de sinal',
+      'Como ler uma malha de controle',
       'Fluxograma animado: destilação atmosférica',
-      'Quiz: identifique o instrumento',
+      'Quiz com correção explicada',
     ],
   },
   {

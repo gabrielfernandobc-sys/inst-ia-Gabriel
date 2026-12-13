@@ -39,7 +39,7 @@
     <Modulos />
   {:else if rota.atual.nome === 'modulo'}
     {#key rota.atual.id}
-      <Modulo id={rota.atual.id} />
+      <Modulo id={rota.atual.id} secao={rota.atual.secao} item={rota.atual.item} />
     {/key}
   {:else if rota.atual.nome === 'progresso'}
     <Progresso />
