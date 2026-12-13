@@ -51,6 +51,19 @@ módulo (helper `q()` de `src/conteudo/verificacao-util.ts`, a primeira alternat
   pergunta, já com contexto, no Claude ou copiá-la para qualquer assistente. Um assistente embutido exigiria um
   servidor intermediário que guarde a chave e limite o uso.
 
+## Simulações (editor de diagramas)
+
+`#/simulacoes`: o usuário monta um P&ID com peças do almoxarifado, liga tubulação e fiação e põe a malha para rodar.
+
+- `src/lib/simulacao/catalogo.ts`: peças do almoxarifado (portas, tamanho, textos de ajuda), faixas e sintonias típicas.
+- `src/lib/simulacao/diagrama.ts`: regras de ligação (com mensagens que explicam o erro), tags ISA automáticas e traçado das linhas.
+- `src/lib/simulacao/motor.ts`: simulação didática. A rede hidráulica é resolvida como um circuito (vazão ∝ ΔP), com
+  tanques, trocador a vapor, transmissores, PID com anti-windup e válvulas com posição de falha.
+- `src/lib/simulacao/modelos.ts`: exemplos prontos e desafios guiados (`avaliarDesafio`).
+- `src/lib/simulacao/validar.ts`: botão "Verificar" (o que está solto ou incoerente).
+- `src/components/simulacao/`: editor (toque e mouse: arrastar, pinça para zoom), almoxarifado, painel/faceplate e tendência.
+- Diagramas e desafios concluídos ficam no aparelho (`instrumentacao:simulacoes:v1`).
+
 ## Sobre as normas
 
 O conteúdo explica as normas com textos e animações próprios, sem reproduzir o texto delas. Consulte sempre a edição oficial.
