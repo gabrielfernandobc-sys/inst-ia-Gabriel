@@ -22,6 +22,7 @@
     <div class="acoes">
       <a class="botao" href={link('modulo/pid-isa-5-1')}>Começar pelo P&amp;ID</a>
       <a class="botao botao-secundario" href={link('modulos')}>Ver todos os módulos</a>
+      <a class="botao botao-secundario" href={link('calculos')}>Calcular range de campo</a>
     </div>
   </div>
   <div class="hero-animacao">

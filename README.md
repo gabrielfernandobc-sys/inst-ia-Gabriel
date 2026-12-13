@@ -10,6 +10,7 @@ Funciona no navegador e pode ser instalado no celular (PWA), inclusive offline.
 npm install
 npm run dev      # servidor de desenvolvimento
 npm run check    # checagem de tipos
+npm test         # testes dos cálculos (aba Cálculos)
 npm run build    # gera dist/
 ```
 
@@ -63,6 +64,24 @@ módulo (helper `q()` de `src/conteudo/verificacao-util.ts`, a primeira alternat
 - `src/lib/simulacao/validar.ts`: botão "Verificar" (o que está solto ou incoerente).
 - `src/components/simulacao/`: editor (toque e mouse: arrastar, pinça para zoom), almoxarifado, painel/faceplate e tendência.
 - Diagramas e desafios concluídos ficam no aparelho (`instrumentacao:simulacoes:v1`).
+
+## Cálculos (fórmulas de campo animadas)
+
+`#/calculos`: o usuário digita as medidas de campo, toca em "Calcular e animar" e vê a montagem funcionando, a conta
+passo a passo e o resultado, com unidade escolhida em cada campo e em cada resultado. `#/calculos/<grandeza>` filtra a lista
+e `#/calculos/<id>` abre uma calculadora.
+
+- `src/lib/calculos/<grandeza>.ts` (nivel, vazao, pressao, temperatura, analisadores, sinais): funções físicas e as
+  calculadoras (entradas, hipóteses, passos, resultados, cena e mostradores). Catálogo em `src/lib/calculos/index.ts`.
+- `src/lib/calculos/unidades.ts`: unidades e conversões; tudo é calculado no SI.
+- Vazão por deprimogênio segue a ISO 5167 (Reader-Harris/Gallagher, Venturi, bocais, expansibilidade). Termopares usam os
+  coeficientes NIST ITS-90 (`nist-termopar.ts`) e o Pt100 a IEC 60751.
+- `src/lib/calculos/calculos.test.ts`: confere contra tabelas NIST, IEC 60751 e uma implementação independente da
+  ISO 5167, e roda todas as calculadoras com os valores padrão.
+- `src/components/calculos/`: tela da calculadora e as cenas animadas (tanque, tubo, temperatura, pressão, analisador, malha).
+- Os últimos valores digitados ficam no aparelho (`instrumentacao:calculos:v1`).
+
+No celular a barra de baixo tem Início, Módulos, Simulações, Cálculos e Progresso; "Sobre" fica no ícone ⓘ do topo.
 
 ## Sobre as normas
 
