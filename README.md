@@ -28,6 +28,23 @@ Na primeira vez, ative em **Settings › Pages › Build and deployment › Sour
 
 Stack: Vite + Svelte 5 + TypeScript + vite-plugin-pwa. As animações 3D (Three.js) entram nos próximos módulos.
 
+## Módulos com conteúdo
+
+- `pid-isa-5-1`: P&ID e simbologia ISA 5.1 (modelo).
+- `sis-iec-61511`: segurança funcional (ISA-84 / IEC 61511 / N-2595), com calculadora LOPA e simulador de votação.
+- `api-rp`: práticas API (RP 551–556, Std 520/521, 2350), com prática de montagem de tomadas de impulso.
+- `nrs`: NR-10 (incluindo a nova redação de 2026) e NR-13, com classificador de vasos e sequência de desenergização.
+- `petrobras-n`: mapa das normas Petrobras de instrumentação, com o fluxo de documentos do P&ID ao campo.
+- `vazao`, `nivel`, `temperatura`, `analisadores`: medição, com simuladores (placa de orifício, nível DP, Pt100 a 2/3/4 fios, cromatograma e tempo de atraso).
+
+## Glossário e tira-dúvidas
+
+- `#/glossario`: termos em `src/conteudo/glossario/termos.ts` (campo `modulo` liga o termo ao módulo).
+- `#/duvidas`: perguntas frequentes em `src/conteudo/duvidas/perguntas.ts` e busca em `busca.ts`, tudo no aparelho.
+  O app não embute IA porque uma chave de API num site estático ficaria pública; o tira-dúvidas oferece abrir a
+  pergunta, já com contexto, no Claude ou copiá-la para qualquer assistente. Um assistente embutido exigiria um
+  servidor intermediário que guarde a chave e limite o uso.
+
 ## Sobre as normas
 
 O conteúdo explica as normas com textos e animações próprios, sem reproduzir o texto delas. Consulte sempre a edição oficial.

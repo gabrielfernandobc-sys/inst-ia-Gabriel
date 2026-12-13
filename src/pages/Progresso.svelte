@@ -36,7 +36,7 @@
         {@const visto = Boolean(progresso.modulos[m.id]?.visitadoEm)}
         <li class:visto>
           <span class="marca" aria-hidden="true">{visto ? '✓' : '○'}</span>
-          <a href={link(`modulo/${m.id}`)}>{m.titulo}</a>
+          <a href={link(m.rota ?? `modulo/${m.id}`)}>{m.titulo}</a>
           <span class="sr-only">{visto ? 'explorado' : 'não explorado'}</span>
         </li>
       {/each}

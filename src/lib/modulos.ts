@@ -12,6 +12,8 @@ export interface Modulo {
   status: StatusModulo
   /** Tópicos previstos, mostrados na página do módulo como sumário. */
   topicos: string[]
+  /** Rota própria (ferramentas como o glossário), em vez de #/modulo/<id>. */
+  rota?: string
 }
 
 export type TrilhaId = 'fundamentos' | 'medicao' | 'analitica' | 'normas' | 'ferramentas'
@@ -49,7 +51,7 @@ export const TRILHAS: Record<TrilhaId, { titulo: string; descricao: string }> = 
   },
   ferramentas: {
     titulo: 'Tira-dúvidas',
-    descricao: 'Glossário e assistente para consultas rápidas.',
+    descricao: 'Glossário e respostas rápidas para dúvidas de campo.',
   },
 }
 
@@ -94,8 +96,8 @@ export const MODULOS: Modulo[] = [
     resumo: 'Pressão diferencial, radar, deslocador e visores.',
     trilha: 'medicao',
     icone: 'nivel',
-    status: 'planejado',
-    topicos: ['Nível por pressão diferencial', 'Radar e ultrassom', 'Deslocador e boia', 'Interface'],
+    status: 'disponivel',
+    topicos: ['Nível por pressão diferencial, perna seca e molhada', 'Radar livre, radar guiado e ultrassom', 'Deslocador, boia e interface', 'Prática: simulador de nível DP com falhas', 'Quiz com correção explicada'],
   },
   {
     id: 'vazao',
@@ -103,8 +105,8 @@ export const MODULOS: Modulo[] = [
     resumo: 'Placa de orifício, Coriolis, magnético, vórtex e ultrassônico.',
     trilha: 'medicao',
     icone: 'vazao',
-    status: 'planejado',
-    topicos: ['Elementos deprimogênios', 'Coriolis', 'Magnético e vórtex', 'Medição fiscal'],
+    status: 'disponivel',
+    topicos: ['Fundamentos: mássica, volumétrica e Reynolds', 'Placa de orifício e extração de raiz', 'Coriolis, magnético, vórtex e ultrassônico', 'Instalação e medição fiscal', 'Prática: simulador de placa de orifício', 'Quiz com correção explicada'],
   },
   {
     id: 'temperatura',
@@ -112,8 +114,8 @@ export const MODULOS: Modulo[] = [
     resumo: 'Termopares, RTDs, poços termométricos e transmissores.',
     trilha: 'medicao',
     icone: 'temperatura',
-    status: 'planejado',
-    topicos: ['Termopares', 'Termorresistências (RTD)', 'Poços termométricos', 'Pirômetros'],
+    status: 'disponivel',
+    topicos: ['Termopares e cabos de compensação', 'Pt100 e ligação a 2, 3 e 4 fios', 'Poços termométricos, transmissores e pirômetros', 'Prática: erro de Pt100 pelos fios', 'Quiz com correção explicada'],
   },
   {
     id: 'valvulas',
@@ -130,8 +132,8 @@ export const MODULOS: Modulo[] = [
     resumo: 'Cromatógrafos, O₂, pH, condutividade, H₂S e sistemas de amostragem.',
     trilha: 'analitica',
     icone: 'analisador',
-    status: 'planejado',
-    topicos: ['Sistemas de amostragem', 'Cromatografia gasosa', 'Analisadores de O₂ e H₂S', 'pH e condutividade'],
+    status: 'disponivel',
+    topicos: ['Sistemas de amostragem e tempo de atraso', 'Cromatografia gasosa de processo', 'O₂, H₂S, pH e condutividade', 'Práticas: cromatograma animado e calculadora de atraso', 'Quiz com correção explicada'],
   },
   {
     id: 'sis-iec-61511',
@@ -139,35 +141,62 @@ export const MODULOS: Modulo[] = [
     resumo: 'SIS, SIF, SIL e ciclo de vida de segurança.',
     trilha: 'normas',
     icone: 'sis',
-    status: 'planejado',
-    topicos: ['O que é um SIS', 'SIF e níveis SIL', 'Camadas de proteção (LOPA)', 'Testes de prova'],
+    status: 'disponivel',
+    topicos: [
+      'SIS, SIF e as normas IEC 61508, IEC 61511, ISA-84 e N-2595',
+      'SIL e camadas de proteção (LOPA)',
+      'Ciclo de vida de segurança',
+      'Arquiteturas 1oo2/2oo3 e teste de prova',
+      'Práticas: calculadora LOPA e simulador de votação',
+      'Quiz com correção explicada',
+    ],
   },
   {
     id: 'api-rp',
     titulo: 'Práticas API para instrumentação',
-    resumo: 'Visão geral das API RP 551, 552, 554 e 555.',
+    resumo: 'RP 551 a 556, alívio de pressão (520/521) e tanques (2350).',
     trilha: 'normas',
     icone: 'norma',
-    status: 'planejado',
-    topicos: ['API RP 551: medição de processo', 'API RP 554: sistemas de controle', 'API RP 555: analisadores'],
+    status: 'disponivel',
+    topicos: [
+      'Mapa das publicações API para instrumentação',
+      'RP 551: instalação de instrumentos e linhas de impulso',
+      'RP 554, 555 e 556: controle, analisadores e fornos',
+      'Alívio de pressão (Std 520/521) e tanques (Std 2350)',
+      'Prática: monte a ligação do transmissor',
+      'Quiz com correção explicada',
+    ],
   },
   {
     id: 'nrs',
     titulo: 'NR-10 e NR-13',
-    resumo: 'Segurança em eletricidade e em vasos de pressão e caldeiras.',
+    resumo: 'Eletricidade (com a nova NR-10) e vasos de pressão e caldeiras.',
     trilha: 'normas',
     icone: 'norma',
-    status: 'planejado',
-    topicos: ['NR-10 para instrumentistas', 'NR-13: vasos de pressão', 'Dispositivos de segurança'],
+    status: 'disponivel',
+    topicos: [
+      'NR-10 para instrumentistas, incluindo a nova redação de 2026',
+      'NR-13: classificação e itens obrigatórios de vasos',
+      'NR-13: caldeiras, tubulações e tanques',
+      'Práticas: classificador de vasos e sequência de desenergização',
+      'Quiz com correção explicada',
+    ],
   },
   {
     id: 'petrobras-n',
     titulo: 'Normas Petrobras (N-)',
-    resumo: 'Padrões de projeto e documentação de instrumentação.',
+    resumo: 'Projeto, documentação, simbologia, SIS e alarmes nas normas N-.',
     trilha: 'normas',
     icone: 'norma',
-    status: 'planejado',
-    topicos: ['Documentos de projeto', 'Folhas de dados', 'Simbologia e identificação'],
+    status: 'disponivel',
+    topicos: [
+      'Como funcionam as normas N-',
+      'Documentos do projeto de instrumentação',
+      'Simbologia, identificação e codificação de documentos',
+      'SIS, alarmes e fogo e gás',
+      'Prática: do P&ID ao campo',
+      'Quiz com correção explicada',
+    ],
   },
   {
     id: 'glossario',
@@ -175,17 +204,19 @@ export const MODULOS: Modulo[] = [
     resumo: 'Termos e siglas da instrumentação, com busca rápida.',
     trilha: 'ferramentas',
     icone: 'glossario',
-    status: 'planejado',
-    topicos: ['Siglas ISA', 'Termos de controle', 'Termos de segurança'],
+    status: 'disponivel',
+    rota: 'glossario',
+    topicos: ['Mais de 120 termos e siglas', 'Busca sem acento e por sigla', 'Filtro por assunto e link para o módulo'],
   },
   {
-    id: 'assistente',
-    titulo: 'Assistente tira-dúvidas',
-    resumo: 'Pergunte sobre instrumentação e receba explicações guiadas.',
+    id: 'duvidas',
+    titulo: 'Tira-dúvidas',
+    resumo: 'Pergunte com suas palavras e receba respostas curtas com link para a lição.',
     trilha: 'ferramentas',
     icone: 'duvida',
-    status: 'planejado',
-    topicos: ['Perguntas livres', 'Explicações com referência aos módulos'],
+    status: 'disponivel',
+    rota: 'duvidas',
+    topicos: ['Perguntas frequentes de campo', 'Busca no glossário e nos módulos', 'Pergunta pronta para levar a uma IA'],
   },
 ]
 

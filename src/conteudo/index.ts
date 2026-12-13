@@ -5,6 +5,14 @@ import type { ConteudoModulo } from './tipos'
 
 const CONTEUDOS: Record<string, () => Promise<{ default: ConteudoModulo }>> = {
   'pid-isa-5-1': () => import('./pid-isa-5-1'),
+  'sis-iec-61511': () => import('./sis-iec-61511'),
+  'api-rp': () => import('./api-rp'),
+  'nrs': () => import('./nrs'),
+  'petrobras-n': () => import('./petrobras-n'),
+  vazao: () => import('./vazao'),
+  nivel: () => import('./nivel'),
+  temperatura: () => import('./temperatura'),
+  analisadores: () => import('./analisadores'),
 }
 
 export function temConteudo(moduloId: string): boolean {

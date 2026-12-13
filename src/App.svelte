@@ -6,6 +6,8 @@
   import Modulos from './pages/Modulos.svelte'
   import Progresso from './pages/Progresso.svelte'
   import Sobre from './pages/Sobre.svelte'
+  import Glossario from './pages/Glossario.svelte'
+  import Duvidas from './pages/Duvidas.svelte'
 
   const abas = [
     { nome: 'inicio', rotulo: 'Início', caminho: '', d: 'M4 13 16 4l12 9v14a1 1 0 0 1-1 1h-7v-8h-8v8H5a1 1 0 0 1-1-1Z' },
@@ -14,7 +16,9 @@
     { nome: 'sobre', rotulo: 'Sobre', caminho: 'sobre', d: 'M16 29a13 13 0 1 0 0-26 13 13 0 0 0 0 26Zm0-15v8m0-12.5v.5' },
   ] as const
 
-  const abaAtiva = $derived(rota.atual.nome === 'modulo' ? 'modulos' : rota.atual.nome)
+  const abaAtiva = $derived(
+    rota.atual.nome === 'modulo' || rota.atual.nome === 'glossario' || rota.atual.nome === 'duvidas' ? 'modulos' : rota.atual.nome,
+  )
 </script>
 
 <header class="topo">
@@ -45,6 +49,10 @@
     <Progresso />
   {:else if rota.atual.nome === 'sobre'}
     <Sobre />
+  {:else if rota.atual.nome === 'glossario'}
+    <Glossario termo={rota.atual.termo} />
+  {:else if rota.atual.nome === 'duvidas'}
+    <Duvidas pergunta={rota.atual.pergunta} />
   {/if}
 </main>
 

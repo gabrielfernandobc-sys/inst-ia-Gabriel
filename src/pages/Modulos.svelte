@@ -1,11 +1,11 @@
 <script lang="ts">
   import CardModulo from '../components/CardModulo.svelte'
   import { MODULOS, TRILHAS, type TrilhaId } from '../lib/modulos'
+  import { normalizar } from '../lib/texto'
 
   let filtro = $state<TrilhaId | 'todas'>('todas')
   let busca = $state('')
 
-  const normalizar = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 
   const lista = $derived(
     MODULOS.filter((m) => filtro === 'todas' || m.trilha === filtro).filter((m) => {

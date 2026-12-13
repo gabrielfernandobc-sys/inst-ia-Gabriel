@@ -8,7 +8,7 @@
   const visitado = $derived(Boolean(progresso.modulos[modulo.id]?.visitadoEm))
 </script>
 
-<a class="card" href={link(`modulo/${modulo.id}`)}>
+<a class="card" href={link(modulo.rota ?? `modulo/${modulo.id}`)}>
   <span class="icone"><Icone nome={modulo.icone} /></span>
   <span class="texto">
     <span class="titulo">{modulo.titulo}</span>

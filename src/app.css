@@ -138,3 +138,57 @@ a {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* Tabela de conteúdo dentro das aulas (normas, faixas, categorias). */
+.tabela-rolagem {
+  overflow-x: auto;
+  margin: 1rem 0;
+}
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+.tabela th,
+.tabela td {
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--borda);
+  text-align: left;
+  vertical-align: top;
+}
+.tabela th {
+  color: var(--texto-2);
+  font-weight: 650;
+  background: var(--superficie-2);
+}
+
+/* Controles das práticas interativas (sliders e grupos de opção). */
+.controle-faixa {
+  display: grid;
+  gap: 0.25rem;
+}
+.controle-faixa input[type='range'] {
+  width: 100%;
+  accent-color: var(--destaque);
+}
+.opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.opcoes button {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--borda);
+  border-radius: 99px;
+  background: var(--superficie);
+  color: var(--texto-2);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.opcoes button[aria-pressed='true'] {
+  border-color: var(--destaque);
+  background: var(--destaque-fundo);
+  color: var(--destaque);
+  font-weight: 600;
+}
