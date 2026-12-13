@@ -78,8 +78,8 @@ export const MODULOS: Modulo[] = [
     resumo: 'Controle PID, cascata, razão e feedforward com simulação.',
     trilha: 'fundamentos',
     icone: 'malha',
-    status: 'planejado',
-    topicos: ['Malha aberta e fechada', 'Ações P, I e D', 'Cascata e razão', 'Sintonia na prática'],
+    status: 'disponivel',
+    topicos: ['Malha aberta e fechada, ação direta e reversa', 'Ações P, I e D, windup', 'Cascata, razão, feedforward, split range e seletores', 'Sintonia na prática', 'Prática: simulador de malha PID', 'Quiz com correção explicada'],
   },
   {
     id: 'pressao',

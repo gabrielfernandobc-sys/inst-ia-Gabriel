@@ -13,6 +13,7 @@ const CONTEUDOS: Record<string, () => Promise<{ default: ConteudoModulo }>> = {
   nivel: () => import('./nivel'),
   temperatura: () => import('./temperatura'),
   analisadores: () => import('./analisadores'),
+  'malhas-controle': () => import('./malhas-controle'),
 }
 
 export function temConteudo(moduloId: string): boolean {
