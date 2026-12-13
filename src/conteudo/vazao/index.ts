@@ -1,16 +1,17 @@
 // Módulo "Vazão".
-import type { ConteudoModulo } from '../tipos'
+import { comVerificacao, type ConteudoModulo } from '../tipos'
 import Deprimogenios from './licoes/Deprimogenios.svelte'
 import Fundamentos from './licoes/Fundamentos.svelte'
 import InstalacaoFiscal from './licoes/InstalacaoFiscal.svelte'
 import OutrosMedidores from './licoes/OutrosMedidores.svelte'
 import PlacaOrificio from './pratica/PlacaOrificio.svelte'
 import { quiz } from './quiz'
+import { verificacao } from './verificacao'
 
 const conteudo: ConteudoModulo = {
   introducao:
     'Da placa de orifício ao Coriolis: como cada medidor de vazão funciona, quando usar cada um numa refinaria, por que a placa precisa de extração de raiz quadrada e o que muda quando a medição é fiscal.',
-  licoes: [
+  licoes: comVerificacao([
     {
       id: 'fundamentos',
       titulo: 'Fundamentos de vazão',
@@ -61,7 +62,7 @@ const conteudo: ConteudoModulo = {
         'Medição fiscal segue regulamento ANP/Inmetro, com calibração rastreável e lacres.',
       ],
     },
-  ],
+  ], verificacao),
   praticas: [
     {
       id: 'placa-orificio',

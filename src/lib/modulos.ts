@@ -78,8 +78,8 @@ export const MODULOS: Modulo[] = [
     resumo: 'Controle PID, cascata, razão e feedforward com simulação.',
     trilha: 'fundamentos',
     icone: 'malha',
-    status: 'planejado',
-    topicos: ['Malha aberta e fechada', 'Ações P, I e D', 'Cascata e razão', 'Sintonia na prática'],
+    status: 'disponivel',
+    topicos: ['Malha aberta e fechada, ação direta e reversa', 'Ações P, I e D, windup', 'Cascata, razão, feedforward, split range e seletores', 'Sintonia na prática', 'Prática: simulador de malha PID', 'Quiz com correção explicada'],
   },
   {
     id: 'pressao',
@@ -87,8 +87,8 @@ export const MODULOS: Modulo[] = [
     resumo: 'Transmissores, manômetros, selos diafragma e instalação.',
     trilha: 'medicao',
     icone: 'pressao',
-    status: 'planejado',
-    topicos: ['Unidades e referências', 'Transmissores de pressão', 'Manifolds e tomadas', 'Calibração'],
+    status: 'disponivel',
+    topicos: ['Unidades e referências, com conversor', 'Manômetros, transmissores e selos diafragma', 'Tomadas, linhas de impulso e manifolds', 'Calibração: as found e as left', 'Práticas: manifold de 3 vias e bancada de calibração', 'Quiz com correção explicada'],
   },
   {
     id: 'nivel',
@@ -123,8 +123,8 @@ export const MODULOS: Modulo[] = [
     resumo: 'Corpo, atuador, posicionador e característica de vazão.',
     trilha: 'medicao',
     icone: 'valvula',
-    status: 'planejado',
-    topicos: ['Tipos de corpo', 'Atuadores e falha segura', 'Posicionadores', 'Dimensionamento (Cv)'],
+    status: 'disponivel',
+    topicos: ['Tipos de corpo, internos e classes de vazamento', 'Atuadores e posição de falha', 'Posicionadores e agarramento', 'Cv, característica e cavitação', 'Práticas: falha segura e característica instalada', 'Quiz com correção explicada'],
   },
   {
     id: 'analisadores',

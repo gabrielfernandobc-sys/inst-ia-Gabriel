@@ -1,16 +1,17 @@
 // Módulo "Normas Petrobras (N-)".
-import type { ConteudoModulo } from '../tipos'
+import { comVerificacao, type ConteudoModulo } from '../tipos'
 import ComoFuncionam from './licoes/ComoFuncionam.svelte'
 import Projeto from './licoes/Projeto.svelte'
 import Seguranca from './licoes/Seguranca.svelte'
 import Simbologia from './licoes/Simbologia.svelte'
 import FluxoProjeto from './pratica/FluxoProjeto.svelte'
 import { quiz } from './quiz'
+import { verificacao } from './verificacao'
 
 const conteudo: ConteudoModulo = {
   introducao:
     'Um mapa das normas técnicas Petrobras que o instrumentista encontra em projetos, montagem e manutenção de refinarias: critérios e apresentação de projeto, folhas de dados, detalhes de instalação, simbologia, codificação de documentos, SIS, alarmes e fogo e gás. O módulo explica o papel de cada norma, sem reproduzir o texto delas.',
-  licoes: [
+  licoes: comVerificacao([
     {
       id: 'como-funcionam',
       titulo: 'Como funcionam as normas N-',
@@ -60,7 +61,7 @@ const conteudo: ConteudoModulo = {
         'N-2914: sistemas de detecção e alarme de fogo e gás em instalações terrestres.',
       ],
     },
-  ],
+  ], verificacao),
   praticas: [
     {
       id: 'fluxo-projeto',

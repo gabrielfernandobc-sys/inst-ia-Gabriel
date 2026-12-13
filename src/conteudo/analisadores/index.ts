@@ -1,16 +1,17 @@
 // Módulo "Analisadores de processo".
-import type { ConteudoModulo } from '../tipos'
+import { comVerificacao, type ConteudoModulo } from '../tipos'
 import Amostragem from './licoes/Amostragem.svelte'
 import Cromatografia from './licoes/Cromatografia.svelte'
 import O2H2sPh from './licoes/O2H2sPh.svelte'
 import Cromatograma from './pratica/Cromatograma.svelte'
 import TempoAtraso from './pratica/TempoAtraso.svelte'
 import { quiz } from './quiz'
+import { verificacao } from './verificacao'
 
 const conteudo: ConteudoModulo = {
   introducao:
     'Os analisadores em linha de uma refinaria: sistema de amostragem e tempo de atraso, cromatógrafo de processo, oxigênio em fornos, H₂S, pH e condutividade, com um cromatograma animado e uma calculadora de atraso.',
-  licoes: [
+  licoes: comVerificacao([
     {
       id: 'amostragem',
       titulo: 'Sistemas de amostragem',
@@ -49,7 +50,7 @@ const conteudo: ConteudoModulo = {
         'pH exige limpeza e calibração frequentes com tampões.',
       ],
     },
-  ],
+  ], verificacao),
   praticas: [
     {
       id: 'cromatograma',

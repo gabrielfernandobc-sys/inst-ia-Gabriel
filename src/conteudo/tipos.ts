@@ -15,6 +15,21 @@ export interface Licao {
   componente: Component
   /** Resumo em tópicos, mostrado ao final da lição. */
   pontosChave: string[]
+  /** Perguntas rápidas respondidas dentro da lição, com retorno imediato (não contam nota). */
+  verificacao?: PerguntaRapida[]
+}
+
+/** Pergunta curta de fixação, mostrada no fim da lição. */
+export interface PerguntaRapida {
+  enunciado: string
+  alternativas: string[]
+  correta: number
+  explicacao: string
+}
+
+/** Junta as perguntas rápidas de um arquivo separado às lições, pelo id da lição. */
+export function comVerificacao(licoes: Licao[], v: Record<string, PerguntaRapida[]>): Licao[] {
+  return licoes.map((l) => (v[l.id] ? { ...l, verificacao: v[l.id] } : l))
 }
 
 export interface Pratica {
