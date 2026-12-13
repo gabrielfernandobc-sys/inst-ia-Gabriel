@@ -123,8 +123,8 @@ export const MODULOS: Modulo[] = [
     resumo: 'Corpo, atuador, posicionador e característica de vazão.',
     trilha: 'medicao',
     icone: 'valvula',
-    status: 'planejado',
-    topicos: ['Tipos de corpo', 'Atuadores e falha segura', 'Posicionadores', 'Dimensionamento (Cv)'],
+    status: 'disponivel',
+    topicos: ['Tipos de corpo, internos e classes de vazamento', 'Atuadores e posição de falha', 'Posicionadores e agarramento', 'Cv, característica e cavitação', 'Práticas: falha segura e característica instalada', 'Quiz com correção explicada'],
   },
   {
     id: 'analisadores',

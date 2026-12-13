@@ -15,6 +15,7 @@ const CONTEUDOS: Record<string, () => Promise<{ default: ConteudoModulo }>> = {
   analisadores: () => import('./analisadores'),
   'malhas-controle': () => import('./malhas-controle'),
   pressao: () => import('./pressao'),
+  valvulas: () => import('./valvulas'),
 }
 
 export function temConteudo(moduloId: string): boolean {

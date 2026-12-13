@@ -36,6 +36,12 @@ Stack: Vite + Svelte 5 + TypeScript + vite-plugin-pwa. As animações 3D (Three.
 - `nrs`: NR-10 (incluindo a nova redação de 2026) e NR-13, com classificador de vasos e sequência de desenergização.
 - `petrobras-n`: mapa das normas Petrobras de instrumentação, com o fluxo de documentos do P&ID ao campo.
 - `vazao`, `nivel`, `temperatura`, `analisadores`: medição, com simuladores (placa de orifício, nível DP, Pt100 a 2/3/4 fios, cromatograma e tempo de atraso).
+- `malhas-controle`: malha fechada, ações PID, cascata/razão/feedforward e sintonia, com simulador PID em tempo real.
+- `pressao`: unidades e referências (com conversor), transmissores, manifolds e calibração, com manifold de 3 vias e bancada de calibração.
+- `valvulas`: corpos, atuadores e falha segura, posicionadores, Cv e característica, com atuador animado e curva instalada.
+
+Toda lição termina com "Verifique o que entendeu": perguntas rápidas com retorno na hora, em `verificacao.ts` de cada
+módulo (helper `q()` de `src/conteudo/verificacao-util.ts`, a primeira alternativa é a correta e a ordem é sorteada na tela).
 
 ## Glossário e tira-dúvidas
 
@@ -58,6 +64,8 @@ O módulo "P&ID e simbologia ISA 5.1" é o modelo. Cada módulo tem lições, pr
    (`Destaque`, `Figura`, `Tag`) e os símbolos de `src/components/isa` (`Balao`, `LinhaSinal`, `Valvula`, `DecomporTag`).
 3. Práticas interativas (diagramas, simulações) são componentes livres; o P&ID da destilação
    (`src/conteudo/pid-isa-5-1/diagrama`) mostra como desenhar a partir de dados.
-4. Registre o módulo em `src/conteudo/index.ts` e mude o `status` dele para `'disponivel'` em `src/lib/modulos.ts`.
+4. Crie `verificacao.ts` com duas perguntas rápidas por lição (chave = `id` da lição) e envolva as lições com
+   `comVerificacao([...], verificacao)`.
+5. Registre o módulo em `src/conteudo/index.ts` e mude o `status` dele para `'disponivel'` em `src/lib/modulos.ts`.
 
 As rotas, a navegação entre etapas, o quiz (sorteio, correção explicada, nota) e o progresso já são genéricos.
