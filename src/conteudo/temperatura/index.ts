@@ -1,15 +1,16 @@
 // Módulo "Temperatura".
-import type { ConteudoModulo } from '../tipos'
+import { comVerificacao, type ConteudoModulo } from '../tipos'
 import PocosTransmissores from './licoes/PocosTransmissores.svelte'
 import Rtd from './licoes/Rtd.svelte'
 import Termopares from './licoes/Termopares.svelte'
 import Pt100Fios from './pratica/Pt100Fios.svelte'
 import { quiz } from './quiz'
+import { verificacao } from './verificacao'
 
 const conteudo: ConteudoModulo = {
   introducao:
     'Termopares e termorresistências (Pt100) como são usados numa refinaria: princípio, tipos, ligação a 2, 3 e 4 fios, cabos de compensação, poços termométricos com risco de vibração, transmissores e pirômetros.',
-  licoes: [
+  licoes: comVerificacao([
     {
       id: 'termopares',
       titulo: 'Termopares',
@@ -48,7 +49,7 @@ const conteudo: ConteudoModulo = {
         'Pirômetro depende da emissividade da superfície.',
       ],
     },
-  ],
+  ], verificacao),
   praticas: [
     {
       id: 'pt100-fios',

@@ -3,6 +3,7 @@
   import type { Licao } from '../../conteudo/tipos'
   import { concluirLicao, progresso } from '../../lib/progresso.svelte'
   import { link } from '../../lib/rota.svelte'
+  import ChecagemRapida from './ChecagemRapida.svelte'
 
   let {
     moduloId,
@@ -26,6 +27,10 @@
   <div class="corpo">
     <licao.componente />
   </div>
+
+  {#if licao.verificacao?.length}
+    <ChecagemRapida perguntas={licao.verificacao} />
+  {/if}
 
   <section class="pontos cartao">
     <h3>Para guardar</h3>

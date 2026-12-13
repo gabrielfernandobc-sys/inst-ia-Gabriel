@@ -1,16 +1,17 @@
 // Módulo "Práticas API para instrumentação".
-import type { ConteudoModulo } from '../tipos'
+import { comVerificacao, type ConteudoModulo } from '../tipos'
 import Alivio from './licoes/Alivio.svelte'
 import Medicao from './licoes/Medicao.svelte'
 import Panorama from './licoes/Panorama.svelte'
 import Sistemas from './licoes/Sistemas.svelte'
 import MontarTomada from './pratica/MontarTomada.svelte'
 import { quiz } from './quiz'
+import { verificacao } from './verificacao'
 
 const conteudo: ConteudoModulo = {
   introducao:
     'Conheça as publicações da API que guiam a instrumentação de refinaria: a série RP 55x (medição, transmissão, válvulas, controle, analisadores e fornos), as normas de alívio de pressão (Std 520/521) e a prevenção de transbordamento de tanques (Std 2350). Tudo explicado com palavras próprias e exemplos de campo.',
-  licoes: [
+  licoes: comVerificacao([
     {
       id: 'panorama',
       titulo: 'O que a API publica para instrumentação',
@@ -61,7 +62,7 @@ const conteudo: ConteudoModulo = {
         'Bloqueios de PSV ficam travados abertos e controlados.',
       ],
     },
-  ],
+  ], verificacao),
   praticas: [
     {
       id: 'tomadas',

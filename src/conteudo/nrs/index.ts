@@ -1,16 +1,17 @@
 // Módulo "NR-10 e NR-13".
-import type { ConteudoModulo } from '../tipos'
+import { comVerificacao, type ConteudoModulo } from '../tipos'
 import Nr10 from './licoes/Nr10.svelte'
 import Nr13Caldeiras from './licoes/Nr13Caldeiras.svelte'
 import Nr13Vasos from './licoes/Nr13Vasos.svelte'
 import ClassificarVaso from './pratica/ClassificarVaso.svelte'
 import Desenergizar from './pratica/Desenergizar.svelte'
 import { quiz } from './quiz'
+import { verificacao } from './verificacao'
 
 const conteudo: ConteudoModulo = {
   introducao:
     'As normas regulamentadoras que mais tocam o dia a dia do instrumentista de refinaria: a NR-10 (eletricidade, incluindo a nova redação de 2026 que vale a partir de junho de 2027) e a NR-13 (vasos de pressão, caldeiras, tubulações e tanques), com foco no que a instrumentação precisa garantir.',
-  licoes: [
+  licoes: comVerificacao([
     {
       id: 'nr-10',
       titulo: 'NR-10 para instrumentistas',
@@ -49,7 +50,7 @@ const conteudo: ConteudoModulo = {
         'Válvula de segurança e indicador de pressão do vapor também.',
       ],
     },
-  ],
+  ], verificacao),
   praticas: [
     {
       id: 'classificar-vaso',

@@ -1,15 +1,16 @@
 // Módulo "Nível".
-import type { ConteudoModulo } from '../tipos'
+import { comVerificacao, type ConteudoModulo } from '../tipos'
 import DeslocadorInterface from './licoes/DeslocadorInterface.svelte'
 import PressaoDiferencial from './licoes/PressaoDiferencial.svelte'
 import RadarUltrassom from './licoes/RadarUltrassom.svelte'
 import TanqueDp from './pratica/TanqueDp.svelte'
 import { quiz } from './quiz'
+import { verificacao } from './verificacao'
 
 const conteudo: ConteudoModulo = {
   introducao:
     'Nível por pressão diferencial (com perna seca, perna molhada e calibração com elevação de zero), radar livre e guiado, ultrassom, deslocador e medição de interface em vasos separadores, com um simulador para ver cada erro acontecer.',
-  licoes: [
+  licoes: comVerificacao([
     {
       id: 'pressao-diferencial',
       titulo: 'Nível por pressão diferencial',
@@ -47,7 +48,7 @@ const conteudo: ConteudoModulo = {
         'Emulsão faz medidores diferentes discordarem.',
       ],
     },
-  ],
+  ], verificacao),
   praticas: [
     {
       id: 'tanque-dp',

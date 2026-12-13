@@ -1,5 +1,5 @@
 // Módulo "Segurança funcional (ISA-84 / IEC 61511)".
-import type { ConteudoModulo } from '../tipos'
+import { comVerificacao, type ConteudoModulo } from '../tipos'
 import Arquiteturas from './licoes/Arquiteturas.svelte'
 import CicloVida from './licoes/CicloVida.svelte'
 import OQueESis from './licoes/OQueESis.svelte'
@@ -7,11 +7,12 @@ import Sil from './licoes/Sil.svelte'
 import Lopa from './pratica/Lopa.svelte'
 import Votacao from './pratica/Votacao.svelte'
 import { quiz } from './quiz'
+import { verificacao } from './verificacao'
 
 const conteudo: ConteudoModulo = {
   introducao:
     'Entenda o que é um Sistema Instrumentado de Segurança, como se define o SIL de cada função, o ciclo de vida exigido pela IEC 61511 (ISA-84 nos EUA, N-2595 na Petrobras) e por que arquitetura e teste de prova decidem se a proteção funciona de verdade.',
-  licoes: [
+  licoes: comVerificacao([
     {
       id: 'o-que-e-sis',
       titulo: 'SIS, SIF e as normas por trás',
@@ -64,7 +65,7 @@ const conteudo: ConteudoModulo = {
         'Teste de ponta a ponta inclui a válvula, muitas vezes o elo mais fraco.',
       ],
     },
-  ],
+  ], verificacao),
   praticas: [
     {
       id: 'lopa',

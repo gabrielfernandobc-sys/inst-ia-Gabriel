@@ -1,16 +1,17 @@
 // Conteúdo do módulo "P&ID e simbologia ISA 5.1". Serve de modelo para os próximos.
-import type { ConteudoModulo } from '../tipos'
+import { comVerificacao, type ConteudoModulo } from '../tipos'
 import ExplorarPid from './diagrama/ExplorarPid.svelte'
 import Baloes from './licoes/Baloes.svelte'
 import Identificacao from './licoes/Identificacao.svelte'
 import Linhas from './licoes/Linhas.svelte'
 import Malhas from './licoes/Malhas.svelte'
 import { quiz } from './quiz'
+import { verificacao } from './verificacao'
 
 const conteudo: ConteudoModulo = {
   introducao:
     'Aprenda a ler um P&ID como um técnico de instrumentação: o que cada letra do tag quer dizer, o que o balão conta sobre o instrumento, que tipo de sinal cada linha leva e como as malhas de controle e de segurança aparecem numa unidade de destilação atmosférica.',
-  licoes: [
+  licoes: comVerificacao([
     {
       id: 'identificacao',
       titulo: 'Tags e letras de identificação',
@@ -61,7 +62,7 @@ const conteudo: ConteudoModulo = {
         'FC = falha fecha, FO = falha abre, conforme a análise de risco.',
       ],
     },
-  ],
+  ], verificacao),
   praticas: [
     {
       id: 'destilacao',
