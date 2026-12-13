@@ -9,6 +9,7 @@ export type Rota =
   | { nome: 'glossario'; termo?: string }
   | { nome: 'duvidas'; pergunta?: string }
   | { nome: 'simulacoes'; tela?: 'livre' | 'desafio' | 'exemplo'; id?: string }
+  | { nome: 'calculos'; item?: string }
 
 function ler(): Rota {
   const partes = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean)
@@ -39,6 +40,9 @@ function ler(): Rota {
       if ((partes[1] === 'desafio' || partes[1] === 'exemplo') && partes[2])
         return { nome: 'simulacoes', tela: partes[1], id: decodeURIComponent(partes[2]) }
       return { nome: 'simulacoes' }
+    case 'calculos':
+      // #/calculos, #/calculos/<grandeza> (lista filtrada) ou #/calculos/<id-da-calculadora>
+      return { nome: 'calculos', item: partes[1] ? decodeURIComponent(partes[1]) : undefined }
     default:
       return { nome: 'inicio' }
   }
