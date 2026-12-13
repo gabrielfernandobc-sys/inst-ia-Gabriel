@@ -2,6 +2,8 @@
   import Destaque from '../../../components/aula/Destaque.svelte'
   import Figura from '../../../components/aula/Figura.svelte'
   import FiguraPoco from '../figuras/FiguraPoco.svelte'
+  import MonteMalha from '../../../components/aula/MonteMalha.svelte'
+  import { malhaTemperatura } from '../../exercicios/malhas'
 </script>
 
 <p>
@@ -29,6 +31,9 @@
   <li>Muitos aceitam dois sensores, com detecção de deriva e troca automática em caso de falha.</li>
   <li>Configuração importante: tipo de sensor, faixa, número de fios, unidade e <strong>ação em falha</strong> do sensor.</li>
 </ul>
+
+<h3>Monte você mesmo</h3>
+<MonteMalha exercicio={malhaTemperatura} />
 
 <h3>Pirômetros (sem contato)</h3>
 <p>

@@ -3,6 +3,8 @@
   import Figura from '../../../components/aula/Figura.svelte'
   import Tag from '../../../components/aula/Tag.svelte'
   import FiguraSif from '../pratica/FiguraSif.svelte'
+  import MonteMalha from '../../../components/aula/MonteMalha.svelte'
+  import { malhaSis } from '../../exercicios/malhas'
 </script>
 
 <p>
@@ -27,6 +29,9 @@
   <Tag>PT-201A</Tag> do controle), a lógica costuma vir num losango dentro de um quadrado e as válvulas de bloqueio
   como <Tag>XV</Tag> ou <Tag>SDV</Tag>.
 </p>
+
+<h3>Monte você mesmo</h3>
+<MonteMalha exercicio={malhaSis} />
 
 <h3>As normas por trás</h3>
 <div class="tabela-rolagem">

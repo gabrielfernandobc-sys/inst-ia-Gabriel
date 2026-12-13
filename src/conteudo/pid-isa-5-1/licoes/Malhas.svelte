@@ -3,6 +3,8 @@
   import Destaque from '../../../components/aula/Destaque.svelte'
   import Figura from '../../../components/aula/Figura.svelte'
   import Tag from '../../../components/aula/Tag.svelte'
+  import MonteMalha from '../../../components/aula/MonteMalha.svelte'
+  import { malhaVazao } from '../../exercicios/malhas'
 </script>
 
 <p>
@@ -38,6 +40,9 @@
     segurança funcional (IEC 61511).
   </p>
 </Destaque>
+
+<h3>Monte você mesmo</h3>
+<MonteMalha exercicio={malhaVazao} />
 
 <h3>Posição de falha da válvula</h3>
 <p>

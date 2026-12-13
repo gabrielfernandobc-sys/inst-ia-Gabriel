@@ -3,6 +3,8 @@
   import Figura from '../../../components/aula/Figura.svelte'
   import Tag from '../../../components/aula/Tag.svelte'
   import FiguraMalha from '../pratica/FiguraMalha.svelte'
+  import MonteMalha from '../../../components/aula/MonteMalha.svelte'
+  import { malhaNivel } from '../../exercicios/malhas'
 </script>
 
 <p>
@@ -27,6 +29,9 @@
   <li><strong>Malha aberta (manual):</strong> o operador fixa a abertura da válvula. Se algo muda no processo, ninguém corrige automaticamente.</li>
   <li><strong>Malha fechada (automático):</strong> o controlador lê a PV e ajusta a MV continuamente. É o "realimentado" ou <em>feedback</em>.</li>
 </ul>
+
+<h3>Monte você mesmo</h3>
+<MonteMalha exercicio={malhaNivel} />
 
 <h3>Ação direta ou reversa</h3>
 <p>O controlador precisa saber para que lado mexer:</p>
