@@ -189,7 +189,7 @@
     <Osciloscopio
       onda={l.onda}
       mvDiv={l.onda.amplitude > 1000 ? 500 : l.onda.amplitude < 200 ? 50 : 250}
-      rotulo={barreira ? 'no tronco, antes da barreira' : 'entre (+) e (−) no coupler'}
+      rotulo={barreira ? 'no tronco' : 'entre (+) e (−) no coupler'}
     />
 
     <button class="botao botao-secundario frio-btn" onclick={() => (frio = !frio)} aria-expanded={frio}>
