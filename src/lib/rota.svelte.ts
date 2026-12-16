@@ -10,6 +10,8 @@ export type Rota =
   | { nome: 'duvidas'; pergunta?: string }
   | { nome: 'simulacoes'; tela?: 'livre' | 'desafio' | 'exemplo'; id?: string }
   | { nome: 'calculos'; item?: string }
+  | { nome: 'fieldbus'; secao?: string; item?: string }
+  | { nome: 'comunicadores'; secao?: string }
 
 function ler(): Rota {
   const partes = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean)
@@ -43,6 +45,16 @@ function ler(): Rota {
     case 'calculos':
       // #/calculos, #/calculos/<grandeza> (lista filtrada) ou #/calculos/<id-da-calculadora>
       return { nome: 'calculos', item: partes[1] ? decodeURIComponent(partes[1]) : undefined }
+    case 'fieldbus':
+      // #/fieldbus, #/fieldbus/<secao> (fisica, las, blocos, diagnostico…), #/fieldbus/blocos/<id-do-bloco>
+      return {
+        nome: 'fieldbus',
+        secao: partes[1] ? decodeURIComponent(partes[1]) : undefined,
+        item: partes[2] ? decodeURIComponent(partes[2]) : undefined,
+      }
+    case 'comunicadores':
+      // #/comunicadores, #/comunicadores/<475|trex> (simuladores) ou #/comunicadores/<lição>
+      return { nome: 'comunicadores', secao: partes[1] ? decodeURIComponent(partes[1]) : undefined }
     default:
       return { nome: 'inicio' }
   }

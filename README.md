@@ -65,6 +65,25 @@ módulo (helper `q()` de `src/conteudo/verificacao-util.ts`, a primeira alternat
 - `src/components/simulacao/`: editor (toque e mouse: arrastar, pinça para zoom), almoxarifado, painel/faceplate e tendência.
 - Diagramas e desafios concluídos ficam no aparelho (`instrumentacao:simulacoes:v1`).
 
+## Comunicadores (HART e Foundation Fieldbus)
+
+`#/comunicadores`: lições animadas sobre como ligar o comunicador de campo e dois simuladores com desenhos genéricos
+(tipo 475 e tipo Trex), em que os botões do próprio aparelho percorrem os menus. É uma simulação educativa: os menus são
+simplificados e não reproduzem o software de nenhum fabricante.
+
+- Rotas: `#/comunicadores/475`, `#/comunicadores/trex` (simuladores) e `#/comunicadores/<lição>` (sinal, ligacao,
+  resistor, erros, fieldbus).
+- `src/lib/comunicadores/ligacao.ts`: regras de ligação (onde estão as garras, qual borne, resistor, polaridade) e a
+  conta do resistor (mínimo de 230 Ω para o HART, máximo pela tensão da fonte).
+- `src/lib/comunicadores/hart.ts`: transmissor HART simulado (range, unidade, damping, zero trim, trim do sensor e do D/A).
+- `src/lib/comunicadores/ff.ts`: segmento FF com PT-201 (RB, TB, AI) e FV-201 (RB, TB, PID, AO): modos, status,
+  parâmetros que só mudam em OOS e o PID rodando no posicionador. Usa os tipos de `src/lib/fieldbus/blocos.ts`.
+- `src/lib/comunicadores/menus*.ts` e `aparelhos.ts`: árvore de menus (itens, valores editáveis, métodos passo a passo e
+  painéis); `navegador.svelte.ts` cuida da pilha de telas, das edições pendentes e do SEND.
+- `src/components/comunicadores/`: os dois aparelhos (corpo, bornes e tela), a bancada animada, a cadeia de blocos FF
+  (reaproveita `src/components/fieldbus/BlocoFF.svelte`) e as lições.
+- `src/lib/comunicadores/comunicadores.test.ts`: ligações, resistor, trims, modos FF e navegação nos menus.
+
 ## Cálculos (fórmulas de campo animadas)
 
 `#/calculos`: o usuário digita as medidas de campo, toca em "Calcular e animar" e vê a montagem funcionando, a conta
@@ -81,7 +100,31 @@ e `#/calculos/<id>` abre uma calculadora.
 - `src/components/calculos/`: tela da calculadora e as cenas animadas (tanque, tubo, temperatura, pressão, analisador, malha).
 - Os últimos valores digitados ficam no aparelho (`instrumentacao:calculos:v1`).
 
-No celular a barra de baixo tem Início, Módulos, Simulações, Cálculos e Progresso; "Sobre" fica no ícone ⓘ do topo.
+## Fieldbus (Foundation Fieldbus H1)
+
+`#/fieldbus`: como funciona e como diagnosticar uma rede FF H1, com animações e exercícios. Seções:
+`#/fieldbus` (visão geral), `/fisica` (cabo, condicionador, terminadores, Manchester, topologias e projeto do segmento),
+`/barreiras` (área classificada com barreira de campo, saída Ex ia de ~13 V que cai com o consumo),
+`/aterramento` (blindagem, laço de terra, aterramento capacitivo e como testar),
+`/las` (LAS, live list, endereços e macrociclo), `/blocos` (biblioteca, ligação de blocos, modos e status;
+`/blocos/<id>` abre a ficha de um bloco), `/diagnostico` (roteiro, valores de referência e bancada com defeitos, em
+rede com device couplers ou com barreira Ex; `/diagnostico/<caso>` abre a bancada já num defeito) e `/problemas`
+(assistente do sintoma à causa e cartões de problemas típicos).
+
+- `src/lib/fieldbus/blocos.ts`: conteúdo canônico dos blocos FF (RB, TB, AI, AO, PID…), modos e qualidades de status.
+  Também usado pela aba Comunicadores. Não renomeie os ids: outras telas linkam `#/fieldbus/blocos/<id>`.
+- `src/lib/fieldbus/segmento.ts` (projeto do segmento), `modos.ts` (modo atual e status de AI/PID/AO),
+  `diagnostico.ts` (faixas de leitura e casos de defeito, com couplers e com barreira), `perguntas.ts` (verificação
+  de cada seção), `barreira.ts` (saída da barreira de campo e consumo no tronco, calibrados com a folha de dados
+  Pepperl+Fuchs FieldBarrier), `aterramento.ts` (laço de terra) e `problemas.ts` (problemas típicos e o assistente).
+- `src/components/fieldbus/`: `BlocoFF.svelte` (desenho de bloco reutilizável, com `desenho.ts` para ligar blocos),
+  cenas animadas e a bancada de diagnóstico; `secoes/` tem o texto de cada seção.
+- `src/lib/fieldbus/fieldbus.test.ts`: testes da lógica (`npm test`).
+
+## Navegação
+
+Menu do topo (desktop) e barra de baixo (celular) usam o mesmo array `abas` de `src/App.svelte`. Progresso e Sobre
+ficam como ícones no canto do topo; a barra do celular se ajusta ao número de abas (campo `curto` para rótulo reduzido).
 
 ## Sobre as normas
 
