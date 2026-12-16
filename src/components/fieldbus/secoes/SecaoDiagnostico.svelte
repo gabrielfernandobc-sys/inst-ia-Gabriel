@@ -3,7 +3,19 @@
   import Figura from '../../aula/Figura.svelte'
   import ChecagemRapida from '../../modulo/ChecagemRapida.svelte'
   import { PERGUNTAS } from '../../../lib/fieldbus/perguntas'
+  import { link } from '../../../lib/rota.svelte'
   import BancadaDiagnostico from '../BancadaDiagnostico.svelte'
+
+  /** Caso da bancada aberto por link (#/fieldbus/diagnostico/<caso>). */
+  let { caso }: { caso?: string } = $props()
+  let bancada = $state<HTMLElement>()
+  $effect(() => {
+    // veio de um atalho "Ver na bancada": rola até ela depois que a troca de rota levou a página ao topo
+    if (!caso || !bancada) return
+    const alvo = bancada
+    const id = requestAnimationFrame(() => alvo.scrollIntoView({ block: 'start' }))
+    return () => cancelAnimationFrame(id)
+  })
 
   const ROTEIRO = [
     { titulo: 'Live list', texto: 'Quem sumiu? Se foi um só, o problema está no spur ou no equipamento. Se foram todos, está no tronco, no condicionador ou no host.' },
@@ -65,9 +77,18 @@
   </p>
 </div>
 
-<Figura legenda="Bancada de diagnóstico. No desafio, leia as medições e escolha o defeito; no modo simular, veja como cada defeito aparece.">
-  <BancadaDiagnostico />
-</Figura>
+<div class="ancora" bind:this={bancada}>
+  <Figura legenda="Bancada de diagnóstico. Escolha a rede (com device couplers ou com barreira Ex). No desafio, leia as medições e escolha o defeito; no modo simular, veja como cada defeito aparece.">
+    <BancadaDiagnostico inicial={caso} />
+  </Figura>
+</div>
+<div class="prosa">
+  <p class="obs">
+    Não sabe por onde começar? O <a href={link('fieldbus/problemas')}>assistente de problemas típicos</a> leva do
+    sintoma à causa provável. Aterramento e blindagem têm seção própria:
+    <a href={link('fieldbus/aterramento')}>Aterramento</a>.
+  </p>
+</div>
 
 <div class="prosa"><h2>Erros de configuração e de blocos</h2></div>
 <div class="tabela-rolagem">
@@ -119,5 +140,8 @@
   .obs {
     font-size: 0.88rem;
     color: var(--texto-2);
+  }
+  .ancora {
+    scroll-margin-top: 4.5rem;
   }
 </style>

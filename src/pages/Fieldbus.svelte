@@ -1,11 +1,15 @@
 <script lang="ts">
   // Aba Fieldbus: como funciona e como diagnosticar uma rede Foundation Fieldbus H1.
-  // Seções: #/fieldbus (visão geral), /fisica, /las, /blocos[/<id>], /diagnostico.
+  // Seções: #/fieldbus (visão geral), /fisica, /barreiras, /aterramento, /las, /blocos[/<id>],
+  // /diagnostico[/<caso da bancada>], /problemas.
   import DetalheBloco from '../components/fieldbus/secoes/DetalheBloco.svelte'
+  import SecaoAterramento from '../components/fieldbus/secoes/SecaoAterramento.svelte'
+  import SecaoBarreiras from '../components/fieldbus/secoes/SecaoBarreiras.svelte'
   import SecaoBlocos from '../components/fieldbus/secoes/SecaoBlocos.svelte'
   import SecaoDiagnostico from '../components/fieldbus/secoes/SecaoDiagnostico.svelte'
   import SecaoFisica from '../components/fieldbus/secoes/SecaoFisica.svelte'
   import SecaoLas from '../components/fieldbus/secoes/SecaoLas.svelte'
+  import SecaoProblemas from '../components/fieldbus/secoes/SecaoProblemas.svelte'
   import SecaoVisao from '../components/fieldbus/secoes/SecaoVisao.svelte'
   import { bloco } from '../lib/fieldbus/blocos'
   import { link } from '../lib/rota.svelte'
@@ -15,9 +19,12 @@
   const SECOES = [
     { id: '', nome: 'Visão geral', titulo: 'Um par de fios, vários instrumentos, tudo digital', sub: 'Foundation Fieldbus H1' },
     { id: 'fisica', nome: 'Camada física', titulo: 'Cabo, alimentação, terminadores e sinal', sub: 'Camada física e segmento' },
+    { id: 'barreiras', nome: 'Barreiras Ex', titulo: 'Área classificada: barreira de campo e a saída de 13 V', sub: 'Barreiras Ex' },
+    { id: 'aterramento', nome: 'Aterramento', titulo: 'Aterramento e blindagem: por que um ponto só', sub: 'Aterramento' },
     { id: 'las', nome: 'Comunicação', titulo: 'Quem fala quando: LAS, live list e macrociclo', sub: 'Comunicação e LAS' },
     { id: 'blocos', nome: 'Blocos', titulo: 'Blocos de função, modos e status', sub: 'Blocos FF' },
     { id: 'diagnostico', nome: 'Diagnóstico', titulo: 'Como achar o defeito no segmento e nos blocos', sub: 'Diagnóstico' },
+    { id: 'problemas', nome: 'Problemas típicos', titulo: 'Problemas típicos e como resolver', sub: 'Problemas típicos' },
   ]
   const atual = $derived(SECOES.find((s) => s.id === (secao ?? '')) ?? SECOES[0])
   const blocoAberto = $derived(atual.id === 'blocos' && item ? bloco(item) : undefined)
@@ -43,12 +50,20 @@
     {/key}
   {:else if atual.id === 'fisica'}
     <SecaoFisica />
+  {:else if atual.id === 'barreiras'}
+    <SecaoBarreiras />
+  {:else if atual.id === 'aterramento'}
+    <SecaoAterramento />
   {:else if atual.id === 'las'}
     <SecaoLas />
   {:else if atual.id === 'blocos'}
     <SecaoBlocos />
   {:else if atual.id === 'diagnostico'}
-    <SecaoDiagnostico />
+    {#key item}
+      <SecaoDiagnostico caso={item} />
+    {/key}
+  {:else if atual.id === 'problemas'}
+    <SecaoProblemas />
   {:else}
     <SecaoVisao />
   {/if}

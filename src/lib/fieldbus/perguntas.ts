@@ -108,4 +108,75 @@ export const PERGUNTAS: Record<string, PerguntaRapida[]> = {
       'Sinal normal descarta terminação. Ruído vem de laço de terra (blindagem aterrada em dois pontos) ou de acoplamento com cabos de força, como os de inversor.',
     ),
   ],
+  barreiras: [
+    q(
+      'Você mede 11,5 V nos bornes de um posicionador ligado a uma barreira de campo. O que isso indica?',
+      ['Normal: a saída Ex fica entre 10 e 13 V conforme o consumo', 'Barreira com defeito: deveria ter 24 V', 'Curto no spur', 'Terminador faltando'],
+      'A saída Ex ia tem cerca de 13 V em vazio e cai com a carga. O instrumento precisa de 9 V, então 11,5 V é normal. Não compare com a tensão do tronco.',
+    ),
+    q(
+      'Por que não se ligam dois instrumentos na mesma saída da barreira?',
+      [
+        'A saída garante só cerca de 43 mA: passando disso ela limita e a tensão desaba',
+        'Porque os endereços vão conflitar',
+        'Porque a barreira tem um terminador só',
+        'Porque o segundo instrumento fica sem relógio',
+      ],
+      'Dois instrumentos somam facilmente mais de 43 mA. A saída entra em limitação de corrente, a tensão cai abaixo de 9 V e os dois reiniciam em ciclo.',
+    ),
+    q(
+      'A tensão na entrada da barreira caiu de 24 para 17 V. O que acontece com a corrente que ela puxa do tronco?',
+      ['Aumenta: a barreira é um conversor e consome potência quase constante', 'Diminui na mesma proporção', 'Fica igual à soma dos instrumentos', 'Vai a zero'],
+      'Potência ≈ tensão × corrente. Com menos tensão, a barreira puxa mais corrente, a queda no tronco aumenta e a tensão cai ainda mais. Por isso o tronco se calcula na tensão mínima.',
+    ),
+  ],
+  aterramento: [
+    q(
+      'Por que aterrar a blindagem nas duas pontas causa ruído?',
+      [
+        'Forma um laço: a diferença entre os terras faz circular corrente pela blindagem',
+        'Porque o sinal escapa para a terra',
+        'Porque dobra a impedância do cabo',
+        'Não causa: quanto mais pontos de terra, melhor',
+      ],
+      'Os terras do painel e do campo têm potenciais diferentes. Com a blindagem nas duas pontas, circula corrente pelo laço e ela induz ruído no par.',
+    ),
+    q(
+      'Qual destes nunca deve ser ligado à terra?',
+      ['O (+) ou o (−) do par FF', 'A carcaça do instrumento', 'A blindagem no painel', 'A caixa de junção'],
+      'O par FF é balanceado e flutuante. Um condutor aterrado acaba com o cancelamento do ruído de modo comum; uma segunda falta derruba o segmento.',
+    ),
+    q(
+      'Para que serve o capacitor no aterramento capacitivo do campo?',
+      [
+        'Drenar a interferência de alta frequência e bloquear a corrente de 60 Hz',
+        'Guardar energia para quando falta tensão',
+        'Fazer o papel de terminador',
+        'Aumentar o sinal',
+      ],
+      'Poucos nF têm reatância baixa para interferência de alta frequência e altíssima em 60 Hz (centenas de kΩ). Assim a blindagem drena ruído no campo sem formar laço de terra.',
+    ),
+  ],
+  problemas: [
+    q(
+      'Todos os equipamentos mostram sinal perto de 1.200 mV e há retransmissões. Causa mais provável?',
+      ['Terminador faltando numa ponta do tronco', 'Terminador a mais', 'Tensão baixa no fim do segmento', 'Polaridade invertida'],
+      'Com um terminador só, a carga vista pelo sinal dobra (100 Ω em vez de 50 Ω): o sinal de todos dobra e aparecem reflexões.',
+    ),
+    q(
+      'Só um instrumento caiu e o LED vermelho da saída da barreira pisca, mas o cabo e o instrumento testaram bons. O que verificar?',
+      [
+        'Se há mais de um instrumento, ou consumo acima de 43 mA, naquela saída',
+        'O terminador do condicionador',
+        'O macrociclo',
+        'A polaridade do tronco',
+      ],
+      'Sem curto no cabo, o LED da saída piscando indica sobrecarga: a saída está limitando a corrente.',
+    ),
+    q(
+      'Ruído alto, sinal normal e 0,3 Ω entre blindagem e terra com o aterramento do painel solto. O que isso indica?',
+      ['A blindagem está aterrada em outro ponto no campo', 'Água na caixa de junção', 'Terminador a mais', 'Fonte comum sem condicionador'],
+      'Com o ponto do painel solto, a blindagem deveria ficar isolada da terra (mais de 20 MΩ). Poucos ohms mostram um segundo ponto de terra: laço de terra.',
+    ),
+  ],
 }

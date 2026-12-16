@@ -3,6 +3,7 @@
   import Figura from '../../aula/Figura.svelte'
   import ChecagemRapida from '../../modulo/ChecagemRapida.svelte'
   import { PERGUNTAS } from '../../../lib/fieldbus/perguntas'
+  import { link } from '../../../lib/rota.svelte'
   import { CABOS, TABELA_SPUR, type TipoCabo } from '../../../lib/fieldbus/segmento'
   import CenaManchester from '../CenaManchester.svelte'
   import CenaSegmento from '../CenaSegmento.svelte'
@@ -118,7 +119,8 @@
   <p>
     A blindagem precisa ser <strong>contínua</strong> do condicionador até cada equipamento e
     <strong>aterrada em um só ponto</strong>, normalmente no painel. No campo, isole a malha nas caixas de junção e
-    nos prensa-cabos. Blindagem aterrada em dois pontos é uma das causas mais comuns de ruído.
+    nos prensa-cabos. Blindagem aterrada em dois pontos é uma das causas mais comuns de ruído. Detalhes, animação do
+    laço de terra e como testar: <a href={link('fieldbus/aterramento')}>Aterramento</a>.
   </p>
 </Destaque>
 
@@ -127,7 +129,8 @@
     Em zona com atmosfera explosiva o segmento segue um conceito de segurança: <strong>FISCO</strong> (segurança
     intrínseca com limites simples), <strong>Entity</strong> ou o <strong>High Power Trunk</strong> com barreiras de
     campo (tronco com energia normal e spurs intrinsecamente seguros). A segurança intrínseca reduz a corrente
-    disponível e, com ela, o número de equipamentos por segmento.
+    disponível e, com ela, o número de equipamentos por segmento. Com barreira de campo, cada instrumento recebe uns
+    13 V que caem com o consumo: veja <a href={link('fieldbus/barreiras')}>Barreiras Ex</a>.
   </p>
 </Destaque>
 

@@ -8,9 +8,12 @@
 
   const CARTOES = [
     { id: 'fisica', titulo: 'Camada física', texto: 'Cabo, condicionador, terminadores, spurs, sinal Manchester e projeto do segmento.' },
+    { id: 'barreiras', titulo: 'Barreiras Ex', texto: 'Área classificada com barreira de campo: saída Ex ia de ~13 V que cai com o consumo, 43 mA por saída.' },
+    { id: 'aterramento', titulo: 'Aterramento', texto: 'Blindagem em um ponto, aterramento capacitivo, laço de terra e como testar.' },
     { id: 'las', titulo: 'Comunicação', texto: 'LAS, live list, endereços, token e o macrociclo com a agenda dos blocos.' },
     { id: 'blocos', titulo: 'Blocos', texto: 'Resource, Transducer, AI, AO, PID e outros; ligações, modos e status.' },
-    { id: 'diagnostico', titulo: 'Diagnóstico', texto: 'Tensão, sinal, ruído, jitter e retransmissões numa bancada com defeitos.' },
+    { id: 'diagnostico', titulo: 'Diagnóstico', texto: 'Tensão, sinal, ruído, jitter e retransmissões numa bancada com defeitos, com couplers ou com barreira Ex.' },
+    { id: 'problemas', titulo: 'Problemas típicos', texto: 'Assistente passo a passo: do sintoma à causa, com o que medir e como resolver.' },
   ]
 </script>
 
@@ -60,7 +63,7 @@
     Em vez de medir corrente, você mede <strong>tensão, sinal e ruído</strong> no barramento e olha os
     <strong>modos e status dos blocos</strong>. O multímetro continua útil, mas o principal aliado é o diagnóstico do
     host e o testador de fieldbus (FBT, módulo de diagnóstico avançado). O comunicador de mão (475, Trex) entra como
-    visitante no segmento; o uso dele em FF está na aba Comunicadores.
+    visitante no segmento; o uso dele em FF está na aba <a href={link('comunicadores')}>Comunicadores</a>.
   </p>
 </Destaque>
 

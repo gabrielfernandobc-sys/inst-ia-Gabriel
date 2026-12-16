@@ -1,5 +1,6 @@
 // Diagnóstico de segmento FF H1: faixas de leitura e casos de defeito para a bancada de diagnóstico.
 // Faixas de sinal e ruído conforme guias de comissionamento (sinal medido pico a pico no barramento).
+import { analisarSaida, classificarTensaoEx, classificarTronco, correnteTronco_mA } from './barreira'
 
 export type Faixa = 'bom' | 'atencao' | 'ruim'
 
@@ -57,6 +58,10 @@ export const BASE_SINAL: Record<Tag, number> = { 'PT-101': 620, 'TT-102': 590, '
 export interface Leitura {
   /** Tensão DC nos bornes do equipamento mais distante (V). */
   vdc: number
+  /** Só com barreira de campo: tensão na entrada da barreira, lado do tronco (V). */
+  vTronco?: number
+  /** Só com barreira de campo: tensão nos bornes de cada instrumento, atrás da barreira (V). */
+  vEquip?: Partial<Record<Tag, number>>
   /** Sinal de cada equipamento (mV p-p); null = não transmite. */
   sinal: Record<Tag, number | null>
   ruido: number
@@ -68,8 +73,10 @@ export interface Leitura {
   intermitentes?: Tag[]
   /** Desbalanço em relação à terra (%); acima de ~10 % já é suspeito. */
   desbalanco: number
-  /** LED de curto do device coupler. */
+  /** LED de curto do device coupler (ou da saída da barreira). */
   couplerCurto?: Tag
+  /** LED PWR da barreira piscando (entrada abaixo da faixa). */
+  pwrPisca?: boolean
   /** Teste a frio (segmento desligado, equipamentos desconectados). */
   frio: { maisMenos: string; sinalBlindagem: string; blindagemTerra: string }
   /** Forma de onda no osciloscópio. */
@@ -310,14 +317,185 @@ export const CASOS: CasoDiagnostico[] = [
   },
 ]
 
+// ---------------------------------------------------------------------------------------------
+// Variante com barreira de campo (High Power Trunk), como as FieldBarrier Pepperl+Fuchs:
+// tronco com 16 a 32 V, uma saída Ex ia isolada por instrumento, ~13 V em vazio caindo com o consumo.
+
+export type Topologia = 'coupler' | 'barreira'
+
+/** Consumo (mA) e spur (m) de cada instrumento ligado à barreira. */
+export const CARGA_BARREIRA: Record<Tag, { consumo: number; spur: number }> = {
+  'PT-101': { consumo: 16, spur: 40 },
+  'TT-102': { consumo: 14, spur: 60 },
+  'FT-103': { consumo: 20, spur: 80 },
+  'FV-104': { consumo: 26, spur: 100 },
+}
+const r1 = (v: number) => Math.round(v * 10) / 10
+const vEx = (tag: Tag, extra_mA = 0) =>
+  r1(analisarSaida({ consumos_mA: [CARGA_BARREIRA[tag].consumo, ...(extra_mA ? [extra_mA] : [])], spur_m: CARGA_BARREIRA[tag].spur }).tensaoEquip)
+const vExTodos = (): Record<Tag, number> => Object.fromEntries(todos.map((t) => [t, vEx(t)])) as Record<Tag, number>
+
+export const CASOS_BARREIRA: CasoDiagnostico[] = [
+  {
+    id: 'b-normal',
+    nome: 'Nada errado: 11 a 12 V atrás da barreira é normal',
+    relato: `O técnico mediu ${vEx('FV-104').toLocaleString('pt-BR')} V nos bornes da FV-104 e abriu nota para trocar a barreira, porque no tronco tem 26 V.`,
+    leitura: {
+      vdc: vEx('FV-104'),
+      vTronco: 26.4,
+      vEquip: vExTodos(),
+      sinal: escala(1),
+      ruido: 14,
+      jitter: 0.3,
+      retransmissoesMin: 0,
+      vivos: todos,
+      desbalanco: 2,
+      frio: FRIO_OK,
+      onda: { amplitude: 600, reflexao: 0, ruido: 14, jitter: 0.3 },
+    },
+    explicacao:
+      'A saída da barreira é intrinsecamente segura: cerca de 13 V em vazio, caindo com o consumo (a FV-104 puxa 26 mA, mais que os transmissores). 11 V é normal e ainda sobra folga acima de 9 V. Não compare com o tronco: a barreira isola e limita a energia de propósito.',
+    correcao:
+      'Nada a trocar. Registre a tensão de cada saída com o instrumento ligado (em carga) como linha de base. Em área classificada, meça só com multímetro certificado e permissão de trabalho.',
+  },
+  {
+    id: 'b-curto-spur',
+    nome: 'Curto no spur de uma saída da barreira',
+    relato: 'Só a FV-104 sumiu do host. Na barreira, o LED vermelho da saída 4 pisca.',
+    leitura: {
+      vdc: 0,
+      vTronco: 26.2,
+      vEquip: { ...vExTodos(), 'FV-104': 0 },
+      sinal: { ...escala(1), 'FV-104': null },
+      ruido: 15,
+      jitter: 0.3,
+      retransmissoesMin: 0,
+      vivos: ['PT-101', 'TT-102', 'FT-103'],
+      desbalanco: 2,
+      couplerCurto: 'FV-104',
+      frio: { ...FRIO_OK, maisMenos: '0,4 Ω no spur da FV-104 (curto)' },
+      onda: { amplitude: 600, reflexao: 0, ruido: 15, jitter: 0.3 },
+    },
+    explicacao:
+      'Cada saída da barreira limita a própria corrente (cerca de 50 mA em curto) e é isolada das outras. O curto derruba só a FV-104 e o LED daquela saída pisca. O tronco e os outros instrumentos nem percebem, a não ser por alguns mA a mais na entrada da barreira.',
+    correcao:
+      'Com permissão para área classificada, solte o spur na barreira: o LED deve parar de piscar. Meça o cabo e o instrumento separados, procure cabo esmagado, água no prensa-cabo ou borne frouxo. Corrija e reconecte.',
+  },
+  {
+    id: 'b-sobrecarga',
+    nome: 'Dois instrumentos na mesma saída (passa de 43 mA)',
+    relato: 'Ligaram a nova válvula XV-105 (30 mA) na mesma saída do TT-102 para aproveitar o cabo. Desde então os dois reiniciam sem parar.',
+    leitura: {
+      vdc: vEx('FV-104'),
+      vTronco: 26.3,
+      vEquip: { ...vExTodos(), 'TT-102': r1(analisarSaida({ consumos_mA: [14, 30], spur_m: 60 }).tensaoEquip) },
+      sinal: escala(1),
+      ruido: 16,
+      jitter: 0.4,
+      retransmissoesMin: 3,
+      vivos: todos,
+      intermitentes: ['TT-102'],
+      desbalanco: 2,
+      couplerCurto: 'TT-102',
+      frio: FRIO_OK,
+      onda: { amplitude: 600, reflexao: 0, ruido: 16, jitter: 0.4 },
+    },
+    explicacao:
+      '14 mA do TT-102 + 30 mA da válvula = 44 mA, acima dos 43 mA que a saída garante. A saída entra em limitação de corrente, a tensão desaba para uns 6 V e os dois instrumentos reiniciam em ciclo. Na barreira a regra é um instrumento por saída.',
+    correcao:
+      'Passe a XV-105 para uma saída livre (ou outra barreira). Antes de ligar algo novo, some o consumo da folha de dados do instrumento, incluindo a corrente de partida, e compare com os 43 mA da saída.',
+  },
+  {
+    id: 'b-brownout',
+    nome: 'Tronco fraco: barreira abaixo de 16 V (brown-out)',
+    relato: 'Depois que ligaram mais uma barreira no mesmo tronco, todos os instrumentos da caixa caem e voltam quando as válvulas se movem.',
+    leitura: {
+      vdc: vEx('FV-104'),
+      vTronco: 15.4,
+      vEquip: vExTodos(),
+      sinal: escala(0.95),
+      ruido: 22,
+      jitter: 0.8,
+      retransmissoesMin: 9,
+      vivos: todos,
+      intermitentes: ['PT-101', 'TT-102', 'FT-103', 'FV-104'],
+      desbalanco: 2,
+      pwrPisca: true,
+      frio: FRIO_OK,
+      onda: { amplitude: 570, reflexao: 0, ruido: 22, jitter: 0.8 },
+    },
+    explicacao: `As saídas parecem normais, mas a entrada da barreira está com 15,4 V, abaixo dos 16 V da faixa. A barreira é um conversor: consome potência, não corrente. Quanto menor a tensão no tronco, mais corrente ela puxa (cerca de ${Math.round(correnteTronco_mA(16, [20, 20, 20, 20]))} mA a 16 V para 4 × 20 mA nas saídas), mais o cabo derruba a tensão e o ciclo se agrava a cada pico de consumo.`,
+    correcao:
+      'Meça a tensão na entrada da barreira com todas as saídas em carga. Suba a fonte do tronco (28 a 30 V é o usual em High Power Trunk), encurte ou engrosse o tronco, ou passe barreiras para outro tronco. Faça a conta com a corrente de entrada da folha de dados na tensão mínima, não com a soma dos mA dos instrumentos.',
+  },
+  {
+    id: 'b-jumper-terra',
+    nome: 'Blindagem do tronco aterrada no painel e na barreira',
+    relato: 'Na troca da barreira, o técnico fez o jumper de aterramento rígido da blindagem, copiando a caixa vizinha. Desde então há alarmes de comunicação quando o compressor parte.',
+    leitura: {
+      vdc: vEx('FV-104'),
+      vTronco: 26.4,
+      vEquip: vExTodos(),
+      sinal: escala(1),
+      ruido: 130,
+      jitter: 2.6,
+      retransmissoesMin: 22,
+      vivos: todos,
+      intermitentes: ['FT-103'],
+      desbalanco: 3,
+      frio: { ...FRIO_OK, blindagemTerra: '0,2 Ω mesmo com o aterramento do painel solto' },
+      onda: { amplitude: 600, reflexao: 0, ruido: 130, jitter: 2.6 },
+    },
+    explicacao:
+      'A barreira sai de fábrica com a blindagem do tronco ligada à terra do campo por um capacitor (cerca de 5,7 nF): passa a interferência de alta frequência e bloqueia a corrente de 60 Hz. O jumper liga a blindagem direto à terra; com o painel também aterrado, forma-se um laço de terra e a corrente que circula quando o compressor parte vira ruído no par.',
+    correcao:
+      'Retire o jumper e volte ao aterramento capacitivo no campo, como manda o conceito de aterramento do projeto. Em área classificada, aterrar a blindagem em mais de um ponto só com equipotencialização garantida (IEC 60079-14). Refaça o teste blindagem–terra com o painel solto: deve dar mais de 20 MΩ.',
+  },
+  {
+    id: 'b-terminador',
+    nome: 'Terminador da barreira desligado no fim do tronco',
+    relato: 'A barreira nova foi instalada no fim do tronco e veio com o terminador desligado. O host perde a comunicação de vez em quando.',
+    leitura: {
+      vdc: vEx('FV-104'),
+      vTronco: 26.5,
+      vEquip: vExTodos(),
+      sinal: escala(2),
+      ruido: 30,
+      jitter: 1.7,
+      retransmissoesMin: 8,
+      vivos: todos,
+      intermitentes: ['PT-101'],
+      desbalanco: 2,
+      frio: FRIO_OK,
+      onda: { amplitude: 1200, reflexao: 0.55, ruido: 30, jitter: 1.7 },
+    },
+    explicacao:
+      'O tronco precisa de um terminador em cada ponta. Se a barreira é o último equipamento do tronco, o terminador dela é a segunda ponta. Desligado, o tronco fica com um só: o sinal de todos dobra no tronco e aparecem reflexões, jitter e retransmissões.',
+    correcao:
+      'Ligue o terminador interno da barreira (chave ou jumper) se ela for a última do tronco; se não for, o terminador vai na última caixa. Nas saídas Ex não se coloca terminador no instrumento: siga o manual da barreira.',
+  },
+]
+
+export function casosDa(t: Topologia): CasoDiagnostico[] {
+  return t === 'barreira' ? CASOS_BARREIRA : CASOS
+}
+
 export function caso(id: string): CasoDiagnostico | undefined {
-  return CASOS.find((c) => c.id === id)
+  return CASOS.find((c) => c.id === id) ?? CASOS_BARREIRA.find((c) => c.id === id)
+}
+
+export function topologiaDo(id: string): Topologia {
+  return CASOS_BARREIRA.some((c) => c.id === id) ? 'barreira' : 'coupler'
 }
 
 /** Pior classificação de uma leitura (para o resumo da bancada). */
 export function piorFaixa(l: Leitura): Faixa {
+  const comBarreira = l.vTronco !== undefined
   const faixas: Faixa[] = [
-    classificarTensao(l.vdc).faixa,
+    comBarreira ? classificarTensaoEx(l.vdc).faixa : classificarTensao(l.vdc).faixa,
+    ...(comBarreira ? [classificarTronco(l.vTronco!).faixa] : []),
+    ...(l.intermitentes?.length ? (['atencao'] as Faixa[]) : []),
+    ...(l.couplerCurto ? (['ruim'] as Faixa[]) : []),
     classificarRuido(l.ruido).faixa,
     classificarJitter(l.jitter).faixa,
     classificarRetransmissoes(l.retransmissoesMin).faixa,

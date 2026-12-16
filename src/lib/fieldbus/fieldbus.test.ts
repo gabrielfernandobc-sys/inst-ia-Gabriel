@@ -1,7 +1,19 @@
 // Testes da lógica da aba Fieldbus: projeto de segmento, modos da malha e casos de diagnóstico.
 import { describe, expect, it } from 'vitest'
 import { BLOCOS, MODOS } from './blocos'
-import { CASOS, classificarRuido, classificarSinal, piorFaixa } from './diagnostico'
+import { avaliarAterramento } from './aterramento'
+import {
+  analisarSaida,
+  BARREIRA,
+  classificarTensaoEx,
+  correnteTronco_mA,
+  resolverTronco,
+  TENSAO_MIN_EQUIP,
+  tensaoSaida,
+} from './barreira'
+import { caso, CASOS, CASOS_BARREIRA, classificarRuido, classificarSinal, piorFaixa } from './diagnostico'
+import { PERGUNTAS } from './perguntas'
+import { ARVORE, no, problema, PROBLEMAS } from './problemas'
 import { avaliarMalha, CENARIO_PADRAO } from './modos'
 import { amplitudeSinal, analisarSegmento, spurMaximo } from './segmento'
 
@@ -91,5 +103,98 @@ describe('diagnóstico', () => {
   })
   it('modos dos blocos existem', () => {
     for (const b of BLOCOS) for (const m of b.modos) expect(MODOS[m]).toBeTruthy()
+  })
+})
+
+describe('barreira de campo', () => {
+  it('13 V em vazio, ~10 V em 43 mA', () => {
+    expect(tensaoSaida(0)).toBeCloseTo(13, 6)
+    expect(tensaoSaida(43)).toBeCloseTo(10, 6)
+    const r = analisarSaida({ consumos_mA: [20], spur_m: 80 })
+    expect(r.estado).toBe('ok')
+    expect(r.tensaoSaida).toBeGreaterThan(11.5)
+    expect(r.tensaoSaida).toBeLessThan(11.7)
+    expect(r.tensaoEquip).toBeLessThan(r.tensaoSaida)
+  })
+  it('dois instrumentos passam de 43 mA e a saída limita', () => {
+    const r = analisarSaida({ consumos_mA: [14, 30], spur_m: 60 })
+    expect(r.estado).toBe('sobrecarga')
+    expect(r.tensaoEquip).toBeLessThan(TENSAO_MIN_EQUIP)
+  })
+  it('curto: corrente limitada e tensão zero', () => {
+    const r = analisarSaida({ consumos_mA: [20], spur_m: 50, curto: true })
+    expect(r.estado).toBe('curto')
+    expect(r.corrente_mA).toBe(BARREIRA.correnteCurto_mA)
+    expect(r.tensaoEquip).toBe(0)
+  })
+  it('consumo no tronco bate com a folha de dados (±5 %)', () => {
+    expect(correnteTronco_mA(16, [20, 20, 20, 20])).toBeGreaterThan(115 * 0.95)
+    expect(correnteTronco_mA(16, [20, 20, 20, 20])).toBeLessThan(115 * 1.05)
+    expect(correnteTronco_mA(16, [50, 50, 50, 50])).toBeGreaterThan(241 * 0.95)
+    expect(correnteTronco_mA(16, [50, 50, 50, 50])).toBeLessThan(241 * 1.05)
+    // conversor: menos tensão, mais corrente
+    expect(correnteTronco_mA(20, [20, 20])).toBeGreaterThan(correnteTronco_mA(30, [20, 20]))
+  })
+  it('tronco: solução estável e colapso', () => {
+    const ok = resolverTronco(28, 17.6, [16, 14, 20, 26])
+    expect(ok.estado).toBe('ok')
+    expect(ok.vEntrada).toBeLessThan(28)
+    expect(ok.vEntrada * (ok.corrente_mA / 1000)).toBeCloseTo(0.45 + (13 * 0.076) / 0.75, 3)
+    expect(resolverTronco(18, 44, Array(16).fill(26)).estado).toBe('colapso')
+  })
+  it('classificação da tensão atrás da barreira', () => {
+    expect(classificarTensaoEx(11.2).faixa).toBe('bom')
+    expect(classificarTensaoEx(9.5).faixa).toBe('atencao')
+    expect(classificarTensaoEx(6).faixa).toBe('ruim')
+  })
+  it('casos da bancada com barreira', () => {
+    expect(piorFaixa(CASOS_BARREIRA.find((c) => c.id === 'b-normal')!.leitura)).toBe('bom')
+    for (const c of CASOS_BARREIRA) {
+      expect(c.leitura.vTronco).toBeDefined()
+      if (c.id !== 'b-normal') expect(piorFaixa(c.leitura)).not.toBe('bom')
+    }
+    const ids = [...CASOS, ...CASOS_BARREIRA].map((c) => c.id)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+})
+
+describe('aterramento', () => {
+  it('um ponto: sem corrente na blindagem, mesmo com ΔV alto', () => {
+    const r = avaliarAterramento({ ligacao: 'um-ponto', dV: 5, fuga: false })
+    expect(r.correnteBlindagem).toBe(0)
+    expect(r.faixa).toBe('bom')
+  })
+  it('dois pontos com motor partindo: laço de terra e ruído ruim', () => {
+    const r = avaliarAterramento({ ligacao: 'dois-pontos', dV: 5, fuga: false })
+    expect(r.correnteBlindagem).toBeCloseTo(2.5, 6)
+    expect(r.ruido).toBeGreaterThanOrEqual(100)
+  })
+  it('capacitivo bloqueia 60 Hz (µA)', () => {
+    const r = avaliarAterramento({ ligacao: 'capacitivo', dV: 5, fuga: false })
+    expect(r.correnteBlindagem).toBeLessThan(1e-4)
+    expect(r.faixa).toBe('bom')
+  })
+  it('fuga de um condutor desbalanceia o par', () => {
+    expect(avaliarAterramento({ ligacao: 'um-ponto', dV: 0.3, fuga: true }).desbalanco).toBeGreaterThan(10)
+  })
+})
+
+describe('problemas típicos', () => {
+  it('toda opção do assistente leva a uma pergunta ou a um problema existente', () => {
+    for (const n of ARVORE)
+      for (const o of n.opcoes) {
+        if (o.vai.startsWith('p:')) expect(problema(o.vai.slice(2)), o.vai).toBeTruthy()
+        else expect(no(o.vai), o.vai).toBeTruthy()
+      }
+  })
+  it('todo problema é alcançável pelo assistente ou tem caso na bancada', () => {
+    const folhas = new Set(ARVORE.flatMap((n) => n.opcoes.map((o) => o.vai)).filter((v) => v.startsWith('p:')).map((v) => v.slice(2)))
+    for (const p of PROBLEMAS) expect(folhas.has(p.id) || !!p.caso, p.id).toBe(true)
+  })
+  it('casos citados existem na bancada', () => {
+    for (const p of PROBLEMAS) if (p.caso) expect(caso(p.caso), p.caso).toBeTruthy()
+  })
+  it('perguntas novas', () => {
+    for (const s of ['barreiras', 'aterramento', 'problemas']) expect(PERGUNTAS[s]?.length).toBeGreaterThanOrEqual(3)
   })
 })

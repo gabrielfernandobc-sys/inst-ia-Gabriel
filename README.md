@@ -104,13 +104,19 @@ e `#/calculos/<id>` abre uma calculadora.
 
 `#/fieldbus`: como funciona e como diagnosticar uma rede FF H1, com animações e exercícios. Seções:
 `#/fieldbus` (visão geral), `/fisica` (cabo, condicionador, terminadores, Manchester, topologias e projeto do segmento),
+`/barreiras` (área classificada com barreira de campo, saída Ex ia de ~13 V que cai com o consumo),
+`/aterramento` (blindagem, laço de terra, aterramento capacitivo e como testar),
 `/las` (LAS, live list, endereços e macrociclo), `/blocos` (biblioteca, ligação de blocos, modos e status;
-`/blocos/<id>` abre a ficha de um bloco) e `/diagnostico` (roteiro, valores de referência e bancada com defeitos).
+`/blocos/<id>` abre a ficha de um bloco), `/diagnostico` (roteiro, valores de referência e bancada com defeitos, em
+rede com device couplers ou com barreira Ex; `/diagnostico/<caso>` abre a bancada já num defeito) e `/problemas`
+(assistente do sintoma à causa e cartões de problemas típicos).
 
 - `src/lib/fieldbus/blocos.ts`: conteúdo canônico dos blocos FF (RB, TB, AI, AO, PID…), modos e qualidades de status.
   Também usado pela aba Comunicadores. Não renomeie os ids: outras telas linkam `#/fieldbus/blocos/<id>`.
 - `src/lib/fieldbus/segmento.ts` (projeto do segmento), `modos.ts` (modo atual e status de AI/PID/AO),
-  `diagnostico.ts` (faixas de leitura e casos de defeito), `perguntas.ts` (verificação de cada seção).
+  `diagnostico.ts` (faixas de leitura e casos de defeito, com couplers e com barreira), `perguntas.ts` (verificação
+  de cada seção), `barreira.ts` (saída da barreira de campo e consumo no tronco, calibrados com a folha de dados
+  Pepperl+Fuchs FieldBarrier), `aterramento.ts` (laço de terra) e `problemas.ts` (problemas típicos e o assistente).
 - `src/components/fieldbus/`: `BlocoFF.svelte` (desenho de bloco reutilizável, com `desenho.ts` para ligar blocos),
   cenas animadas e a bancada de diagnóstico; `secoes/` tem o texto de cada seção.
 - `src/lib/fieldbus/fieldbus.test.ts`: testes da lógica (`npm test`).
