@@ -90,8 +90,8 @@
 
   {#if modo}
     <g class="modo" class:oos={modo === 'OOS'} class:alerta={modo === 'IMan' || modo === 'LO' || modo === 'Man'}>
-      <rect x={g.x + g.largura - 38} y={g.y + g.altura - 9} width="34" height="14" rx="7" />
-      <text x={g.x + g.largura - 21} y={g.y + g.altura + 1.5}>{modo}</text>
+      <rect x={g.x + g.largura - 40} y={g.y + g.altura - 4} width="34" height="13" rx="6.5" />
+      <text x={g.x + g.largura - 23} y={g.y + g.altura + 5.5}>{modo}</text>
     </g>
   {/if}
 </g>
