@@ -65,6 +65,25 @@ módulo (helper `q()` de `src/conteudo/verificacao-util.ts`, a primeira alternat
 - `src/components/simulacao/`: editor (toque e mouse: arrastar, pinça para zoom), almoxarifado, painel/faceplate e tendência.
 - Diagramas e desafios concluídos ficam no aparelho (`instrumentacao:simulacoes:v1`).
 
+## Comunicadores (HART e Foundation Fieldbus)
+
+`#/comunicadores`: lições animadas sobre como ligar o comunicador de campo e dois simuladores com desenhos genéricos
+(tipo 475 e tipo Trex), em que os botões do próprio aparelho percorrem os menus. É uma simulação educativa: os menus são
+simplificados e não reproduzem o software de nenhum fabricante.
+
+- Rotas: `#/comunicadores/475`, `#/comunicadores/trex` (simuladores) e `#/comunicadores/<lição>` (sinal, ligacao,
+  resistor, erros, fieldbus).
+- `src/lib/comunicadores/ligacao.ts`: regras de ligação (onde estão as garras, qual borne, resistor, polaridade) e a
+  conta do resistor (mínimo de 230 Ω para o HART, máximo pela tensão da fonte).
+- `src/lib/comunicadores/hart.ts`: transmissor HART simulado (range, unidade, damping, zero trim, trim do sensor e do D/A).
+- `src/lib/comunicadores/ff.ts`: segmento FF com PT-201 (RB, TB, AI) e FV-201 (RB, TB, PID, AO): modos, status,
+  parâmetros que só mudam em OOS e o PID rodando no posicionador. Usa os tipos de `src/lib/fieldbus/blocos.ts`.
+- `src/lib/comunicadores/menus*.ts` e `aparelhos.ts`: árvore de menus (itens, valores editáveis, métodos passo a passo e
+  painéis); `navegador.svelte.ts` cuida da pilha de telas, das edições pendentes e do SEND.
+- `src/components/comunicadores/`: os dois aparelhos (corpo, bornes e tela), a bancada animada, a cadeia de blocos FF
+  (reaproveita `src/components/fieldbus/BlocoFF.svelte`) e as lições.
+- `src/lib/comunicadores/comunicadores.test.ts`: ligações, resistor, trims, modos FF e navegação nos menus.
+
 ## Cálculos (fórmulas de campo animadas)
 
 `#/calculos`: o usuário digita as medidas de campo, toca em "Calcular e animar" e vê a montagem funcionando, a conta
