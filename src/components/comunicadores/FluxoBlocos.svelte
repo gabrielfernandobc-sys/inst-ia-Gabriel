@@ -36,7 +36,7 @@
   const rb = (eq: typeof pt) => bloco(eq, 'rb').alvo
 </script>
 
-<svg viewBox="0 0 384 214" class="fluxo" role="img" aria-label="Blocos FF da simulação com valores ao vivo">
+<svg viewBox="0 0 384 222" class="fluxo" role="img" aria-label="Blocos FF da simulação com valores ao vivo">
   <text x="10" y="16" class="dev">PT-201 · transmissor</text>
   <g class="rb" class:oos={rb(pt) === 'OOS'} class:sel={sel('PT-201', 'rb')}>
     <rect x="270" y="6" width="104" height="16" rx="8" />
@@ -64,7 +64,7 @@
   <BlocoFF id="ao" x={gAo.x} y={gAo.y} largura={100} entradas={['CAS_IN']} saidas={['BKCAL_OUT']} modo={modo('FV-201', 'ao')} selecionado={sel('FV-201', 'ao')} falha={modo('FV-201', 'ao') === 'OOS'} />
   <path d="M{gAo.x + 100} {Y2 + 18} H{gTb2.x}" class="canal" />
   <BlocoFF id="tb" x={gTb2.x} y={gTb2.y} largura={80} entradas={[]} saidas={[]} tag="curso" modo={modo('FV-201', 'tb')} selecionado={sel('FV-201', 'tb')} falha={modo('FV-201', 'tb') === 'OOS'} />
-  <text x={gPid.x + 6} y={gPid.y + gPid.altura + 14} class="val">SP {f(Number(bloco(fv, 'pid').p.SP))} % · OUT {f(Number(bloco(fv, 'pid').p.OUT))} %</text>
+  <text x={gPid.x + 6} y={gPid.y + gPid.altura + 36} class="val">SP {f(Number(bloco(fv, 'pid').p.SP))} % · OUT {f(Number(bloco(fv, 'pid').p.OUT))} %</text>
   <text x={gTb2.x + 6} y={gTb2.y + 32} class="val">{f(Number(bloco(fv, 'tb').p.POSICAO))} %</text>
 </svg>
 
