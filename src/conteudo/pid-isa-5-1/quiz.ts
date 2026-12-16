@@ -1,12 +1,14 @@
 import FiguraSimbolo from '../../components/isa/FiguraSimbolo.svelte'
 import FiguraSinal from '../../components/isa/FiguraSinal.svelte'
 import type { Quiz } from '../tipos'
+import { geradores } from './geradores'
 
 export const quiz: Quiz = {
   id: 'final',
   titulo: 'Quiz: leitura de P&ID e simbologia',
   aprovacao: 70,
   porTentativa: 10,
+  geradores,
   perguntas: [
     {
       id: 'letra-f',

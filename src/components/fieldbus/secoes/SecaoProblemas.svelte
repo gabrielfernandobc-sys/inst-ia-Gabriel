@@ -3,6 +3,7 @@
   import Figura from '../../aula/Figura.svelte'
   import ChecagemRapida from '../../modulo/ChecagemRapida.svelte'
   import { PERGUNTAS } from '../../../lib/fieldbus/perguntas'
+  import { GERADORES } from '../../../lib/fieldbus/geradores'
   import { GRUPOS, PROBLEMAS, type GrupoProblema } from '../../../lib/fieldbus/problemas'
   import AssistenteProblemas from '../AssistenteProblemas.svelte'
   import CartaoProblema from '../CartaoProblema.svelte'
@@ -50,7 +51,7 @@
   </p>
 </Destaque>
 
-<ChecagemRapida perguntas={PERGUNTAS.problemas} />
+<ChecagemRapida perguntas={PERGUNTAS.problemas} geradores={GERADORES.problemas} grupo="fieldbus" id="problemas" />
 
 <style>
   .filtro {

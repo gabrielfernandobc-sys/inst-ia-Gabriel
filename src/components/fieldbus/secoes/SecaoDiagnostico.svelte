@@ -3,6 +3,7 @@
   import Figura from '../../aula/Figura.svelte'
   import ChecagemRapida from '../../modulo/ChecagemRapida.svelte'
   import { PERGUNTAS } from '../../../lib/fieldbus/perguntas'
+  import { GERADORES } from '../../../lib/fieldbus/geradores'
   import { link } from '../../../lib/rota.svelte'
   import BancadaDiagnostico from '../BancadaDiagnostico.svelte'
 
@@ -128,7 +129,7 @@
   </p>
 </Destaque>
 
-<ChecagemRapida perguntas={PERGUNTAS.diagnostico} />
+<ChecagemRapida perguntas={PERGUNTAS.diagnostico} geradores={GERADORES.diagnostico} grupo="fieldbus" id="diagnostico" />
 
 <style>
   .roteiro {

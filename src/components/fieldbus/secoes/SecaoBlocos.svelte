@@ -5,6 +5,7 @@
   import { BLOCOS, CATEGORIAS, MODOS, QUALIDADES, type Categoria, type Modo } from '../../../lib/fieldbus/blocos'
   import { geometria } from '../../../lib/fieldbus/desenho'
   import { PERGUNTAS } from '../../../lib/fieldbus/perguntas'
+  import { GERADORES } from '../../../lib/fieldbus/geradores'
   import { link } from '../../../lib/rota.svelte'
   import BlocoFF from '../BlocoFF.svelte'
   import CenaCaminhoBlocos from '../CenaCaminhoBlocos.svelte'
@@ -133,7 +134,7 @@
   </p>
 </Destaque>
 
-<ChecagemRapida perguntas={PERGUNTAS.blocos} />
+<ChecagemRapida perguntas={PERGUNTAS.blocos} geradores={GERADORES.blocos} grupo="fieldbus" id="blocos" />
 
 <style>
   .cat {

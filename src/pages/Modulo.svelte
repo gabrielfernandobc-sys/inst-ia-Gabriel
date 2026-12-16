@@ -49,7 +49,14 @@
           <div class="etapa">
             {#if etapa.secao === 'licao'}
               {@const n = c.licoes.findIndex((l) => l.id === etapa.id)}
-              <LicaoView moduloId={modulo.id} licao={c.licoes[n]} numero={n + 1} total={c.licoes.length} proxima={etapas[idx + 1]} />
+              <LicaoView
+                moduloId={modulo.id}
+                licao={c.licoes[n]}
+                numero={n + 1}
+                total={c.licoes.length}
+                proxima={etapas[idx + 1]}
+                geradores={c.quiz?.geradores?.filter((g) => g.licao === etapa.id)}
+              />
             {:else if etapa.secao === 'pratica'}
               {@const pratica = c.praticas.find((p) => p.id === etapa.id)!}
               <p class="sobre">Prática</p>

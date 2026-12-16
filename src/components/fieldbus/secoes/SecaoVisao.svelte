@@ -3,6 +3,7 @@
   import Figura from '../../aula/Figura.svelte'
   import ChecagemRapida from '../../modulo/ChecagemRapida.svelte'
   import { PERGUNTAS } from '../../../lib/fieldbus/perguntas'
+  import { GERADORES } from '../../../lib/fieldbus/geradores'
   import { link } from '../../../lib/rota.svelte'
   import CenaVisaoGeral from '../CenaVisaoGeral.svelte'
 
@@ -77,7 +78,7 @@
   {/each}
 </div>
 
-<ChecagemRapida perguntas={PERGUNTAS.visao} />
+<ChecagemRapida perguntas={PERGUNTAS.visao} geradores={GERADORES.visao} grupo="fieldbus" id="visao" />
 
 <style>
   .cartoes {

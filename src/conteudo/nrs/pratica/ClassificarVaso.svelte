@@ -1,12 +1,7 @@
 <script lang="ts">
   // Prática: classificar vasos pela NR-13 (classe do fluido × grupo de potencial de risco).
-  type Classe = 'A' | 'B' | 'C' | 'D'
-  const TABELA: Record<Classe, string[]> = {
-    A: ['I', 'I', 'II', 'III', 'III'],
-    B: ['I', 'II', 'III', 'IV', 'IV'],
-    C: ['I', 'II', 'III', 'IV', 'V'],
-    D: ['II', 'III', 'IV', 'V', 'V'],
-  }
+  import { grupoRisco, TABELA_CATEGORIA as TABELA, type ClasseFluido as Classe } from '../nr13'
+
   const EXEMPLOS = [
     { nome: 'Vaso de topo da destilação (nafta e gás)', classe: 'A' as Classe, p: 0.25, v: 30 },
     { nome: 'Pulmão de ar de instrumentos', classe: 'C' as Classe, p: 0.8, v: 3 },
@@ -23,7 +18,7 @@
   let resposta = $state<string | null>(null)
 
   const pv = $derived(p * v)
-  const grupo = $derived(pv >= 100 ? 1 : pv >= 30 ? 2 : pv >= 2.5 ? 3 : pv >= 1 ? 4 : 5)
+  const grupo = $derived(grupoRisco(pv))
   const categoria = $derived(TABELA[classe][grupo - 1])
   const mostrar = $derived(modo === 'livre' || resposta !== null)
   const aplica = $derived(classe === 'A' || p * 1000 * v > 8)

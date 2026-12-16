@@ -3,6 +3,7 @@
   import Figura from '../../aula/Figura.svelte'
   import ChecagemRapida from '../../modulo/ChecagemRapida.svelte'
   import { PERGUNTAS } from '../../../lib/fieldbus/perguntas'
+  import { GERADORES } from '../../../lib/fieldbus/geradores'
   import { link } from '../../../lib/rota.svelte'
   import CenaAterramento from '../CenaAterramento.svelte'
 
@@ -121,7 +122,7 @@
   </p>
 </Destaque>
 
-<ChecagemRapida perguntas={PERGUNTAS.aterramento} />
+<ChecagemRapida perguntas={PERGUNTAS.aterramento} geradores={GERADORES.aterramento} grupo="fieldbus" id="aterramento" />
 
 <style>
   .terras {

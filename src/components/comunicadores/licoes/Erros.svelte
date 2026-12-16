@@ -1,11 +1,11 @@
-<script lang="ts">
+<script lang="ts" module>
   // Lição: erros comuns com comunicador, cada um com a cena animada do que acontece e como fazer certo.
+  // ERROS é exportado para as perguntas geradas do "Verifique o que entendeu".
   import { bloco, equipamento, mudarModo } from '../../../lib/comunicadores/ff'
   import type { Aparelho } from '../../../lib/comunicadores/ligacao'
   import type { Simulacao } from '../../../lib/comunicadores/simulacao.svelte'
-  import CenaErro from '../CenaErro.svelte'
 
-  interface Erro {
+  export interface Erro {
     id: string
     titulo: string
     tipo: 'ligacao' | 'operacao' | 'ff' | 'seguranca'
@@ -16,7 +16,7 @@
     certo: string
   }
 
-  const ERROS: Erro[] = [
+  export const ERROS: Erro[] = [
     {
       id: 'fonte',
       titulo: 'Garras nos bornes da fonte',
@@ -160,6 +160,10 @@
       certo: 'Use comunicador com certificação compatível com a área (versão intrinsecamente segura), siga a permissão de trabalho e, se precisar, ligue pelos bornes no painel, em área segura.',
     },
   ]
+</script>
+
+<script lang="ts">
+  import CenaErro from '../CenaErro.svelte'
 
   const TIPOS = { ligacao: 'Ligação', operacao: 'Operação', ff: 'Fieldbus', seguranca: 'Segurança' }
   let aberto = $state<string | null>('fonte')

@@ -1,10 +1,12 @@
 import type { Quiz } from '../tipos'
+import { geradores } from './geradores'
 
 export const quiz: Quiz = {
   id: 'final',
   titulo: 'Quiz: medição de temperatura',
   aprovacao: 70,
   porTentativa: 10,
+  geradores,
   perguntas: [
     {
       id: 'seebeck',

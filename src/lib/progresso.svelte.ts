@@ -1,6 +1,8 @@
 // Progresso do usuário, salvo só no aparelho (localStorage).
 // A estrutura já prevê lições e quizzes, que chegam nos próximos passos.
 
+import { zerarHistorico } from './quiz/historico'
+
 const CHAVE = 'instrumentacao:progresso:v1'
 
 export interface ProgressoModulo {
@@ -84,6 +86,7 @@ export function zerarProgresso() {
   progresso.diasEstudados = novo.diasEstudados
   progresso.ultimoModulo = undefined
   salvar()
+  zerarHistorico()
 }
 
 /** Dias seguidos de estudo terminando hoje (ou ontem, se ainda não estudou hoje). */
