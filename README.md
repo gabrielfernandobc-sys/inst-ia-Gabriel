@@ -81,7 +81,25 @@ e `#/calculos/<id>` abre uma calculadora.
 - `src/components/calculos/`: tela da calculadora e as cenas animadas (tanque, tubo, temperatura, pressão, analisador, malha).
 - Os últimos valores digitados ficam no aparelho (`instrumentacao:calculos:v1`).
 
-No celular a barra de baixo tem Início, Módulos, Simulações, Cálculos e Progresso; "Sobre" fica no ícone ⓘ do topo.
+## Fieldbus (Foundation Fieldbus H1)
+
+`#/fieldbus`: como funciona e como diagnosticar uma rede FF H1, com animações e exercícios. Seções:
+`#/fieldbus` (visão geral), `/fisica` (cabo, condicionador, terminadores, Manchester, topologias e projeto do segmento),
+`/las` (LAS, live list, endereços e macrociclo), `/blocos` (biblioteca, ligação de blocos, modos e status;
+`/blocos/<id>` abre a ficha de um bloco) e `/diagnostico` (roteiro, valores de referência e bancada com defeitos).
+
+- `src/lib/fieldbus/blocos.ts`: conteúdo canônico dos blocos FF (RB, TB, AI, AO, PID…), modos e qualidades de status.
+  Também usado pela aba Comunicadores. Não renomeie os ids: outras telas linkam `#/fieldbus/blocos/<id>`.
+- `src/lib/fieldbus/segmento.ts` (projeto do segmento), `modos.ts` (modo atual e status de AI/PID/AO),
+  `diagnostico.ts` (faixas de leitura e casos de defeito), `perguntas.ts` (verificação de cada seção).
+- `src/components/fieldbus/`: `BlocoFF.svelte` (desenho de bloco reutilizável, com `desenho.ts` para ligar blocos),
+  cenas animadas e a bancada de diagnóstico; `secoes/` tem o texto de cada seção.
+- `src/lib/fieldbus/fieldbus.test.ts`: testes da lógica (`npm test`).
+
+## Navegação
+
+Menu do topo (desktop) e barra de baixo (celular) usam o mesmo array `abas` de `src/App.svelte`. Progresso e Sobre
+ficam como ícones no canto do topo; a barra do celular se ajusta ao número de abas (campo `curto` para rótulo reduzido).
 
 ## Sobre as normas
 

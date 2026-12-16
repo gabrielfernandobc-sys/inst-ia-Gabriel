@@ -26,13 +26,13 @@
 
   const hex = (a: number) => '0x' + a.toString(16).toUpperCase().padStart(2, '0')
   let nos = $state<No[]>([
-    { addr: 0x10, tag: 'Host', x: 30, lm: true, ligado: true, naLista: true, conectado: true, falhas: 0, tipo: 'host' },
-    { addr: 0x14, tag: 'PT-101', x: 86, ligado: true, naLista: true, conectado: true, falhas: 0, tipo: 'inst' },
-    { addr: 0x15, tag: 'TT-102', x: 142, ligado: true, naLista: true, conectado: true, falhas: 0, tipo: 'inst' },
-    { addr: 0x16, tag: 'FT-103', x: 198, ligado: true, naLista: true, conectado: true, falhas: 0, tipo: 'inst' },
-    { addr: 0x17, tag: 'FV-104', x: 254, lm: true, ligado: true, naLista: true, conectado: true, falhas: 0, tipo: 'valv' },
-    { addr: 0xf8, tag: 'TT-105 (novo)', x: 314, ligado: true, naLista: false, conectado: false, falhas: 0, tipo: 'novo' },
-    { addr: 0xfc, tag: 'Comunicador', x: 372, ligado: true, naLista: false, conectado: false, falhas: 0, tipo: 'visit' },
+    { addr: 0x10, tag: 'Host', x: 40, lm: true, ligado: true, naLista: true, conectado: true, falhas: 0, tipo: 'host' },
+    { addr: 0x14, tag: 'PT-101', x: 93, ligado: true, naLista: true, conectado: true, falhas: 0, tipo: 'inst' },
+    { addr: 0x15, tag: 'TT-102', x: 146, ligado: true, naLista: true, conectado: true, falhas: 0, tipo: 'inst' },
+    { addr: 0x16, tag: 'FT-103', x: 199, ligado: true, naLista: true, conectado: true, falhas: 0, tipo: 'inst' },
+    { addr: 0x17, tag: 'FV-104', x: 252, lm: true, ligado: true, naLista: true, conectado: true, falhas: 0, tipo: 'valv' },
+    { addr: 0xf8, tag: 'TT-105 (novo)', x: 305, ligado: true, naLista: false, conectado: false, falhas: 0, tipo: 'novo' },
+    { addr: 0xfc, tag: 'Comunicador', x: 358, ligado: true, naLista: false, conectado: false, falhas: 0, tipo: 'visit' },
   ])
   const no = (a: number) => nos.find((n) => n.addr === a)!
   let las = $state(0x10)
@@ -130,14 +130,20 @@
   })
   const ev = $derived(fila[pos])
 
-  const YB = 56
-  const YN = 104
-  const xDe = (a: number) => nos.find((n) => n.addr === a)?.x ?? 32
+  // nós alternam acima e abaixo do barramento para caber caixas maiores no celular
+  const YB = 96
+  const ALTO = 30
+  const lado = (a: number) => (nos.findIndex((n) => n.addr === a) % 2 === 0 ? -1 : 1)
+  /** y da borda da caixa voltada para o barramento */
+  const yBorda = (a: number) => YB + lado(a) * 32
+  /** y do topo da caixa */
+  const yCaixa = (a: number) => (lado(a) < 0 ? YB - 32 - ALTO : YB + 32)
+  const xDe = (a: number) => nos.find((n) => n.addr === a)?.x ?? 30
   const caminho = (de: number, para: number): Ponto[] => [
-    [xDe(de), YN - 14],
+    [xDe(de), yBorda(de)],
     [xDe(de), YB],
     [xDe(para), YB],
-    [xDe(para), YN - 14],
+    [xDe(para), yBorda(para)],
   ]
   const pacotes = $derived.by(() => {
     if (!ev) return []
@@ -147,14 +153,14 @@
     if (ev.para === 'todos') {
       const x0 = xDe(ev.de)
       const sobe = Math.min(1, k * 3)
-      if (k < 0.33) r.push({ p: [x0, YN - 14 - (YN - 14 - YB) * sobe], classe: ev.tipo, rotulo: rot })
+      if (k < 0.33) r.push({ p: [x0, yBorda(ev.de) + (YB - yBorda(ev.de)) * sobe], classe: ev.tipo, rotulo: rot })
       else {
         const k2 = (k - 0.33) / 0.67
         r.push({ p: [x0 + (392 - x0) * k2, YB], classe: ev.tipo, rotulo: rot })
         r.push({ p: [x0 - (x0 - 10) * k2, YB], classe: ev.tipo, rotulo: rot })
       }
     } else if (ev.tipo === 'SEM') {
-      r.push({ p: [xDe(ev.de), YN - 26], classe: 'SEM', rotulo: '×' })
+      r.push({ p: [xDe(ev.de), yBorda(ev.de) + lado(ev.de) * -10], classe: 'SEM', rotulo: '×' })
     } else r.push({ p: pontoNaPoligonal(caminho(ev.de, ev.para), k), classe: ev.tipo, rotulo: rot })
     return r
   })
@@ -177,27 +183,28 @@
 </script>
 
 <div class="las-cena">
-  <svg viewBox="0 36 400 104" role="img" aria-label="Segmento com LAS em {hex(las)} e {nos.filter((n) => n.naLista).length} equipamentos na live list">
+  <svg viewBox="0 8 400 178" role="img" aria-label="Segmento com LAS em {hex(las)} e {nos.filter((n) => n.naLista).length} equipamentos na live list">
     <line class="barra" x1="10" y1={YB} x2="392" y2={YB} />
-    <text class="rot esq" x="10" y={YB - 8}>barramento H1</text>
+    <text class="rot esq" x="6" y={YB + 16}>H1</text>
     {#each nos as n (n.addr)}
       {#if n.conectado}
-        <line class="spur" x1={n.x} y1={YB} x2={n.x} y2={YN - 14} />
+        <line class="spur" x1={n.x} y1={YB} x2={n.x} y2={yBorda(n.addr)} />
       {/if}
       <g class="no {n.tipo}" class:desligado={!n.ligado || !n.conectado} class:fora={!n.naLista} class:las={ehLas(n.addr)}>
-        <rect x={n.x - 26} y={YN - 14} width="52" height="28" rx="6" />
-        <text class="tag" x={n.x} y={YN - 1}>{n.tag.replace(' (novo)', '').replace('Comunicador', 'Comunic.')}</text>
-        <text class="end" x={n.x} y={YN + 10}>{hex(n.addr)}</text>
+        <rect x={n.x - 35} y={yCaixa(n.addr)} width="70" height={ALTO} rx="6" />
+        <text class="tag" x={n.x} y={yCaixa(n.addr) + 13}>{n.tag.replace(' (novo)', '').replace('Comunicador', 'Comunic.')}</text>
+        <text class="end" x={n.x} y={yCaixa(n.addr) + 25}>{hex(n.addr)}</text>
       </g>
       {#if ehLas(n.addr)}
-        <g class="selo"><rect x={n.x - 14} y={YN + 18} width="28" height="13" rx="6.5" /><text x={n.x} y={YN + 27.5}>LAS</text></g>
+        {@const ys = lado(n.addr) < 0 ? yCaixa(n.addr) - 17 : yCaixa(n.addr) + ALTO + 4}
+        <g class="selo"><rect x={n.x - 16} y={ys} width="32" height="14" rx="7" /><text x={n.x} y={ys + 10.5}>LAS</text></g>
       {:else if n.lm && n.ligado}
-        <text class="lm" x={n.x} y={YN + 28}>Link Master</text>
+        <text class="lm" x={n.x} y={lado(n.addr) < 0 ? yCaixa(n.addr) - 5 : yCaixa(n.addr) + ALTO + 12}>Link Master</text>
       {/if}
     {/each}
     {#each pacotes as pk, i (i)}
       <g class="pacote {pk.classe}" transform="translate({pk.p[0]} {pk.p[1]})">
-        <rect x="-13" y="-8" width="26" height="16" rx="8" />
+        <rect x="-15" y="-9" width="30" height="18" rx="9" />
         <text y="3.5">{pk.rotulo}</text>
       </g>
     {/each}
@@ -284,12 +291,12 @@
     opacity: 0.25;
   }
   .tag {
-    font: 600 10px var(--fonte-mono);
+    font: 700 12px var(--fonte-mono);
     fill: var(--texto);
     text-anchor: middle;
   }
   .end {
-    font: 9px var(--fonte-mono);
+    font: 10px var(--fonte-mono);
     fill: var(--texto-2);
     text-anchor: middle;
   }
@@ -297,12 +304,12 @@
     fill: var(--destaque);
   }
   .selo text {
-    font: 700 8px var(--fonte);
+    font: 700 9.5px var(--fonte);
     fill: #0f1720;
     text-anchor: middle;
   }
   .lm {
-    font: 7.5px var(--fonte);
+    font: 9px var(--fonte);
     fill: var(--texto-2);
     text-anchor: middle;
   }
@@ -314,7 +321,7 @@
     stroke: #0f1720;
   }
   .pacote text {
-    font: 700 8px var(--fonte);
+    font: 700 9px var(--fonte);
     fill: #0f1720;
     text-anchor: middle;
   }

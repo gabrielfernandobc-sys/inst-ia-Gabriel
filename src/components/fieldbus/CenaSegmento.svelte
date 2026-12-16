@@ -29,13 +29,14 @@
       return { x: 190 - ((n - 1) * passo) / 2 + col * passo, y: 132 + linha * 28 }
     }),
   )
+  const alturaSvg = $derived(132 + (Math.ceil(nEquip / colunas) - 1) * 28 + 34)
   const largTronco = $derived(40 + Math.min(1, tronco / 2000) * 200)
 </script>
 
 <div class="segmento">
-  <svg viewBox="0 0 380 236" role="img" aria-label="Segmento com {nEquip} equipamentos; {fmt(r.tensaoUltimo_V, 1)} volts no último">
+  <svg viewBox="0 0 380 {alturaSvg}" role="img" aria-label="Segmento com {nEquip} equipamentos; {fmt(r.tensaoUltimo_V, 1)} volts no último">
     <defs>
-      <linearGradient id="queda-tronco" x1="0" x2="1">
+      <linearGradient id="queda-tronco" gradientUnits="userSpaceOnUse" x1="62" x2={62 + largTronco} y1="0" y2="0">
         <stop offset="0" stop-color={corTensao(tensaoFonte)} />
         <stop offset="1" stop-color={corTensao(vJb)} />
       </linearGradient>
@@ -52,7 +53,7 @@
       <path class="spur" class:longo={!spurOk} d="M{82 + largTronco} 92 L{p.x} {p.y - 8}" />
       <rect class="equip" x={p.x - 7} y={p.y - 8} width="14" height="14" rx="3" fill={corTensao(r.tensaoUltimo_V)} />
     {/each}
-    <text class="rot" x="190" y="230">{nEquip} × {consumo} mA = {r.correnteTotal_mA} mA · spur {spur} m</text>
+    <text class="rot" x="190" y={alturaSvg - 6}>{nEquip} × {consumo} mA = {r.correnteTotal_mA} mA · spur {spur} m</text>
   </svg>
 
   <div class="resultado">

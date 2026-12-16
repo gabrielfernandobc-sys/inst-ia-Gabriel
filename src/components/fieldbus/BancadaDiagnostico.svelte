@@ -56,7 +56,7 @@
   const l = $derived(caso.leitura)
 
   const leituras = $derived<{ nome: string; valor: string; cls: Classificacao }[]>([
-    { nome: 'Tensão DC no FV-104', valor: `${fmt(l.vdc, 1)} V`, cls: classificarTensao(l.vdc) },
+    { nome: 'Tensão no FV-104', valor: `${fmt(l.vdc, 1)} V`, cls: classificarTensao(l.vdc) },
     { nome: 'Ruído', valor: `${l.ruido} mV`, cls: classificarRuido(l.ruido) },
     { nome: 'Jitter', valor: `${fmt(l.jitter, 1)} µs`, cls: classificarJitter(l.jitter) },
     { nome: 'Retransmissões', valor: `${l.retransmissoesMin}/min`, cls: classificarRetransmissoes(l.retransmissoesMin) },
@@ -297,7 +297,7 @@
   .leituras {
     display: grid;
     gap: 0.45rem;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
   }
   .leitura {
     display: grid;
@@ -332,6 +332,9 @@
   .lista {
     margin: 0;
     font-size: 0.86rem;
+  }
+  .lista td:first-child {
+    white-space: nowrap;
   }
   .lista td:nth-child(2),
   .lista td:nth-child(3) {

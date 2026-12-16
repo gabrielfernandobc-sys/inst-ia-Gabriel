@@ -6,12 +6,12 @@
   import BlocoFF from './BlocoFF.svelte'
 
   const ai = geometria('ai', 82, 104, 76)
-  const pid = geometria('pid', 214, 44, 92, ['IN', 'BKCAL_IN'], ['OUT'])
-  const ao = geometria('ao', 310, 100, 92, ['CAS_IN'], ['OUT', 'BKCAL_OUT'])
+  const pid = geometria('pid', 214, 44, 84, ['IN', 'BKCAL_IN'], ['OUT'])
+  const ao = geometria('ao', 322, 100, 86, ['CAS_IN'], ['OUT', 'BKCAL_OUT'])
   const YBUS = 222
 
   const tbT = { x: 12, y: 112, w: 58, h: 36 }
-  const tbV = { x: 322, y: 176, w: 70, h: 22 }
+  const tbV = { x: 330, y: 176, w: 70, h: 22 }
 
   const PASSOS: { texto: string; rota: Ponto[]; ativo: string }[] = [
     {
@@ -62,7 +62,7 @@
     <text class="titulo" x="208" y="30">FV-104 (posicionador)</text>
 
     <g class="mini-bloco rb"><rect x="12" y="40" width="44" height="20" rx="4" /><text x="34" y="54">RB</text></g>
-    <g class="mini-bloco rb"><rect x="362" y="20" width="44" height="20" rx="4" /><text x="384" y="34">RB</text></g>
+    <g class="mini-bloco rb"><rect x="362" y="20" width="44" height="18" rx="4" /><text x="384" y="33">RB</text></g>
 
     <g class="mini-bloco tb" class:ativo={at === 'tbT'}>
       <rect x={tbT.x} y={tbT.y} width={tbT.w} height={tbT.h} rx="4" />

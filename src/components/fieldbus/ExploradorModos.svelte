@@ -41,7 +41,7 @@
     <text class="titulo" x="140" y="30">FV-104</text>
 
     <path class="lig" style:stroke={cor(e.statusIn.qualidade)} d={caminhoLigacao(ai.saida('OUT'), pid.entrada('IN'), -8)} />
-    <text class="st" x="114" y={ai.saida('OUT')[1] - 6} style:fill={cor(e.statusIn.qualidade)}>{curto(e.statusIn.qualidade)}</text>
+    <text class="st" x="124" y={pid.entrada('IN')[1] - 5} style:fill={cor(e.statusIn.qualidade)}>{curto(e.statusIn.qualidade)}</text>
     <path class="lig" style:stroke={cor(e.statusCasIn.qualidade)} d={caminhoLigacao(pid.saida('OUT'), ao.entrada('CAS_IN'))} />
     <text class="st" x="252" y={pid.saida('OUT')[1] - 6} style:fill={cor(e.statusCasIn.qualidade)}>{curto(e.statusCasIn.qualidade)}</text>
     <path class="lig volta" style:stroke={cor(e.statusBkcal.qualidade)} d="M{ao.saida('BKCAL_OUT')[0]} {ao.saida('BKCAL_OUT')[1]} h8 V132 H{pid.x - 10} V{pid.entrada('BKCAL_IN')[1]} H{pid.x}" />
