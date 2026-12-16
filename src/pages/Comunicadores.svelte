@@ -9,6 +9,7 @@
   import OndeLigar from '../components/comunicadores/licoes/OndeLigar.svelte'
   import Resistor from '../components/comunicadores/licoes/Resistor.svelte'
   import SinalHart from '../components/comunicadores/licoes/SinalHart.svelte'
+  import { GERADORES } from '../lib/comunicadores/geradores'
   import { VERIFICACAO } from '../lib/comunicadores/verificacao'
   import { link } from '../lib/rota.svelte'
 
@@ -78,8 +79,10 @@
   </header>
   <article class="licao">
     <licao.componente />
-    {#if VERIFICACAO[licao.id]}
-      <ChecagemRapida perguntas={VERIFICACAO[licao.id]} />
+    {#if VERIFICACAO[licao.id] || GERADORES[licao.id]}
+      {#key licao.id}
+        <ChecagemRapida perguntas={VERIFICACAO[licao.id] ?? []} geradores={GERADORES[licao.id]} grupo="comunicadores" id={licao.id} />
+      {/key}
     {/if}
   </article>
   <nav class="vizinhos">

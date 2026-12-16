@@ -1,6 +1,6 @@
 <script lang="ts">
   import { caminhoEtapa, type Etapa } from '../../conteudo/etapas'
-  import type { Licao } from '../../conteudo/tipos'
+  import type { GeradorPergunta, Licao } from '../../conteudo/tipos'
   import { concluirLicao, progresso } from '../../lib/progresso.svelte'
   import { link } from '../../lib/rota.svelte'
   import ChecagemRapida from './ChecagemRapida.svelte'
@@ -11,7 +11,16 @@
     numero,
     total,
     proxima,
-  }: { moduloId: string; licao: Licao; numero: number; total: number; proxima?: Etapa } = $props()
+    geradores = [],
+  }: {
+    moduloId: string
+    licao: Licao
+    numero: number
+    total: number
+    proxima?: Etapa
+    /** Modelos de pergunta do módulo ligados a esta lição (perguntas novas no "Verifique o que entendeu"). */
+    geradores?: GeradorPergunta[]
+  } = $props()
 
   const concluida = $derived(progresso.modulos[moduloId]?.licoesConcluidas.includes(licao.id) ?? false)
 
@@ -28,8 +37,8 @@
     <licao.componente />
   </div>
 
-  {#if licao.verificacao?.length}
-    <ChecagemRapida perguntas={licao.verificacao} />
+  {#if licao.verificacao?.length || geradores.length}
+    <ChecagemRapida perguntas={licao.verificacao ?? []} {geradores} grupo={moduloId} id={licao.id} />
   {/if}
 
   <section class="pontos cartao">

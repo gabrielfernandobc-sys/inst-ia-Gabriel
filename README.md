@@ -44,6 +44,26 @@ Stack: Vite + Svelte 5 + TypeScript + vite-plugin-pwa. As animações 3D (Three.
 Toda lição termina com "Verifique o que entendeu": perguntas rápidas com retorno na hora, em `verificacao.ts` de cada
 módulo (helper `q()` de `src/conteudo/verificacao-util.ts`, a primeira alternativa é a correta e a ordem é sorteada na tela).
 
+### Perguntas geradas na hora
+
+Além das perguntas fixas, cada módulo tem `geradores.ts`: modelos que montam perguntas novas a cada rodada, sem internet
+e sem IA. Há três tipos:
+
+- **Contas com valores sorteados** (4–20 mA, LRV/URV, Pt100, placa de orifício, LOPA, Cv/Kv, queda de tensão no
+  segmento FF...): a resposta é calculada, as alternativas erradas vêm dos erros típicos (esquecer o zero vivo, inverter
+  a escala, contar um condutor só) e a explicação mostra a conta.
+- **Catálogos** (`geradorCatalogo`): normas, tipos de medidor, blocos FF, erros com comunicador. Sorteia um item e usa
+  as respostas de outros itens como alternativas erradas.
+- **Combinações** (tags ISA, balões, linhas de sinal, modos de bloco numa malha FF): monta o caso e calcula a resposta
+  com o mesmo modelo das cenas do app.
+
+O quiz do módulo mistura metade de perguntas geradas com metade do banco fixo, priorizando as que a pessoa ainda não viu
+(histórico em `localStorage`, chave `instrumentacao:perguntas-vistas:v1`; "Zerar progresso" limpa). O "Verifique o que
+entendeu" traz as perguntas fixas da lição e até duas geradas; no fim, "Novas perguntas ↻" monta outra rodada só com
+geradas. As abas Fieldbus e Comunicadores usam `src/lib/fieldbus/geradores.ts` e `src/lib/comunicadores/geradores.ts`.
+O motor fica em `src/lib/quiz` e `npm test` roda cada modelo com 300 sementes (texto sem `NaN`, alternativas distintas,
+resposta válida, variedade).
+
 ## Glossário e tira-dúvidas
 
 - `#/glossario`: termos em `src/conteudo/glossario/termos.ts` (campo `modulo` liga o termo ao módulo).
@@ -141,6 +161,8 @@ O módulo "P&ID e simbologia ISA 5.1" é o modelo. Cada módulo tem lições, pr
    (`src/conteudo/pid-isa-5-1/diagrama`) mostra como desenhar a partir de dados.
 4. Crie `verificacao.ts` com duas perguntas rápidas por lição (chave = `id` da lição) e envolva as lições com
    `comVerificacao([...], verificacao)`.
-5. Registre o módulo em `src/conteudo/index.ts` e mude o `status` dele para `'disponivel'` em `src/lib/modulos.ts`.
+5. Crie `geradores.ts` exportando `geradores: GeradorPergunta[]`, com pelo menos um modelo por lição (`licao` = `id` da
+   lição), e passe a lista no `geradores` do quiz. O teste confere que toda lição tem modelo.
+6. Registre o módulo em `src/conteudo/index.ts` e mude o `status` dele para `'disponivel'` em `src/lib/modulos.ts`.
 
 As rotas, a navegação entre etapas, o quiz (sorteio, correção explicada, nota) e o progresso já são genéricos.

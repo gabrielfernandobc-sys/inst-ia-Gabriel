@@ -3,6 +3,7 @@
   import Figura from '../../aula/Figura.svelte'
   import ChecagemRapida from '../../modulo/ChecagemRapida.svelte'
   import { PERGUNTAS } from '../../../lib/fieldbus/perguntas'
+  import { GERADORES } from '../../../lib/fieldbus/geradores'
   import { link } from '../../../lib/rota.svelte'
   import { CABOS, TABELA_SPUR, type TipoCabo } from '../../../lib/fieldbus/segmento'
   import CenaManchester from '../CenaManchester.svelte'
@@ -134,7 +135,7 @@
   </p>
 </Destaque>
 
-<ChecagemRapida perguntas={PERGUNTAS.fisica} />
+<ChecagemRapida perguntas={PERGUNTAS.fisica} geradores={GERADORES.fisica} grupo="fieldbus" id="fisica" />
 
 <style>
   .obs {

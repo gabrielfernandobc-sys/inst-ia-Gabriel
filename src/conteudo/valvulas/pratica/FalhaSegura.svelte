@@ -1,6 +1,6 @@
 <script lang="ts">
   // Prática: atuador diafragma-mola animado e escolha da posição de falha em cenários de refinaria.
-  type Falha = 'FC' | 'FO'
+  import { CENARIOS_FALHA as CENARIOS, type Falha } from '../cenarios'
   let montagem = $state<Falha>('FC')
   let sinal = $state(50) // % (4–20 mA)
   let semAr = $state(false)
@@ -10,15 +10,6 @@
   const pressaoAr = $derived(semAr ? 0 : 0.2 + (sinal / 100) * 0.8) // bar (0,2–1,0)
   const obturadorY = $derived(150 - abertura * 0.25)
 
-  type Cenario = { id: string; texto: string; certo: Falha; porque: string }
-  const CENARIOS: Cenario[] = [
-    { id: 'gas-forno', texto: 'Válvula de gás combustível dos queimadores do forno', certo: 'FC', porque: 'Sem controle, cortar o combustível evita superaquecimento dos tubos e do forno.' },
-    { id: 'agua-condensador', texto: 'Água de resfriamento do condensador de topo da coluna', certo: 'FO', porque: 'Perder resfriamento faz a pressão da coluna subir até abrir as PSVs.' },
-    { id: 'carga-forno', texto: 'Vazão de carga de um passe do forno', certo: 'FO', porque: 'Tubo com chama e sem fluxo coqueia e pode romper. Manter o fluxo é o lado seguro.' },
-    { id: 'vapor-refervedor', texto: 'Vapor para o refervedor de fundo', certo: 'FC', porque: 'Cortar o aquecimento evita sobrepressão e superaquecimento no fundo da coluna.' },
-    { id: 'antissurge', texto: 'Válvula de reciclo antissurge do compressor', certo: 'FO', porque: 'Abrir o reciclo protege o compressor contra surge quando o controle falha.' },
-    { id: 'quimico', texto: 'Injeção de inibidor químico dosada por bomba com válvula de controle', certo: 'FC', porque: 'Sem controle, injetar em excesso pode contaminar o produto; o usual é fechar.' },
-  ]
   let respostas = $state<Record<string, Falha>>({})
   const acertos = $derived(CENARIOS.filter((c) => respostas[c.id] === c.certo).length)
   const respondidas = $derived(Object.keys(respostas).length)

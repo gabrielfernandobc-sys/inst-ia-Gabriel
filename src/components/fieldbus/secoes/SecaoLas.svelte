@@ -3,6 +3,7 @@
   import Figura from '../../aula/Figura.svelte'
   import ChecagemRapida from '../../modulo/ChecagemRapida.svelte'
   import { PERGUNTAS } from '../../../lib/fieldbus/perguntas'
+  import { GERADORES } from '../../../lib/fieldbus/geradores'
   import CenaLas from '../CenaLas.svelte'
   import CenaMacrociclo from '../CenaMacrociclo.svelte'
 </script>
@@ -94,4 +95,4 @@
   </p>
 </Destaque>
 
-<ChecagemRapida perguntas={PERGUNTAS.las} />
+<ChecagemRapida perguntas={PERGUNTAS.las} geradores={GERADORES.las} grupo="fieldbus" id="las" />

@@ -1,10 +1,12 @@
 import type { Quiz } from '../tipos'
+import { geradores } from './geradores'
 
 export const quiz: Quiz = {
   id: 'final',
   titulo: 'Quiz: malhas de controle',
   aprovacao: 70,
   porTentativa: 10,
+  geradores,
   perguntas: [
     {
       id: 'malha-fechada-def',

@@ -1,24 +1,29 @@
 <script lang="ts">
-  // Quiz genérico: sorteia perguntas e embaralha alternativas a cada tentativa,
-  // corrige na hora com explicação e salva a melhor nota no progresso.
+  // Quiz genérico: cada rodada mistura perguntas do banco fixo (as que a pessoa viu há mais tempo
+  // primeiro) com perguntas geradas na hora (valores, tags e casos sorteados). Embaralha as
+  // alternativas, corrige na hora com explicação e salva a melhor nota no progresso.
   import type { Quiz } from '../../conteudo/tipos'
+  import { marcarVista, perguntasVistas } from '../../lib/quiz/historico'
+  import { modeloDe, montarRodada } from '../../lib/quiz/montar'
+  import { criarSorteio } from '../../lib/quiz/sorteio'
   import { progresso, registrarQuiz } from '../../lib/progresso.svelte'
   import { link } from '../../lib/rota.svelte'
 
   let { moduloId, quiz }: { moduloId: string; quiz: Quiz } = $props()
 
-  function embaralhar<T>(lista: T[]): T[] {
-    const a = [...lista]
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1))
-      ;[a[i], a[j]] = [a[j], a[i]]
-    }
-    return a
-  }
-
   function montar() {
-    const sorteadas = embaralhar(quiz.perguntas).slice(0, quiz.porTentativa ?? quiz.perguntas.length)
-    return sorteadas.map((p) => ({ pergunta: p, ordem: embaralhar(p.alternativas.map((_, i) => i)) }))
+    const s = criarSorteio()
+    const total = quiz.porTentativa ?? quiz.perguntas.length
+    const perguntas = montarRodada({
+      fixas: quiz.perguntas,
+      geradores: quiz.geradores,
+      total,
+      // metade da rodada sai dos modelos com variáveis, quando o módulo tem modelos
+      geradas: Math.ceil(total / 2),
+      vistas: perguntasVistas(moduloId),
+      sorteio: s,
+    })
+    return perguntas.map((p) => ({ pergunta: p, ordem: s.embaralhar(p.alternativas.map((_, i) => i)) }))
   }
 
   let rodada = $state(montar())
@@ -31,11 +36,13 @@
   const acertos = $derived(respostas.filter((r) => r.certa).length)
   const nota = $derived(Math.round((acertos / rodada.length) * 100))
   const melhor = $derived(progresso.modulos[moduloId]?.quizzes[quiz.id])
+  const temGeradas = $derived((quiz.geradores?.length ?? 0) > 0)
 
   function responder(original: number) {
     if (escolha !== null) return
     escolha = original
     respostas.push({ id: atual.pergunta.id, certa: original === atual.pergunta.correta })
+    marcarVista(moduloId, modeloDe(atual.pergunta))
   }
 
   function seguir() {
@@ -75,6 +82,9 @@
 
     {#key indice}
       <div class="cartao pergunta">
+        {#if atual.pergunta.gerada}
+          <p class="selo-gerada" title="Pergunta montada agora, com valores e casos sorteados">🎲 Gerada nesta rodada</p>
+        {/if}
         <h2>{atual.pergunta.enunciado}</h2>
         {#if atual.pergunta.figura}
           {@const F = atual.pergunta.figura}
@@ -124,8 +134,13 @@
           : `Para concluir o módulo, faça ${quiz.aprovacao}% ou mais.`}
         {#if melhor !== undefined}Sua melhor nota: {melhor}%.{/if}
       </p>
+      {#if temGeradas}
+        <p class="nova-rodada">
+          A próxima rodada traz perguntas que você ainda não viu e contas com valores novos.
+        </p>
+      {/if}
       <div class="acoes">
-        <button class="botao" onclick={recomecar}>Tentar de novo</button>
+        <button class="botao" onclick={recomecar}>{temGeradas ? 'Nova rodada' : 'Tentar de novo'}</button>
         <a class="botao botao-secundario" href={link(`modulo/${moduloId}`)}>Voltar ao módulo</a>
       </div>
     </div>
@@ -136,6 +151,12 @@
         {#each erradas as p (p.id)}
           <li class="cartao">
             <strong>{p.enunciado}</strong>
+            {#if p.figura}
+              {@const F = p.figura}
+              <div class="figura figura-revisao" role="img" aria-label={F.descricao}>
+                <F.componente {...F.props ?? {}} />
+              </div>
+            {/if}
             <p>Resposta: <em>{p.alternativas[p.correta]}</em></p>
             <p class="exp">{p.explicacao}</p>
           </li>
@@ -184,6 +205,16 @@
     background: var(--perigo);
     border-color: var(--perigo);
   }
+  .selo-gerada {
+    margin: 0 0 0.5rem;
+    display: inline-block;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--destaque) 16%, var(--superficie));
+    color: var(--texto-2);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
   .pergunta h2 {
     font-size: 1.12rem;
     line-height: 1.4;
@@ -196,6 +227,11 @@
     padding: 0.75rem;
     border-radius: 10px;
     background: var(--superficie-2);
+  }
+  .figura-revisao {
+    margin: 0.5rem 0;
+    padding: 0.4rem;
+    max-width: 320px;
   }
   .alternativas {
     display: grid;
@@ -281,6 +317,9 @@
   .resultado p {
     margin: 0;
     color: var(--texto-2);
+  }
+  .resultado .nova-rodada {
+    font-size: 0.9rem;
   }
   .acoes {
     display: flex;
