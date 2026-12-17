@@ -1,5 +1,5 @@
 // Glossário do app: termos e siglas com definição curta em palavras próprias.
-// `modulo` aponta para onde o assunto é explicado; `ver` lista termos relacionados.
+// `modulo` (ou `aba`, para Fieldbus e Comunicadores) aponta para onde o assunto é explicado; `ver` lista termos relacionados.
 
 export type CategoriaTermo = 'pid' | 'controle' | 'seguranca' | 'medicao' | 'analitica' | 'eletrica' | 'normas'
 
@@ -20,6 +20,8 @@ export interface Termo {
   definicao: string
   categoria: CategoriaTermo
   modulo?: string
+  /** Página de uma aba que explica o termo (caminho sem '#/', ex.: 'fieldbus/barreiras'), para quem não é módulo. */
+  aba?: string
   ver?: string[]
 }
 
@@ -45,35 +47,35 @@ export const TERMOS: Termo[] = [
   { termo: 'MV', extenso: 'Manipulated Variable', categoria: 'controle', definicao: 'Variável manipulada: a saída do controlador, normalmente a abertura da válvula.' },
   { termo: 'PID (controle)', extenso: 'Proporcional, Integral e Derivativo', categoria: 'controle', definicao: 'Algoritmo de controle mais usado: a ação proporcional reage ao erro atual, a integral elimina o erro residual e a derivativa antecipa a tendência.' },
   { termo: 'Cascata', categoria: 'controle', modulo: 'pid-isa-5-1', definicao: 'Estratégia em que um controlador mestre define o setpoint de um controlador escravo, que corrige perturbações rápidas antes que afetem a variável principal.' },
-  { termo: 'Controle de razão', categoria: 'controle', definicao: 'Mantém uma vazão proporcional a outra, como ar e combustível num forno.' },
-  { termo: 'Feedforward', categoria: 'controle', definicao: 'Controle antecipatório: mede a perturbação e corrige antes que ela afete a variável controlada.' },
-  { termo: 'Split range', categoria: 'controle', definicao: 'Uma saída de controlador comandando duas válvulas em faixas diferentes do sinal, por exemplo 0–50% e 50–100%.' },
+  { termo: 'Controle de razão', categoria: 'controle', modulo: 'malhas-controle', definicao: 'Mantém uma vazão proporcional a outra, como ar e combustível num forno.' },
+  { termo: 'Feedforward', categoria: 'controle', modulo: 'malhas-controle', definicao: 'Controle antecipatório: mede a perturbação e corrige antes que ela afete a variável controlada.' },
+  { termo: 'Split range', categoria: 'controle', modulo: 'malhas-controle', definicao: 'Uma saída de controlador comandando duas válvulas em faixas diferentes do sinal, por exemplo 0–50% e 50–100%.' },
   { termo: '4–20 mA', categoria: 'controle', definicao: 'Sinal analógico padrão de instrumentação. 4 mA representa 0% da faixa e 20 mA, 100%. O zero vivo permite detectar fio rompido (0 mA).', ver: ['HART'] },
-  { termo: 'HART', extenso: 'Highway Addressable Remote Transducer', categoria: 'controle', definicao: 'Protocolo digital que viaja sobre o sinal 4–20 mA, permitindo configurar e diagnosticar o instrumento sem interromper a medição.' },
-  { termo: 'Foundation Fieldbus', categoria: 'controle', definicao: 'Rede digital de campo em que vários instrumentos compartilham o mesmo par de fios e podem até executar blocos de controle. Explicada na aba Fieldbus.', ver: ['Segmento H1', 'LAS', 'Bloco de função'] },
-  { termo: 'Segmento H1', categoria: 'controle', definicao: 'Rede Foundation Fieldbus de 31,25 kbit/s (IEC 61158-2): condicionador de energia, tronco, spurs, dois terminadores e até 32 equipamentos no mesmo par.', ver: ['Tronco e spur', 'Terminador FF', 'Condicionador de energia'] },
-  { termo: 'Tronco e spur', categoria: 'controle', definicao: 'Tronco (trunk) é o cabo principal do segmento fieldbus; spur é a derivação até cada equipamento. O comprimento máximo do spur cai conforme o número de equipamentos.' },
-  { termo: 'Device coupler', categoria: 'controle', definicao: 'Caixa de campo que liga os spurs ao tronco fieldbus, normalmente com proteção de curto por spur e LED de diagnóstico. Também chamado de brick.' },
-  { termo: 'Terminador FF', categoria: 'controle', definicao: 'Resistor de 100 Ω em série com capacitor de 1 µF. São dois por segmento, um em cada ponta do tronco; a falta ou excesso muda a amplitude do sinal e causa reflexões.' },
-  { termo: 'Condicionador de energia', categoria: 'controle', definicao: 'Fonte própria de fieldbus (power conditioner): entrega a tensão DC ao segmento com impedância alta para o sinal. Uma fonte comum “curto-circuita” a comunicação.' },
-  { termo: 'LAS', extenso: 'Link Active Scheduler', categoria: 'controle', definicao: 'Agendador do segmento fieldbus: manda cada equipamento publicar na hora certa (CD), passa o token (PT), procura equipamentos novos (PN) e distribui a hora (TD).', ver: ['Link Master', 'Live list', 'Macrociclo'] },
-  { termo: 'Link Master', categoria: 'controle', definicao: 'Equipamento fieldbus capaz de assumir como LAS se o LAS principal (normalmente o host) parar.' },
-  { termo: 'Live list', categoria: 'controle', definicao: 'Lista dos equipamentos que estão respondendo no segmento fieldbus, mantida pelo LAS.' },
-  { termo: 'Macrociclo', categoria: 'controle', definicao: 'Período que se repete na agenda do segmento fieldbus, com a execução dos blocos e as publicações. Valores comuns: 250 ms a 1 s.' },
-  { termo: 'Bloco de função', categoria: 'controle', definicao: 'Algoritmo padronizado dentro do equipamento fieldbus (AI, AO, PID, DI, DO…), ligado a outros blocos por parâmetros de entrada e saída.', ver: ['Resource Block', 'Transducer Block', 'MODE_BLK'] },
-  { termo: 'Resource Block', extenso: 'RB', categoria: 'controle', definicao: 'Bloco que representa o equipamento fieldbus inteiro. Em OOS, todos os blocos do equipamento param.' },
-  { termo: 'Transducer Block', extenso: 'TB', categoria: 'controle', definicao: 'Bloco que fala com o hardware (sensor ou atuador) e guarda tipo de sensor e calibração. Liga-se à AI ou AO pelo parâmetro CHANNEL.' },
-  { termo: 'MODE_BLK', categoria: 'controle', definicao: 'Modo de um bloco fieldbus, com Target (pedido), Actual (real), Permitted e Normal. Modos: OOS, IMan, LO, Man, Auto, Cas, RCas, ROut.' },
-  { termo: 'BKCAL', extenso: 'Back calculation', categoria: 'controle', definicao: 'Ligação de retorno entre blocos fieldbus (ex.: AO.BKCAL_OUT → PID.BKCAL_IN) para a cascata inicializar sem solavanco e evitar windup.' },
-  { termo: 'DD', extenso: 'Device Description', categoria: 'controle', definicao: 'Arquivo que descreve os parâmetros e menus de um modelo de equipamento HART ou fieldbus para o host e o comunicador. Precisa casar com a revisão do equipamento.' },
-  { termo: 'Barreira de campo', extenso: 'FieldBarrier', categoria: 'eletrica', definicao: 'Caixa instalada na área classificada que recebe o tronco fieldbus com energia normal e entrega saídas intrinsecamente seguras (Ex ia), isoladas, uma por instrumento. Na Pepperl+Fuchs, cerca de 13 V em vazio, caindo com o consumo, e até 43 mA por saída.', ver: ['High Power Trunk', 'Ex i'] },
-  { termo: 'High Power Trunk', categoria: 'eletrica', definicao: 'Conceito de segmento FF em área classificada em que o tronco leva energia normal (protegido por Ex e) e só os spurs são intrinsecamente seguros, por barreiras de campo. Permite segmentos cheios e troncos longos.', ver: ['Barreira de campo', 'FISCO'] },
-  { termo: 'FISCO', extenso: 'Fieldbus Intrinsically Safe Concept', categoria: 'eletrica', definicao: 'Conceito de segurança intrínseca para fieldbus que dispensa o cálculo de cada cabo e instrumento, desde que todos sejam certificados FISCO e se respeitem os limites de cabo (spur até 60 m). Alternativa ao conceito Entity.', ver: ['Ex i', 'High Power Trunk'] },
-  { termo: 'Laço de terra', categoria: 'eletrica', definicao: 'Caminho fechado formado quando uma blindagem ou um condutor é aterrado em dois pontos com potenciais diferentes. A corrente que circula induz ruído no sinal. Em fieldbus, evita-se aterrando a blindagem num ponto só ou de forma capacitiva no campo.' },
-  { termo: 'Aterramento capacitivo', categoria: 'eletrica', definicao: 'Ligação da blindagem à terra por um capacitor de poucos nF: drena interferência de alta frequência e bloqueia a corrente de 60 Hz, sem formar laço de terra. É o padrão de fábrica de barreiras e couplers Pepperl+Fuchs no campo.', ver: ['Laço de terra'] },
-  { termo: 'Posicionador', categoria: 'controle', definicao: 'Acessório da válvula de controle que garante que a haste chegue à posição pedida pelo sinal, compensando atrito e pressão do processo.' },
+  { termo: 'HART', extenso: 'Highway Addressable Remote Transducer', categoria: 'controle', aba: 'comunicadores/sinal', definicao: 'Protocolo digital que viaja sobre o sinal 4–20 mA, permitindo configurar e diagnosticar o instrumento sem interromper a medição.' },
+  { termo: 'Foundation Fieldbus', categoria: 'controle', aba: 'fieldbus', definicao: 'Rede digital de campo em que vários instrumentos compartilham o mesmo par de fios e podem até executar blocos de controle. Explicada na aba Fieldbus.', ver: ['Segmento H1', 'LAS', 'Bloco de função'] },
+  { termo: 'Segmento H1', categoria: 'controle', aba: 'fieldbus/fisica', definicao: 'Rede Foundation Fieldbus de 31,25 kbit/s (IEC 61158-2): condicionador de energia, tronco, spurs, dois terminadores e até 32 equipamentos no mesmo par.', ver: ['Tronco e spur', 'Terminador FF', 'Condicionador de energia'] },
+  { termo: 'Tronco e spur', categoria: 'controle', aba: 'fieldbus/fisica', definicao: 'Tronco (trunk) é o cabo principal do segmento fieldbus; spur é a derivação até cada equipamento. O comprimento máximo do spur cai conforme o número de equipamentos.' },
+  { termo: 'Device coupler', categoria: 'controle', aba: 'fieldbus/fisica', definicao: 'Caixa de campo que liga os spurs ao tronco fieldbus, normalmente com proteção de curto por spur e LED de diagnóstico. Também chamado de brick.' },
+  { termo: 'Terminador FF', categoria: 'controle', aba: 'fieldbus/fisica', definicao: 'Resistor de 100 Ω em série com capacitor de 1 µF. São dois por segmento, um em cada ponta do tronco; a falta ou excesso muda a amplitude do sinal e causa reflexões.' },
+  { termo: 'Condicionador de energia', categoria: 'controle', aba: 'fieldbus/fisica', definicao: 'Fonte própria de fieldbus (power conditioner): entrega a tensão DC ao segmento com impedância alta para o sinal. Uma fonte comum “curto-circuita” a comunicação.' },
+  { termo: 'LAS', extenso: 'Link Active Scheduler', categoria: 'controle', aba: 'fieldbus/las', definicao: 'Agendador do segmento fieldbus: manda cada equipamento publicar na hora certa (CD), passa o token (PT), procura equipamentos novos (PN) e distribui a hora (TD).', ver: ['Link Master', 'Live list', 'Macrociclo'] },
+  { termo: 'Link Master', categoria: 'controle', aba: 'fieldbus/las', definicao: 'Equipamento fieldbus capaz de assumir como LAS se o LAS principal (normalmente o host) parar.' },
+  { termo: 'Live list', categoria: 'controle', aba: 'fieldbus/las', definicao: 'Lista dos equipamentos que estão respondendo no segmento fieldbus, mantida pelo LAS.' },
+  { termo: 'Macrociclo', categoria: 'controle', aba: 'fieldbus/las', definicao: 'Período que se repete na agenda do segmento fieldbus, com a execução dos blocos e as publicações. Valores comuns: 250 ms a 1 s.' },
+  { termo: 'Bloco de função', categoria: 'controle', aba: 'fieldbus/blocos', definicao: 'Algoritmo padronizado dentro do equipamento fieldbus (AI, AO, PID, DI, DO…), ligado a outros blocos por parâmetros de entrada e saída.', ver: ['Resource Block', 'Transducer Block', 'MODE_BLK'] },
+  { termo: 'Resource Block', extenso: 'RB', categoria: 'controle', aba: 'fieldbus/blocos/rb', definicao: 'Bloco que representa o equipamento fieldbus inteiro. Em OOS, todos os blocos do equipamento param.' },
+  { termo: 'Transducer Block', extenso: 'TB', categoria: 'controle', aba: 'fieldbus/blocos/tb', definicao: 'Bloco que fala com o hardware (sensor ou atuador) e guarda tipo de sensor e calibração. Liga-se à AI ou AO pelo parâmetro CHANNEL.' },
+  { termo: 'MODE_BLK', categoria: 'controle', aba: 'fieldbus/blocos', definicao: 'Modo de um bloco fieldbus, com Target (pedido), Actual (real), Permitted e Normal. Modos: OOS, IMan, LO, Man, Auto, Cas, RCas, ROut.' },
+  { termo: 'BKCAL', extenso: 'Back calculation', categoria: 'controle', aba: 'fieldbus/blocos', definicao: 'Ligação de retorno entre blocos fieldbus (ex.: AO.BKCAL_OUT → PID.BKCAL_IN) para a cascata inicializar sem solavanco e evitar windup.' },
+  { termo: 'DD', extenso: 'Device Description', categoria: 'controle', aba: 'comunicadores/fieldbus', definicao: 'Arquivo que descreve os parâmetros e menus de um modelo de equipamento HART ou fieldbus para o host e o comunicador. Precisa casar com a revisão do equipamento.' },
+  { termo: 'Barreira de campo', extenso: 'FieldBarrier', categoria: 'eletrica', aba: 'fieldbus/barreiras', definicao: 'Caixa instalada na área classificada que recebe o tronco fieldbus com energia normal e entrega saídas intrinsecamente seguras (Ex ia), isoladas, uma por instrumento. Na Pepperl+Fuchs, cerca de 13 V em vazio, caindo com o consumo, e até 43 mA por saída.', ver: ['High Power Trunk', 'Ex i'] },
+  { termo: 'High Power Trunk', categoria: 'eletrica', aba: 'fieldbus/barreiras', definicao: 'Conceito de segmento FF em área classificada em que o tronco leva energia normal (protegido por Ex e) e só os spurs são intrinsecamente seguros, por barreiras de campo. Permite segmentos cheios e troncos longos.', ver: ['Barreira de campo', 'FISCO'] },
+  { termo: 'FISCO', extenso: 'Fieldbus Intrinsically Safe Concept', categoria: 'eletrica', aba: 'fieldbus/barreiras', definicao: 'Conceito de segurança intrínseca para fieldbus que dispensa o cálculo de cada cabo e instrumento, desde que todos sejam certificados FISCO e se respeitem os limites de cabo (spur até 60 m). Alternativa ao conceito Entity.', ver: ['Ex i', 'High Power Trunk'] },
+  { termo: 'Laço de terra', categoria: 'eletrica', aba: 'fieldbus/aterramento', definicao: 'Caminho fechado formado quando uma blindagem ou um condutor é aterrado em dois pontos com potenciais diferentes. A corrente que circula induz ruído no sinal. Em fieldbus, evita-se aterrando a blindagem num ponto só ou de forma capacitiva no campo.' },
+  { termo: 'Aterramento capacitivo', categoria: 'eletrica', aba: 'fieldbus/aterramento', definicao: 'Ligação da blindagem à terra por um capacitor de poucos nF: drena interferência de alta frequência e bloqueia a corrente de 60 Hz, sem formar laço de terra. É o padrão de fábrica de barreiras e couplers Pepperl+Fuchs no campo.', ver: ['Laço de terra'] },
+  { termo: 'Posicionador', categoria: 'controle', modulo: 'valvulas', definicao: 'Acessório da válvula de controle que garante que a haste chegue à posição pedida pelo sinal, compensando atrito e pressão do processo.' },
   { termo: 'Conversor I/P', categoria: 'controle', definicao: 'Converte sinal de corrente (4–20 mA) em sinal pneumático (normalmente 0,2–1,0 kgf/cm² ou 3–15 psi).' },
-  { termo: 'Cv', categoria: 'controle', definicao: 'Coeficiente de vazão de uma válvula: quanto ela deixa passar com uma queda de pressão de referência. Base do dimensionamento.' },
+  { termo: 'Cv', categoria: 'controle', modulo: 'valvulas', definicao: 'Coeficiente de vazão de uma válvula: quanto ela deixa passar com uma queda de pressão de referência. Base do dimensionamento.' },
   { termo: 'Gerenciamento de alarmes', categoria: 'controle', modulo: 'petrobras-n', definicao: 'Ciclo de vida dos alarmes (filosofia, racionalização, monitoramento) para que cada alarme exija uma ação do operador. Referências: ISA-18.2, IEC 62682, EEMUA 191, N-2900.' },
 
   // Segurança
@@ -83,11 +85,11 @@ export const TERMOS: Termo[] = [
   { termo: 'PFDavg', extenso: 'Probabilidade média de falha sob demanda', categoria: 'seguranca', modulo: 'sis-iec-61511', definicao: 'Probabilidade média de uma SIF não atuar quando necessária. Para SIL 2, entre 0,001 e 0,01.' },
   { termo: 'RRF', extenso: 'Fator de redução de risco', categoria: 'seguranca', modulo: 'sis-iec-61511', definicao: 'Quantas vezes uma proteção reduz a frequência do acidente. É o inverso da PFDavg.' },
   { termo: 'LOPA', extenso: 'Layer of Protection Analysis', categoria: 'seguranca', modulo: 'sis-iec-61511', definicao: 'Análise de camadas de proteção: multiplica a frequência do evento iniciador pelas PFDs das camadas independentes e compara com a frequência tolerável.' },
-  { termo: 'HAZOP', extenso: 'Hazard and Operability Study', categoria: 'seguranca', definicao: 'Estudo de perigos e operabilidade: equipe multidisciplinar percorre o P&ID aplicando palavras-guia (mais, menos, nenhum, reverso) para achar desvios perigosos.' },
+  { termo: 'HAZOP', extenso: 'Hazard and Operability Study', categoria: 'seguranca', modulo: 'sis-iec-61511', definicao: 'Estudo de perigos e operabilidade: equipe multidisciplinar percorre o P&ID aplicando palavras-guia (mais, menos, nenhum, reverso) para achar desvios perigosos.' },
   { termo: 'SRS', extenso: 'Safety Requirements Specification', categoria: 'seguranca', modulo: 'sis-iec-61511', definicao: 'Especificação de requisitos de segurança: documento que descreve cada SIF (o que mede, trip, estado seguro, SIL, teste).' },
   { termo: 'Teste de prova', categoria: 'seguranca', modulo: 'sis-iec-61511', definicao: 'Teste periódico que revela falhas perigosas não detectadas de uma SIF, idealmente de ponta a ponta.' },
   { termo: '1oo2 / 2oo3', categoria: 'seguranca', modulo: 'sis-iec-61511', definicao: 'Arquiteturas de votação "M de N": 1oo2 atua com um de dois sensores; 2oo3 atua com dois de três.' },
-  { termo: 'Trip espúrio', categoria: 'seguranca', definicao: 'Atuação do SIS sem que exista perigo real, causada por falha segura. Não é perigoso, mas custa produção.' },
+  { termo: 'Trip espúrio', categoria: 'seguranca', modulo: 'sis-iec-61511', definicao: 'Atuação do SIS sem que exista perigo real, causada por falha segura. Não é perigoso, mas custa produção.' },
   { termo: 'Bypass', categoria: 'seguranca', modulo: 'sis-iec-61511', definicao: 'Inibição temporária de uma função de segurança. Exige autorização, registro, prazo e medida compensatória.' },
   { termo: 'Intertravamento', categoria: 'seguranca', definicao: 'Lógica que impede ou interrompe uma operação quando uma condição não é atendida, como cortar o combustível de um forno com vazão baixa de carga.' },
   { termo: 'Matriz de causa e efeito', categoria: 'seguranca', definicao: 'Tabela que mostra quais causas (alarmes e trips) disparam quais efeitos (válvulas, motores) no SIS.' },
@@ -98,14 +100,14 @@ export const TERMOS: Termo[] = [
   { termo: 'Blowdown', categoria: 'seguranca', modulo: 'api-rp', definicao: 'Diferença entre a pressão de abertura e a de fechamento de uma PSV. Também é usado para o sistema de despressurização de emergência.' },
   { termo: 'Disco de ruptura', categoria: 'seguranca', definicao: 'Dispositivo de alívio que se rompe numa pressão definida. Não fecha depois de atuar.' },
   { termo: 'Tocha', categoria: 'seguranca', definicao: 'Sistema que queima com segurança os gases aliviados pelas PSVs e despressurizações. Em inglês, flare.' },
-  { termo: 'SDV / XV', categoria: 'seguranca', definicao: 'Válvulas de bloqueio on/off acionadas pelo SIS ou por intertravamento (shutdown valve).' },
+  { termo: 'SDV / XV', categoria: 'seguranca', modulo: 'sis-iec-61511', definicao: 'Válvulas de bloqueio on/off acionadas pelo SIS ou por intertravamento (shutdown valve).' },
   { termo: 'DCBI', extenso: 'Dispositivo Contra Bloqueio Inadvertido', categoria: 'seguranca', modulo: 'nrs', definicao: 'Meio exigido pela NR-13 para evitar que o dispositivo de segurança de um vaso seja bloqueado por engano.' },
 
   // Medição
   { termo: 'Transmissor', categoria: 'medicao', definicao: 'Instrumento que converte a medição num sinal padrão (4–20 mA, digital) enviado ao sistema de controle.' },
-  { termo: 'Range e span', categoria: 'medicao', definicao: 'Range (faixa) é de onde a onde o instrumento mede, por exemplo 0 a 10 bar. Span é a largura dessa faixa (10 bar).' },
+  { termo: 'Range e span', categoria: 'medicao', modulo: 'pressao', definicao: 'Range (faixa) é de onde a onde o instrumento mede, por exemplo 0 a 10 bar. Span é a largura dessa faixa (10 bar).' },
   { termo: 'Rangeabilidade', categoria: 'medicao', modulo: 'vazao', definicao: 'Relação entre a maior e a menor vazão medidas com exatidão aceitável. A placa de orifício tem cerca de 3:1 a 4:1; um Coriolis pode passar de 20:1.' },
-  { termo: 'Calibração', categoria: 'medicao', definicao: 'Comparação do instrumento com um padrão rastreável, registrando os erros e, se necessário, ajustando.' },
+  { termo: 'Calibração', categoria: 'medicao', modulo: 'pressao', definicao: 'Comparação do instrumento com um padrão rastreável, registrando os erros e, se necessário, ajustando.' },
   { termo: 'Exatidão e precisão', categoria: 'medicao', definicao: 'Exatidão é estar perto do valor verdadeiro; precisão (repetibilidade) é dar sempre o mesmo resultado. Um instrumento pode ser preciso e inexato.' },
   { termo: 'Manifold', categoria: 'medicao', modulo: 'api-rp', definicao: 'Conjunto de válvulas (3 ou 5 vias) instalado no transmissor de pressão diferencial para isolar, equalizar e drenar.' },
   { termo: 'Selo diafragma', categoria: 'medicao', modulo: 'pressao', definicao: 'Diafragma com capilar cheio de fluido que isola o transmissor de produtos corrosivos, viscosos ou quentes.' },
@@ -178,5 +180,5 @@ export const TERMOS: Termo[] = [
   { termo: 'Folha de dados', categoria: 'normas', modulo: 'petrobras-n', definicao: 'Documento de especificação de compra de um instrumento: fluido, condições, materiais, sinal, certificação. Em inglês, data sheet.' },
   { termo: 'Lista de instrumentos', categoria: 'normas', modulo: 'petrobras-n', definicao: 'Documento com todos os tags do projeto, seus serviços, faixas, tipos e documentos de referência.' },
   { termo: 'TAF / TAC', extenso: 'Teste de Aceitação em Fábrica / no Campo', categoria: 'normas', definicao: 'Testes formais de um sistema (SDCD, SIS, painel) na fábrica do fornecedor e depois de instalado. Em inglês, FAT e SAT.' },
-  { termo: 'MOC', extenso: 'Management of Change', categoria: 'normas', definicao: 'Gestão de mudança: análise e aprovação formal de qualquer alteração em processo, equipamento ou procedimento.' },
+  { termo: 'MOC', extenso: 'Management of Change', categoria: 'normas', modulo: 'sis-iec-61511', definicao: 'Gestão de mudança: análise e aprovação formal de qualquer alteração em processo, equipamento ou procedimento.' },
 ]

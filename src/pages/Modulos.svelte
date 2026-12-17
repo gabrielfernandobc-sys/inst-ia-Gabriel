@@ -1,7 +1,8 @@
 <script lang="ts">
   import CardModulo from '../components/CardModulo.svelte'
   import { MODULOS, TRILHAS, type TrilhaId } from '../lib/modulos'
-  import { normalizar } from '../lib/texto'
+  import { link } from '../lib/rota.svelte'
+  import { normalizar, palavras } from '../lib/texto'
 
   let filtro = $state<TrilhaId | 'todas'>('todas')
   let busca = $state('')
@@ -9,9 +10,10 @@
 
   const lista = $derived(
     MODULOS.filter((m) => filtro === 'todas' || m.trilha === filtro).filter((m) => {
-      if (!busca.trim()) return true
+      const ps = palavras(busca)
+      if (!ps.length) return true
       const alvo = normalizar([m.titulo, m.resumo, ...m.topicos].join(' '))
-      return normalizar(busca).split(/\s+/).every((p) => alvo.includes(p))
+      return ps.every((p) => alvo.includes(p))
     }),
   )
   const trilhas = Object.entries(TRILHAS) as [TrilhaId, { titulo: string }][]
@@ -40,6 +42,13 @@
   </div>
 {:else}
   <p class="vazio">Nenhum módulo encontrado para “{busca}”.</p>
+{/if}
+
+{#if busca.trim()}
+  <p class="em-todo-app">
+    <a href={link(`duvidas/${encodeURIComponent(busca.trim())}`)}>Buscar “{busca.trim()}” em todo o app</a>: lições, cálculos,
+    Fieldbus, comunicadores e simulações.
+  </p>
 {/if}
 
 <style>
@@ -87,5 +96,10 @@
   }
   .vazio {
     color: var(--texto-2);
+  }
+  .em-todo-app {
+    margin-top: 1rem;
+    color: var(--texto-2);
+    font-size: 0.92rem;
   }
 </style>

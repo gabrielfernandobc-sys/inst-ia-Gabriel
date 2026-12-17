@@ -14,8 +14,15 @@
   $effect(() => untrack(() => registrarVisita('duvidas')))
 
   const r = $derived(buscar(enviada))
-  const nada = $derived(enviada.trim() !== '' && !r.faqs.length && !r.termos.length && !r.modulos.length)
-  const SUGESTOES = ['Por que ligar Pt100 a 4 fios?', 'O que é SIL?', 'Radar guiado ou livre?', 'Categoria NR-13 de um vaso', 'Medidor magnético em óleo funciona?']
+  const nada = $derived(enviada.trim() !== '' && !r.faqs.length && !r.termos.length && !r.paginas.length)
+  const SUGESTOES = [
+    'Por que ligar Pt100 a 4 fios?',
+    'O que é SIL?',
+    'Radar guiado ou livre?',
+    'Barreira de campo 13 V',
+    'Onde ligar o comunicador HART?',
+    'Fluido de selagem com glicerina',
+  ]
 
   function enviar(e?: Event) {
     e?.preventDefault()
@@ -46,7 +53,10 @@
 
 <a class="voltar" href={link('modulos')}>← Módulos</a>
 <h1>Tira-dúvidas</h1>
-<p class="intro">Escreva sua dúvida com suas palavras. As respostas vêm da base do app, funcionam offline e levam à lição certa.</p>
+<p class="intro">
+  Escreva sua dúvida ou um assunto com suas palavras. A busca procura nas respostas, no glossário e em todo o app (lições,
+  cálculos, Fieldbus, comunicadores e simulações), funciona offline e leva à página certa.
+</p>
 
 <form class="pergunta" onsubmit={enviar}>
   <label class="sr-only" for="campo-duvida">Sua dúvida</label>
@@ -72,6 +82,21 @@
       {/each}
     {/if}
 
+    {#if r.paginas.length}
+      <h2>Onde estudar no app</h2>
+      <ul class="paginas">
+        {#each r.paginas as p (p.caminho + p.titulo)}
+          <li>
+            <a class="cartao pagina" href={link(p.caminho)}>
+              <small>{p.onde}</small>
+              <strong>{p.titulo}</strong>
+              {#if p.resumo}<span>{p.resumo}</span>{/if}
+            </a>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+
     {#if r.termos.length}
       <h2>No glossário</h2>
       <div class="termos">
@@ -82,13 +107,6 @@
           </a>
         {/each}
       </div>
-    {/if}
-
-    {#if r.modulos.length}
-      <h2>Módulos relacionados</h2>
-      <ul class="modulos">
-        {#each r.modulos as m (m.id)}<li><a href={link(m.rota ?? `modulo/${m.id}`)}>{m.titulo}</a> <small>{m.resumo}</small></li>{/each}
-      </ul>
     {/if}
 
     {#if nada}
@@ -145,8 +163,11 @@
   .termo:hover { border-color: var(--destaque); }
   .termo small { color: var(--destaque); }
   .termo span { font-size: 0.88rem; color: var(--texto-2); }
-  .modulos { padding-left: 1.1rem; }
-  .modulos small { color: var(--texto-2); }
+  .paginas { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); margin: 0; padding: 0; list-style: none; }
+  .pagina { display: grid; gap: 0.2rem; height: 100%; color: inherit; text-decoration: none; }
+  .pagina:hover { border-color: var(--destaque); }
+  .pagina small { color: var(--destaque); font-size: 0.78rem; font-weight: 600; }
+  .pagina span { font-size: 0.88rem; color: var(--texto-2); }
   .ia { margin-top: 1.25rem; border-color: var(--destaque); background: var(--destaque-fundo); }
   .ia h2 { margin-top: 0; }
   .acoes { display: flex; flex-wrap: wrap; gap: 0.5rem; }

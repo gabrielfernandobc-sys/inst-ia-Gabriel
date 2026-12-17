@@ -19,9 +19,9 @@
 
 <div class="numeros">
   <div class="cartao"><span class="valor">{percentual}%</span><span>dos módulos explorados</span></div>
-  <div class="cartao"><span class="valor">{licoes}</span><span>lições concluídas</span></div>
-  <div class="cartao"><span class="valor">{progresso.diasEstudados.length}</span><span>dias de estudo</span></div>
-  <div class="cartao"><span class="valor">{sequencia}</span><span>dias seguidos</span></div>
+  <div class="cartao"><span class="valor">{licoes}</span><span>{licoes === 1 ? 'lição concluída' : 'lições concluídas'}</span></div>
+  <div class="cartao"><span class="valor">{progresso.diasEstudados.length}</span><span>{progresso.diasEstudados.length === 1 ? 'dia de estudo' : 'dias de estudo'}</span></div>
+  <div class="cartao"><span class="valor">{sequencia}</span><span>{sequencia === 1 ? 'dia seguido' : 'dias seguidos'}</span></div>
 </div>
 
 <div class="barra" role="progressbar" aria-valuenow={percentual} aria-valuemin={0} aria-valuemax={100} aria-label="Módulos explorados">

@@ -155,7 +155,8 @@ const escala: Calculadora = {
         { titulo: 'Série normalizada', formula: '0,6 · 1 · 1,6 · 2,5 · 4 · 6 · 10 · 16 · 25 …', conta: `próxima escala: ${fmt(e, 'pressao', 'bar', 1)}` },
       ],
       avisos,
-      cena: { tipo: 'pressao', variante: 'manometro', fracao: Math.min(1, pOp / e) },
+      // Acima da maior escala não há fundo de escala (e = NaN): o ponteiro vai ao fim em vez de sumir do desenho.
+      cena: { tipo: 'pressao', variante: 'manometro', fracao: Number.isFinite(e) ? Math.min(1, pOp / e) : 1 },
       mostradores: [mostrador('Ponteiro', 0, pOp, 'pressao', 'bar', { casas: 2 }), { rotulo: 'Da escala', de: 0, ate: pct, unidade: '%', casas: 0 }],
     }
   },
