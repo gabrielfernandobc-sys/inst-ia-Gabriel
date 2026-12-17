@@ -2,16 +2,20 @@
 // O 475 mostra o menu clássico numerado (Online › Device setup › …); o Trex mostra o painel
 // com Overview, Configure e Service Tools. Os dois usam os mesmos nós.
 import {
+  baseDe,
   deUnidade,
   limiteZeroTrimKpa,
+  MODELO,
   paraUnidade,
   percentual,
   pvKpa,
   saidaComandadaMa,
   simboloUnidade,
+  spanParaUnidade,
+  statusHart,
   trimDa,
   trimSensor,
-  UNIDADES,
+  unidadesDe,
   validarRange,
   zeroTrim,
 } from './hart'
@@ -21,13 +25,15 @@ import type { Simulacao } from './simulacao.svelte'
 const un = (s: Simulacao) => simboloUnidade(s.hart.unidade)
 const pv = (s: Simulacao) => paraUnidade(pvKpa(s.hart), s.hart.unidade)
 const n = (s: Simulacao, v: number, casas = 2) => num(v, casas, s.idioma)
+/** Valor medido para a tela: com o sensor em falha, o aparelho mostra traços */
+const nPv = (s: Simulacao, v: number, casas = 2) => (Number.isFinite(v) ? n(s, v, casas) : '----')
 
 // ---------- Variáveis ----------
 
-export const vPV = valor('pv', t('PV', 'PV'), (s) => `${n(s, pv(s))} ${un(s)}`, {
-  ajuda: 'Variável primária: a pressão que o transmissor está medindo, já com a calibração (trim) aplicada e na unidade configurada.',
+export const vPV = valor('pv', t('PV', 'PV'), (s) => `${nPv(s, pv(s))} ${un(s)}`, {
+  ajuda: 'Variável primária: o valor que o transmissor está medindo, já com a calibração (trim) aplicada e na unidade configurada. Com o sensor em falha, aparecem traços.',
 })
-export const vPct = valor('pct', t('PV % rnge', 'PV % faixa'), (s) => `${n(s, percentual(s.hart))} %`, {
+export const vPct = valor('pct', t('PV % rnge', 'PV % faixa'), (s) => `${nPv(s, percentual(s.hart))} %`, {
   ajuda: 'Onde a PV está dentro do range (LRV = 0 %, URV = 100 %). Com transferência raiz quadrada, já vem com a raiz extraída.',
 })
 export const vAO = valor('ao', t('PV AO', 'PV AO'), (s) => `${n(s, saidaComandadaMa(s.hart), 3)} mA`, {
@@ -51,30 +57,43 @@ const editarRange = (campo: 'lrvKpa' | 'urvKpa') => ({
 
 export const vLRV = valor('lrv', t('PV LRV', 'PV LRV'), (s) => `${n(s, paraUnidade(s.hart.lrvKpa, s.hart.unidade))} ${un(s)}`, {
   ajuda:
-    'Lower Range Value: a pressão que corresponde a 4 mA (0 %). Mudar o LRV ou o URV pelo teclado é re-range: muda a escala, não calibra o sensor.',
+    'Lower Range Value: o valor medido (pressão, vazão, nível…) que corresponde a 4 mA (0 %). Mudar o LRV ou o URV pelo teclado é re-range: muda a escala, não calibra o sensor.',
   editar: editarRange('lrvKpa'),
 })
 export const vURV = valor('urv', t('PV URV', 'PV URV'), (s) => `${n(s, paraUnidade(s.hart.urvKpa, s.hart.unidade))} ${un(s)}`, {
-  ajuda: 'Upper Range Value: a pressão que corresponde a 20 mA (100 %). Precisa caber nos limites do sensor (LSL a USL) e respeitar o span mínimo.',
+  ajuda: 'Upper Range Value: o valor medido que corresponde a 20 mA (100 %). Precisa caber nos limites do sensor (LSL a USL) e respeitar o span mínimo.',
   editar: editarRange('urvKpa'),
 })
+export const vStatus = valor(
+  'device-status',
+  t('Device status', 'Estado do equip.'),
+  (s) => {
+    const a = statusHart(s.hart)
+    if (!a.length) return s.idioma === 'en' ? 'Good' : 'Bom'
+    return a.map((x) => (s.idioma === 'en' ? x.en : x.pt)).join(' · ')
+  },
+  {
+    ajuda:
+      'O que o próprio transmissor informa sobre ele: falha do sensor, saída fixada por teste de malha ou saída saturada. É a primeira coisa a olhar quando a medição do SDCD parece errada.',
+  },
+)
 export const vLSL = valor('lsl', t('PV LSL', 'PV LSL'), (s) => `${n(s, paraUnidade(s.hart.lslKpa, s.hart.unidade))} ${un(s)}`, {
   ajuda: 'Limite inferior do sensor: o LRV não pode ser menor que isso.',
 })
 export const vUSL = valor('usl', t('PV USL', 'PV USL'), (s) => `${n(s, paraUnidade(s.hart.uslKpa, s.hart.unidade))} ${un(s)}`, {
   ajuda: 'Limite superior do sensor (URL): o URV não pode passar disso. É a base dos limites de trim.',
 })
-export const vSpan = valor('min-span', t('PV Min span', 'PV span mín.'), (s) => `${n(s, paraUnidade(s.hart.spanMinKpa, s.hart.unidade))} ${un(s)}`, {
+export const vSpan = valor('min-span', t('PV Min span', 'PV span mín.'), (s) => `${n(s, spanParaUnidade(s.hart.spanMinKpa, s.hart.unidade))} ${un(s)}`, {
   ajuda: 'Menor diferença permitida entre URV e LRV. Ranges muito estreitos aumentam o erro relativo.',
 })
 export const vUnidade = valor('unit', t('PV Unit', 'PV unidade'), (s) => un(s), {
   ajuda: 'Unidade de engenharia da PV e do range. Trocar a unidade converte o range junto: a saída em mA não muda.',
   editar: {
     tipo: 'lista',
-    opcoes: () => UNIDADES.map((u) => t(simboloUnidade(u))),
-    get: (s) => UNIDADES.indexOf(s.hart.unidade),
+    opcoes: (s) => unidadesDe(s.hart).map((u) => t(simboloUnidade(u))),
+    get: (s) => unidadesDe(s.hart).indexOf(s.hart.unidade),
     set: (s, i) => {
-      s.hart.unidade = UNIDADES[i]
+      s.hart.unidade = unidadesDe(s.hart)[i]
     },
   },
 })
@@ -117,7 +136,7 @@ export const vProtecao = valor('write-prot', t('Write protect', 'Proteção escr
 export const vFabricante = valor('manufacturer', t('Manufacturer', 'Fabricante'), () => 'Generic', {
   ajuda: 'Fabricante lido do equipamento. É com ele (e o tipo e a revisão) que o comunicador escolhe a DD certa.',
 })
-export const vModelo = valor('model', t('Model', 'Modelo'), () => 'Pressure Tx', { ajuda: 'Tipo do equipamento.' })
+export const vModelo = valor('model', t('Model', 'Modelo'), (s) => `${MODELO[s.hart.grandeza ?? 'pressao'].en} Tx`, { ajuda: 'Tipo do equipamento.' })
 export const vRevisao = valor('hart-rev', t('Universal rev', 'Revisão HART'), () => '7', {
   ajuda: 'Revisão do protocolo HART do equipamento (5, 6 ou 7). HART 7 traz tag longo e mais comandos.',
 })
@@ -245,8 +264,8 @@ export const mZeroTrim = metodo(
     s.transacao(2)
     if (erro)
       yield info(
-        `Zero trim failed: input exceeds ${limiteZeroTrimKpa(s.hart).toFixed(0)} kPa limit`,
-        `Zero recusado: ${erro} O limite é ${num(limiteZeroTrimKpa(s.hart), 0, 'pt')} kPa.`,
+        `Zero trim failed: input exceeds ${limiteZeroTrimKpa(s.hart).toFixed(0)} ${simboloUnidade(baseDe(s.hart))} limit`,
+        `Zero recusado: ${erro} O limite é ${num(limiteZeroTrimKpa(s.hart), 0, 'pt')} ${simboloUnidade(baseDe(s.hart))}.`,
         { alerta: true },
       )
     else {
@@ -294,7 +313,7 @@ function trimSensorMetodo(ponto: 'inferior' | 'superior') {
 }
 
 export const mTrimInferior = metodo('lower-trim', t('Lower sensor trim', 'Trim inferior do sensor'), trimSensorMetodo('inferior'), {
-  ajuda: 'Trim do sensor no ponto baixo: aplique uma pressão conhecida (do padrão) e digite o valor. Faça antes do trim superior.',
+  ajuda: 'Trim do sensor no ponto baixo: aplique um valor conhecido (do padrão) e digite o valor. Faça antes do trim superior.',
 })
 export const mTrimSuperior = metodo('upper-trim', t('Upper sensor trim', 'Trim superior do sensor'), trimSensorMetodo('superior'), {
   ajuda:
@@ -349,7 +368,8 @@ export const mAutoTeste = metodo(
   function* (s): Gen {
     yield espera('Self test in progress', 'Autoteste em andamento', 1600)
     s.transacao(2)
-    yield info('Self test OK', 'Autoteste OK: nenhuma falha de memória ou eletrônica.')
+    if (s.hart.falhaSensor) yield info('Self test failed: sensor failure', 'Autoteste falhou: falha no módulo sensor (sensor aberto ou danificado).', { alerta: true })
+    else yield info('Self test OK', 'Autoteste OK: nenhuma falha de memória ou eletrônica.')
   },
   { ajuda: 'Pede ao transmissor para testar memória e eletrônica. Não mexe na saída.' },
 )
@@ -358,9 +378,10 @@ export const mConfiguracaoGuiada = metodo(
   'basic-setup',
   t('Basic Setup', 'Configuração básica'),
   function* (s): Gen {
-    const u = yield { tipo: 'escolha', texto: t('Select PV unit', 'Escolha a unidade da PV'), opcoes: UNIDADES.map((x) => t(simboloUnidade(x))) }
+    const lista = unidadesDe(s.hart)
+    const u = yield { tipo: 'escolha', texto: t('Select PV unit', 'Escolha a unidade da PV'), opcoes: lista.map((x) => t(simboloUnidade(x))) }
     if (u === 'abort') return
-    const unidade = UNIDADES[Number(u)]
+    const unidade = lista[Number(u)]
     const lrv = yield { tipo: 'numero', texto: t('Enter LRV (4 mA)', 'Digite o LRV (4 mA)'), inicial: paraUnidade(s.hart.lrvKpa, unidade), unidade: simboloUnidade(unidade), casas: 2 }
     if (lrv === 'abort') return
     const urv = yield { tipo: 'numero', texto: t('Enter URV (20 mA)', 'Digite o URV (20 mA)'), inicial: paraUnidade(s.hart.urvKpa, unidade), unidade: simboloUnidade(unidade), casas: 2 }
@@ -372,7 +393,7 @@ export const mConfiguracaoGuiada = metodo(
       yield info(`Error: ${erro.en}`, `Erro: ${erro.pt}`, { alerta: true })
       return
     }
-    if (s.cenario === 'campo' && !(yield* avisoMalha())) return
+    if (s.malhaEmOperacao && !(yield* avisoMalha())) return
     s.hart.unidade = unidade
     s.hart.lrvKpa = deUnidade(Number(lrv), unidade)
     s.hart.urvKpa = deUnidade(Number(urv), unidade)
@@ -392,15 +413,17 @@ const grupoVariaveis = menu('process-vars', t('Process variables', 'Variáveis d
 const rerange475 = menu('rerange', t('Re-range', 'Re-range'), [menu('keypad', t('Keypad input', 'Pelo teclado'), [vLRV, vURV], {
   ajuda: 'Digite o LRV e o URV. As alterações ficam pendentes (em amarelo) até você tocar em SEND.',
 }), mRerangeAplicado], {
-  ajuda: 'Mudar a escala 4–20 mA: pelo teclado (digitando LRV e URV) ou aplicando pressão (Apply values).',
+  ajuda: 'Mudar a escala 4–20 mA: pelo teclado (digitando LRV e URV) ou aplicando o valor no sensor (Apply values).',
 })
 const trimSensor475 = menu('sensor-trim', t('Sensor trim', 'Trim do sensor'), [mZeroTrim, mTrimInferior, mTrimSuperior], {
-  ajuda: 'Calibração do sensor de pressão: zero trim (só o zero) ou trim inferior e superior com padrão.',
+  ajuda: 'Calibração do sensor: zero trim (só o zero) ou trim inferior e superior com padrão.',
 })
 const calibracao475 = menu('calibration', t('Calibration', 'Calibração'), [rerange475, trimSensor475, mTrimDa], {
-  ajuda: 'Re-range muda a escala; sensor trim corrige a leitura de pressão; D/A trim corrige a corrente de saída.',
+  ajuda: 'Re-range muda a escala; sensor trim corrige a leitura do sensor; D/A trim corrige a corrente de saída.',
 })
-const diag475 = menu('diag', t('Diag/Service', 'Diagnóstico/Serviço'), [menu('test-device', t('Test device', 'Testar equipamento'), [mAutoTeste]), mTesteMalha, calibracao475], {
+const diag475 = menu('diag', t('Diag/Service', 'Diagnóstico/Serviço'), [menu('test-device', t('Test device', 'Testar equipamento'), [mAutoTeste, vStatus], {
+  ajuda: 'Autoteste da eletrônica e o estado que o transmissor informa (falhas e avisos).',
+}), mTesteMalha, calibracao475], {
   ajuda: 'Testes e calibração. Atalho clássico do zero trim no 475: 1, 2, 3, 2, 1 a partir do Online.',
 })
 const infoEquip = menu('device-info', t('Device information', 'Informações'), [vFabricante, vModelo, vTag, vTagLongo, vDescritor, vMensagem, vData, vProtecao, vRevisao], {
@@ -425,7 +448,7 @@ const detalhado475 = menu('detailed-setup', t('Detailed setup', 'Configuração 
   ]),
   infoEquip,
 ], { ajuda: 'Todos os parâmetros, organizados por sensor, condicionamento do sinal, saída e identificação.' })
-const revisao475 = menu('review', t('Review', 'Revisão'), [vTag, vUnidade, vLRV, vURV, vLSL, vUSL, vSpan, vXfer, vDamp, vAlarme, vEndereco, vFabricante, vModelo, vDescritor, vMensagem, vData, vProtecao, vRevisao], {
+const revisao475 = menu('review', t('Review', 'Revisão'), [vStatus, vTag, vUnidade, vLRV, vURV, vLSL, vUSL, vSpan, vXfer, vDamp, vAlarme, vEndereco, vFabricante, vModelo, vDescritor, vMensagem, vData, vProtecao, vRevisao], {
   ajuda: 'Lista só de leitura com toda a configuração. Bom para conferir antes e depois de mexer.',
 })
 export const setup475 = menu('device-setup', t('Device setup', 'Config. do equipamento'), [grupoVariaveis, diag475, basico475, detalhado475, revisao475], {
@@ -455,7 +478,7 @@ export const trexConfigurar = menu('configure', t('Configure', 'Configurar'), [
 ], { ajuda: 'Configurar: assistentes guiados ou parâmetro a parâmetro.' })
 export const trexServico = menu('service', t('Service Tools', 'Ferramentas'), [
   painel('alerts', t('Alerts', 'Alertas'), 'alertas', { ajuda: 'Alertas ativos do equipamento (saída fixada, PV fora dos limites, falhas).' }),
-  menu('variables', t('Variables', 'Variáveis'), [vPV, vPct, vAO, vTemp]),
+  menu('variables', t('Variables', 'Variáveis'), [vPV, vPct, vAO, vTemp, vStatus]),
   painel('trends', t('Trends', 'Tendência'), 'tendencia', { ajuda: 'Gráfico da PV ao longo do tempo: bom para ver ruído, amortecimento e oscilação.' }),
   menu('maintenance', t('Maintenance', 'Manutenção'), [
     menu('press-cal', t('Pressure Calibration', 'Calibração de pressão'), [mZeroTrim, mTrimInferior, mTrimSuperior]),

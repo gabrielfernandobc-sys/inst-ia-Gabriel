@@ -280,11 +280,11 @@ export class Navegador {
       this.pendentes = []
       this.aplicar(lista)
       // Enviado sem erro: o aparelho lembra de devolver a malha ao automático
-      if (mexeSaida && this.sim.cenario === 'campo' && !this.popup) {
+      if (mexeSaida && this.sim.malhaEmOperacao && !this.popup) {
         this.popup = { texto: t('NOTE - Loop may be returned to automatic control', 'NOTA - A malha pode voltar para automático') }
       }
     }
-    if (mexeSaida && this.sim.cenario === 'campo') {
+    if (mexeSaida && this.sim.malhaEmOperacao) {
       this.popup = {
         texto: t('WARN - Loop should be removed from automatic control', 'AVISO - Tire a malha de automático antes de continuar'),
         aoConfirmar: fazer,
@@ -304,7 +304,8 @@ export class Navegador {
     // Validação do conjunto (range) no transmissor HART: se recusar, nada muda
     const erroHart = this.sim.validarEnvio()
     if (erroHart) {
-      this.sim.hart = copia
+      // Devolve campo a campo: na aba Simulações o objeto é compartilhado com a malha e não pode ser trocado
+      Object.assign(this.sim.hart, copia)
       erros.push(erroHart)
     }
     this.sim.transacao(3)

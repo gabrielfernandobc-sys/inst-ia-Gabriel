@@ -15,4 +15,8 @@ export interface Leitura {
   /** Controlador em manual. */
   manual?: boolean
   alerta?: boolean
+  /** Transmissor: visor em alarme (sinal fora de 4–20 mA ou status Bad). */
+  ruim?: boolean
+  /** Transmissor com o comunicador de campo preso nele. */
+  comunicador?: boolean
 }

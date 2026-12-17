@@ -1,7 +1,9 @@
 <script lang="ts">
   // Painel da peça selecionada: propriedades (Montar/Ligar) e faceplate (Simular).
+  import type { CampoMalha } from '../../lib/simulacao/campo.svelte'
   import { CATALOGO, FAIXA, ROTULO_VARIAVEL } from '../../lib/simulacao/catalogo'
   import { ligadoEm, medidoPor, nomeDe, textoTag, variavelDe } from '../../lib/simulacao/diagrama'
+  import { lcdHart, protocoloDe } from '../../lib/simulacao/instrumentos'
   import type { Motor } from '../../lib/simulacao/motor'
   import type { Diagrama, Peca, Variavel } from '../../lib/simulacao/tipos'
   import Tendencia from './Tendencia.svelte'
@@ -12,6 +14,9 @@
     simulando,
     motor,
     tick,
+    campo,
+    comunicadorPreso = false,
+    aoComunicador,
     aoApagar,
     aoFechar,
   }: {
@@ -20,6 +25,11 @@
     simulando: boolean
     motor: Motor | null
     tick: number
+    /** Instrumentação de campo da planta (transmissores HART/FF) */
+    campo?: CampoMalha
+    comunicadorPreso?: boolean
+    /** Prende o comunicador de campo neste transmissor */
+    aoComunicador?: (tx: string) => void
     aoApagar: () => void
     aoFechar: () => void
   } = $props()
@@ -46,6 +56,22 @@
   const medida = $derived.by(() => {
     void tick
     return motor && peca.tipo === 'transmissor' ? motor.medida.get(peca.id) : undefined
+  })
+  // Transmissor na simulação: o que o display dele mostra, o sinal no fio e o que o SDCD leu
+  const sinal = $derived.by(() => {
+    void tick
+    if (!motor || peca.tipo !== 'transmissor' || !peca.variavel) return undefined
+    const ruim = motor.qualidade.get(peca.id) === 'Bad'
+    const dev = campo?.hart[peca.id]
+    if (protocoloDe(peca) === 'hart' && dev && campo) {
+      const lcd = lcdHart(dev, campo.fisicoDe(peca.id).cabo)
+      return {
+        visor: lcd.estado === 'apagado' ? 'apagado' : lcd.estado === 'alarme' ? 'ALARME' : `${lcd.valor} ${lcd.unidade}`,
+        fio: `${f(motor.ma.get(peca.id), 2)} mA`,
+        ruim,
+      }
+    }
+    return { visor: '', fio: `FF · ${motor.qualidade.get(peca.id) ?? '—'}`, ruim }
   })
   const posicao = $derived.by(() => {
     void tick
@@ -162,7 +188,22 @@
   <!-- ===== Transmissor ===== -->
   {#if peca.tipo === 'transmissor'}
     {#if simulando}
-      <p class="grande">{f(medida, peca.variavel ? FAIXA[peca.variavel].casas : 1)} <small>{peca.variavel ? FAIXA[peca.variavel].unidade : ''}</small></p>
+      <p class="grande" class:ruim={sinal?.ruim}>
+        {sinal?.ruim ? 'BAD' : f(medida, peca.variavel ? FAIXA[peca.variavel].casas : 1)}
+        <small>{sinal?.ruim ? '' : peca.variavel ? FAIXA[peca.variavel].unidade : ''} no SDCD</small>
+      </p>
+      {#if sinal}
+        <p class="sinal">
+          {#if sinal.visor}<span>Display: <strong>{sinal.visor}</strong></span>{/if}
+          <span>Sinal: <strong>{sinal.fio}</strong></span>
+        </p>
+      {/if}
+      {#if aoComunicador && peca.variavel}
+        <button class="botao" class:botao-secundario={comunicadorPreso} onclick={() => aoComunicador(peca.id)}>
+          {comunicadorPreso ? 'Ir para o comunicador' : 'Ligar o comunicador neste transmissor'}
+        </button>
+        <small class="nota-com">Range, unidade, amortecimento, teste de malha e defeitos para diagnosticar, com o {protocoloDe(peca) === 'ff' ? 'transmissor em Fieldbus' : 'transmissor em HART'}.</small>
+      {/if}
     {:else}
       <div class="campo">
         <span class="rotulo">Variável medida</span>
@@ -175,6 +216,14 @@
           Faixa calibrada: {FAIXA[peca.variavel ?? 'F'].min} a {FAIXA[peca.variavel ?? 'F'].max} {FAIXA[peca.variavel ?? 'F'].unidade}.
           {alvoMedido ? `Mede: ${nomeDe(d, alvoMedido)}.` : 'Ainda não mede nada.'}
         </small>
+      </div>
+      <div class="campo">
+        <span class="rotulo">Comunicação com o SDCD</span>
+        <div class="opcoes" role="group" aria-label="Protocolo">
+          <button aria-pressed={protocoloDe(peca) === 'hart'} onclick={() => (peca.protocolo = 'hart')}>4–20 mA + HART</button>
+          <button aria-pressed={protocoloDe(peca) === 'ff'} onclick={() => (peca.protocolo = 'ff')}>FOUNDATION Fieldbus</button>
+        </div>
+        <small>Na simulação, ligue o comunicador neste transmissor para configurar e diagnosticar a malha.</small>
       </div>
     {/if}
   {/if}
@@ -376,6 +425,24 @@
     font-size: 1.6rem;
     font-weight: 700;
     color: var(--fluido);
+  }
+  .grande.ruim {
+    color: var(--perigo);
+  }
+  .sinal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.9rem;
+    margin: -0.2rem 0 0;
+    font-size: 0.85rem;
+    color: var(--texto-2);
+  }
+  .sinal strong {
+    font-family: var(--fonte-mono);
+    color: var(--texto);
+  }
+  .nota-com {
+    color: var(--texto-2);
   }
   .grande small {
     font-size: 0.85rem;

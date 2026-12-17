@@ -1,5 +1,6 @@
 // Raízes dos dois comunicadores: menu principal do 475 e tela inicial do Trex, com a conexão
 // (polling HART, lista de equipamentos FF) e o assistente de ligação do Trex.
+import { statusHart } from './hart'
 import { NOME_BORNE } from './ligacao'
 import { menu, metodo, painel, t, valor, type Gen, type No, type NoMenu, type NoPainel } from './menus'
 import { abasEquipTrex, listaVivos, raizEquip475 } from './menus-ff'
@@ -42,6 +43,9 @@ const conectarHart475 = metodo(
       s.conexao = 'hart'
       s.evento('online')
       s.evento(`online-${s.cenario}`)
+      // Como o 475 de verdade: ao conectar, avisa o que o equipamento informa de errado
+      for (const a of statusHart(s.hart))
+        if (a.falha || a.en === 'Analog output fixed') yield { tipo: 'info', texto: t(a.en, a.pt), alerta: true }
       return { abrir: online475 }
     }
     s.conexao = null

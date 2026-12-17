@@ -24,6 +24,13 @@ export interface EquipamentoFF {
   endereco: number
   descricao: string
   blocos: BlocoSim[]
+  /** Transmissor (RB, TB, AI) ou posicionador (RB, TB, AO, PID). Sem o campo: deduzido dos blocos. */
+  tipo?: 'transmissor' | 'posicionador'
+  /** Transmissor da aba Simulações: unidades aceitas no TB (a primeira é a do SDCD) e o nome do canal 1 */
+  unidades?: string[]
+  canal1?: string
+  /** Converte o valor que chega da planta (na primeira unidade) para outra unidade da lista */
+  converter?: (v: number, de: string, para: string) => number
 }
 
 export interface SegmentoFF {
@@ -33,6 +40,8 @@ export interface SegmentoFF {
   tempo: number
   /** Tomada do PT-201 isolada e ventilada: o sensor vê zero, o processo continua */
   ventilado: boolean
+  /** Aba Simulações: valor que cada transmissor mede agora (por tag, na primeira unidade dele) */
+  entradas?: Record<string, number>
 }
 
 const rb = (tag: string): BlocoSim => ({
@@ -130,6 +139,58 @@ export function criarSegmento(): SegmentoFF {
 
 export const bloco = (eq: EquipamentoFF, id: BlocoId) => eq.blocos.find((b) => b.id === id)!
 export const equipamento = (s: SegmentoFF, tag: string) => s.equipamentos.find((e) => e.tag === tag)!
+export const ehTransmissor = (eq: EquipamentoFF) => (eq.tipo ? eq.tipo === 'transmissor' : eq.blocos.some((b) => b.tipo === 'AI'))
+
+/** Transmissor FF genérico para a malha da aba Simulações: RB, TB e AI já configurados para o SDCD */
+export function criarTransmissorFF(
+  tag: string,
+  endereco: number,
+  o: { descricao: string; canal1: string; unidades: string[]; min: number; max: number; converter: EquipamentoFF['converter'] },
+): EquipamentoFF {
+  const un = o.unidades[0]
+  return {
+    tag,
+    endereco,
+    descricao: o.descricao,
+    tipo: 'transmissor',
+    unidades: o.unidades,
+    canal1: o.canal1,
+    converter: o.converter,
+    blocos: [
+      rb(tag),
+      {
+        id: 'tb',
+        tipo: 'TB',
+        tag: `${tag} TB`,
+        alvo: 'Auto',
+        normal: 'Auto',
+        permitidos: ['OOS', 'Auto'],
+        p: { UNIDADE: un, ZERO_ERRO: 0, SENSOR_TEMP: 31.2 },
+      },
+      {
+        id: 'ai',
+        tipo: 'AI',
+        tag: `${tag} AI`,
+        alvo: 'Auto',
+        normal: 'Auto',
+        permitidos: ['OOS', 'Man', 'Auto'],
+        p: {
+          CHANNEL: 1,
+          L_TYPE: 'Indirect',
+          XD_MIN: o.min,
+          XD_MAX: o.max,
+          XD_UNIT: un,
+          OUT_MIN: o.min,
+          OUT_MAX: o.max,
+          OUT_UNIT: un,
+          PV_FTIME: 0.4,
+          OUT_MAN: o.min,
+          OUT: o.min,
+        },
+      },
+    ],
+  }
+}
 
 /** Erro de configuração do bloco (impede sair de OOS), se houver */
 export function erroConfig(eq: EquipamentoFF, b: BlocoSim): string | undefined {
@@ -162,9 +223,9 @@ export interface StatusFF {
   motivo: string
 }
 
-/** Status do OUT do AI do PT-201, que viaja junto com o valor pelo barramento */
-export function statusSaidaAi(seg: SegmentoFF): StatusFF {
-  const pt = equipamento(seg, 'PT-201')
+/** Status do OUT do AI de um transmissor (PT-201 na bancada), que viaja junto com o valor pelo barramento */
+export function statusSaidaAi(seg: SegmentoFF, tag = 'PT-201'): StatusFF {
+  const pt = equipamento(seg, tag)
   const ai = bloco(pt, 'ai')
   const tb = bloco(pt, 'tb')
   const cfg = erroConfig(pt, ai)
@@ -176,15 +237,25 @@ export function statusSaidaAi(seg: SegmentoFF): StatusFF {
   return { qualidade: 'Good', motivo: 'Non-cascade OK' }
 }
 
-/** Valor do sensor do PT-201 em kPa (com o erro de zero que o trim corrige) */
-export const leituraTb = (seg: SegmentoFF) => (seg.ventilado ? 0 : seg.pressaoKpa) + Number(bloco(equipamento(seg, 'PT-201'), 'tb').p.ZERO_ERRO)
+/** Valor do sensor no TB (PT-201: kPa, com o erro de zero que o trim corrige; malha da simulação: na unidade do TB) */
+export function leituraTb(seg: SegmentoFF, tag = 'PT-201'): number {
+  const eq = equipamento(seg, tag)
+  const tb = bloco(eq, 'tb')
+  const entrada = seg.entradas?.[tag]
+  if (entrada !== undefined && eq.unidades) {
+    const un = String(tb.p.UNIDADE)
+    const v = eq.converter && un !== eq.unidades[0] ? eq.converter(entrada, eq.unidades[0], un) : entrada
+    return v + Number(tb.p.ZERO_ERRO)
+  }
+  return (seg.ventilado ? 0 : seg.pressaoKpa) + Number(tb.p.ZERO_ERRO)
+}
 
 /** OUT do AI calculado a partir do canal, L_TYPE e escalas */
-export function calcularAi(seg: SegmentoFF): number {
-  const pt = equipamento(seg, 'PT-201')
+export function calcularAi(seg: SegmentoFF, tag = 'PT-201'): number {
+  const pt = equipamento(seg, tag)
   const ai = bloco(pt, 'ai')
   const tb = bloco(pt, 'tb')
-  const bruto = Number(ai.p.CHANNEL) === 2 ? Number(tb.p.SENSOR_TEMP) : leituraTb(seg)
+  const bruto = Number(ai.p.CHANNEL) === 2 ? Number(tb.p.SENSOR_TEMP) : leituraTb(seg, tag)
   const xd0 = Number(ai.p.XD_MIN)
   const xd1 = Number(ai.p.XD_MAX)
   const o0 = Number(ai.p.OUT_MIN)
@@ -193,6 +264,20 @@ export function calcularAi(seg: SegmentoFF): number {
   if (ai.p.L_TYPE === 'Direct') return bruto
   if (ai.p.L_TYPE === 'Ind Sqr Root') return o0 + Math.sqrt(Math.max(0, frac)) * (o1 - o0)
   return o0 + frac * (o1 - o0)
+}
+
+/** AI de um transmissor: filtra (PV_FTIME) e publica, a não ser que esteja em MAN/OOS */
+export function passoAi(seg: SegmentoFF, tag: string, dt: number) {
+  const pt = equipamento(seg, tag)
+  const ai = bloco(pt, 'ai')
+  const mAi = modoReal(pt, ai)
+  if (mAi === 'Auto') {
+    const alvo = calcularAi(seg, tag)
+    const tau = Math.max(0.05, Number(ai.p.PV_FTIME))
+    ai.p.OUT = Number(ai.p.OUT) + (alvo - Number(ai.p.OUT)) * Math.min(1, dt / tau)
+  } else if (mAi === 'Man') {
+    ai.p.OUT = Number(ai.p.OUT_MAN)
+  }
 }
 
 /** Um passo da simulação do processo e dos blocos (dt em segundos) */
@@ -205,15 +290,7 @@ export function passoSegmento(seg: SegmentoFF, dt: number) {
   const ao = bloco(fv, 'ao')
   const tbv = bloco(fv, 'tb')
 
-  // AI: filtra (PV_FTIME) e publica, a não ser que esteja em MAN/OOS
-  const mAi = modoReal(pt, ai)
-  if (mAi === 'Auto') {
-    const alvo = calcularAi(seg)
-    const tau = Math.max(0.05, Number(ai.p.PV_FTIME))
-    ai.p.OUT = Number(ai.p.OUT) + (alvo - Number(ai.p.OUT)) * Math.min(1, dt / tau)
-  } else if (mAi === 'Man') {
-    ai.p.OUT = Number(ai.p.OUT_MAN)
-  }
+  passoAi(seg, 'PT-201', dt)
 
   // PID no posicionador (ação direta: pressão acima do SP abre a válvula)
   const st = statusSaidaAi(seg)
@@ -288,8 +365,8 @@ export function mudarModo(eq: EquipamentoFF, b: BlocoSim, alvo: ModoFF): ErroEsc
 }
 
 /** Zero trim do TB do PT-201: exige o TB em OOS e o sensor sem pressão */
-export function zeroTrimTb(seg: SegmentoFF): ErroEscrita | undefined {
-  const pt = equipamento(seg, 'PT-201')
+export function zeroTrimTb(seg: SegmentoFF, tag = 'PT-201'): ErroEscrita | undefined {
+  const pt = equipamento(seg, tag)
   const tb = bloco(pt, 'tb')
   if (modoReal(pt, tb) !== 'OOS')
     return { en: 'Calibration requires TB in OOS', pt: 'A calibração exige o TB em OOS. Use MODE antes.' }

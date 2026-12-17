@@ -4,7 +4,8 @@
 export type Aparelho = '475' | 'trex'
 export type Protocolo = 'hart' | 'ff'
 
-export type Cenario = 'campo' | 'bancada' | 'solto' | 'ff' | 'ff-solto'
+/** malha e malha-ff: o transmissor da planta montada na aba Simulações (não aparecem nos simuladores da aba Comunicadores) */
+export type Cenario = 'campo' | 'bancada' | 'solto' | 'ff' | 'ff-solto' | 'malha' | 'malha-ff'
 /** tx = bornes do transmissor; resistor = sobre o resistor; fonte = bornes da fonte; serie = malha aberta e comunicador em série; caixa = caixa de junção FF */
 export type Ponto = 'tx' | 'resistor' | 'fonte' | 'serie' | 'caixa'
 export type Borne = 'hart' | 'hart-pwr' | 'ff' | 'ff-pwr' | 'ma'
@@ -20,6 +21,10 @@ export interface Ligacao {
   resistorInterno: boolean
   /** Garras trocadas (+ no −) */
   invertido: boolean
+  /** Malha da aba Simulações: resistência que o cartão do SDCD põe na malha (padrão 250 Ω) */
+  rCartao?: number
+  /** Malha da aba Simulações: cabo interrompido entre o SDCD e o transmissor (0 mA) */
+  semCorrente?: boolean
 }
 
 export interface Resultado {
@@ -70,6 +75,18 @@ export const CENARIOS: Record<Cenario, { titulo: string; resumo: string; protoco
     protocolo: 'ff',
     aparelhos: ['trex'],
   },
+  malha: {
+    titulo: 'Malha da simulação',
+    resumo: 'Transmissor HART da planta montada no editor, ligado ao cartão de entrada do SDCD (24 V e 250 Ω).',
+    protocolo: 'hart',
+    aparelhos: [],
+  },
+  'malha-ff': {
+    titulo: 'Segmento da simulação',
+    resumo: 'Transmissor FF da planta montada no editor, num segmento H1 energizado pelo SDCD.',
+    protocolo: 'ff',
+    aparelhos: [],
+  },
 }
 
 export const PONTOS: Record<Ponto, string> = {
@@ -95,9 +112,9 @@ export const NOME_BORNE: Record<Borne, string> = {
 
 /** Pontos que fazem sentido em cada cenário */
 export function pontosDoCenario(c: Cenario, resistorKit: boolean): Ponto[] {
-  if (c === 'campo') return ['tx', 'resistor', 'fonte', 'serie']
+  if (c === 'campo' || c === 'malha') return ['tx', 'resistor', 'fonte', 'serie']
   if (c === 'bancada') return resistorKit ? ['tx', 'resistor', 'fonte', 'serie'] : ['tx', 'fonte', 'serie']
-  if (c === 'ff') return ['tx', 'caixa']
+  if (c === 'ff' || c === 'malha-ff') return ['tx', 'caixa']
   return ['tx']
 }
 
@@ -117,7 +134,31 @@ export function avaliarLigacao(l: Ligacao): Resultado {
 
 function avaliarHart(l: Ligacao): Resultado {
   const energizada = l.cenario !== 'solto'
-  const rFixo = (l.cenario === 'campo' ? 250 : 0) + (l.cenario === 'bancada' && l.resistorKit ? 250 : 0)
+  const rFixo =
+    (l.cenario === 'campo' ? 250 : 0) +
+    (l.cenario === 'malha' ? (l.rCartao ?? 250) : 0) +
+    ((l.cenario === 'bancada' || l.cenario === 'malha') && l.resistorKit ? 250 : 0)
+
+  // Malha da simulação com o cabo interrompido: não há corrente nem transmissor ligado para responder
+  if (l.cenario === 'malha' && l.semCorrente) {
+    if (l.borne === 'ma' && l.ponto === 'serie')
+      return {
+        ok: false,
+        titulo: 'Corrente zero na malha',
+        explicacao:
+          'Em série, os bornes de mA medem a corrente: 0 mA. A malha está interrompida em algum ponto (cabo, emenda ou borne solto). Com o transmissor ligado, nunca daria menos de 3,6 mA.',
+        correnteMa: 0,
+      }
+    if (l.borne === 'hart')
+      return {
+        ok: false,
+        titulo: 'Nenhum equipamento respondeu',
+        explicacao:
+          'A ligação do comunicador está certa, mas ninguém responde: sem corrente na malha, o transmissor está apagado. Meça a corrente em série (Trex nos bornes de mA) e confira a tensão nos bornes do transmissor.',
+        correnteMa: 0,
+        malhaAberta: true,
+      }
+  }
 
   if (l.borne === 'ma') {
     if (!energizada) return { ok: false, titulo: 'Nada para medir', explicacao: 'Os bornes de mA medem corrente, e a malha está sem alimentação.', correnteMa: 0 }
@@ -225,6 +266,19 @@ function avaliarHart(l: Ligacao): Resultado {
     }
 
   // Em paralelo com o transmissor ou com o resistor
+  if (rFixo < R_MIN_HART && l.cenario === 'malha')
+    return {
+      ok: false,
+      titulo: 'Resistência baixa na malha',
+      explicacao:
+        `A malha só tem ${rFixo} Ω: os ±0,5 mA do HART viram uns ${rFixo} mV e o comunicador não consegue ler (mínimo de ${R_MIN_HART} Ω). O SDCD continua lendo a corrente normalmente. ` +
+        (l.aparelho === 'trex'
+          ? 'No Trex, ligue em série com o resistor interno (assistente: "aumentar a resistência da malha").'
+          : 'No 475, ponha o resistor de 250 Ω do kit em série na malha.'),
+      correnteMa: CORRENTE_PROCESSO,
+      sinalMv: rFixo,
+      resistencia: rFixo,
+    }
   if (rFixo < R_MIN_HART)
     return {
       ok: false,
@@ -253,7 +307,7 @@ function avaliarHart(l: Ligacao): Resultado {
 }
 
 function avaliarFf(l: Ligacao): Resultado {
-  const energizado = l.cenario === 'ff'
+  const energizado = l.cenario === 'ff' || l.cenario === 'malha-ff'
   if (l.borne === 'ma')
     return energizado
       ? {

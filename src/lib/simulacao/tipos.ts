@@ -50,6 +50,8 @@ export interface Peca {
   numero?: string
   /** Transmissor e indicador: variável medida. */
   variavel?: Variavel
+  /** Transmissor: HART sobre 4–20 mA (padrão) ou FOUNDATION Fieldbus H1. */
+  protocolo?: 'hart' | 'ff'
   /** Entrada: pressão de alimentação (bar) e temperatura (°C). */
   pressao?: number
   temperatura?: number
