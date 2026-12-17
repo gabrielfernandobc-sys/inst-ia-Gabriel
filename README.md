@@ -85,6 +85,25 @@ resposta válida, variedade).
 - `src/components/simulacao/`: editor (toque e mouse: arrastar, pinça para zoom), almoxarifado, painel/faceplate e tendência.
 - Diagramas e desafios concluídos ficam no aparelho (`instrumentacao:simulacoes:v1`).
 
+### Comunicador na malha simulada
+
+No modo Simular, o botão "Comunicador" (ou "Ligar o comunicador neste transmissor", no painel do transmissor) prende
+um comunicador tipo 475 ou tipo Trex num transmissor da planta. O comunicador conversa com o mesmo objeto que o motor
+usa, então range, unidade, damping, loop test e modo dos blocos FF valem na malha na hora.
+
+- Cada transmissor é HART (4–20 mA) ou FOUNDATION Fieldbus (`protocolo` na peça, escolhido no modo Montar ou no painel do
+  comunicador). O SDCD lê a corrente com o range dele (`FAIXA` do catálogo): re-range só no transmissor faz o SDCD ler
+  errado, como na planta. Corrente fora de 3,6–21 mA ou status Bad viram BAD e o controlador segura a saída.
+- `src/lib/simulacao/instrumentos.ts`: transmissores da planta (HART e FF), ruído, leitura do SDCD (NE 43), display e
+  corrente da malha. `campo.svelte.ts` guarda a instrumentação reativa (transmissores, segmento FF, cabo/jumper e o
+  defeito em treino) e sobrevive ao "Reiniciar", como a configuração de um transmissor real.
+- `src/lib/simulacao/defeitos.ts`: defeitos para diagnosticar (sensor aberto, cabo aberto, jumper no resistor, saída
+  fixada, range, damping, raiz dupla, blocos FF em OOS/Man, escala do AI), com como achar e como corrigir.
+- `src/components/simulacao/ComunicadorMalha.svelte` (painel), `MalhaCampo.svelte` (desenho ao vivo da malha),
+  `PainelSdcd.svelte` (transmissor × SDCD e experimentos), `DefeitosMalha.svelte` e `TesteMalha.svelte` (roteiro de
+  teste de malha 4/12/20 mA e válvula 0/50/100 %).
+- `src/lib/simulacao/simulacao.test.ts`: re-range, unidade, damping, falhas, loop test pelo comunicador e defeitos.
+
 ## Comunicadores (HART e Foundation Fieldbus)
 
 `#/comunicadores`: lições animadas sobre como ligar o comunicador de campo e dois simuladores com desenhos genéricos

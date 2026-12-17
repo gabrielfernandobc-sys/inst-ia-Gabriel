@@ -2,8 +2,8 @@
   // Tela de toque do comunicador "tipo Trex" (desenho genérico): barra de status, título com voltar,
   // listas grandes para o dedo, painel com mostrador, teclado na tela e abas embaixo depois de conectado.
   import { abasTrex, inicioTrex } from '../../lib/comunicadores/aparelhos'
-  import { bloco, equipamento, erroConfig, modoReal, statusSaidaAi } from '../../lib/comunicadores/ff'
-  import { paraUnidade, percentual, pvKpa, saidaComandadaMa, saidaRealMa, simboloUnidade } from '../../lib/comunicadores/hart'
+  import { ehTransmissor, equipamento, erroConfig, modoReal, statusSaidaAi } from '../../lib/comunicadores/ff'
+  import { MODELO, paraUnidade, percentual, pvKpa, saidaComandadaMa, saidaRealMa, simboloUnidade, statusHart } from '../../lib/comunicadores/hart'
   import { num, tx, type No, type Txt } from '../../lib/comunicadores/menus'
   import { resumoFF } from '../../lib/comunicadores/menus-ff'
   import type { Navegador } from '../../lib/comunicadores/navegador.svelte'
@@ -43,8 +43,9 @@
 
   // HART: mostrador da visão geral
   const pct = $derived(percentual(sim.hart))
-  const angulo = $derived(-120 + (Math.max(-5, Math.min(105, pct)) / 100) * 240)
-  const pvTxt = $derived(n(paraUnidade(pvKpa(sim.hart), sim.hart.unidade)))
+  const pctOk = $derived(Number.isFinite(pct))
+  const angulo = $derived(-120 + (Math.max(-5, Math.min(105, pctOk ? pct : -5)) / 100) * 240)
+  const pvTxt = $derived(sim.hart.falhaSensor ? '----' : n(paraUnidade(pvKpa(sim.hart), sim.hart.unidade)))
   const un = $derived(simboloUnidade(sim.hart.unidade))
   const ponto = (ang: number, r: number) => {
     const a = ((ang - 90) * Math.PI) / 180
@@ -53,10 +54,7 @@
 
   const alertas = $derived.by((): Txt[] => {
     const a: Txt[] = []
-    if (sim.conexao === 'hart') {
-      if (sim.hart.correnteFixa !== null) a.push({ en: 'Analog output fixed', pt: 'Saída analógica fixada (teste de malha)' })
-      if (pct < 0 || pct > 100) a.push({ en: 'PV out of range limits', pt: 'PV fora do range (saída saturada)' })
-    }
+    if (sim.conexao === 'hart') a.push(...statusHart(sim.hart))
     if (sim.conexao === 'ff') {
       const eq = equipamento(sim.seg, sim.equipamentoFF)
       for (const b of eq.blocos) {
@@ -64,8 +62,10 @@
         if (erroConfig(eq, b)) a.push({ en: `${b.tag}: Block configuration error`, pt: `${b.tag}: erro de configuração` })
         else if (m !== b.normal) a.push({ en: `${b.tag}: mode ${m} (normal ${b.normal})`, pt: `${b.tag}: modo ${m} (normal ${b.normal})` })
       }
-      if (sim.equipamentoFF === 'PT-201' && statusSaidaAi(sim.seg).qualidade !== 'Good')
-        a.push({ en: `AI OUT status ${statusSaidaAi(sim.seg).qualidade}`, pt: `Status do AI OUT: ${statusSaidaAi(sim.seg).qualidade}` })
+      if (ehTransmissor(eq) && statusSaidaAi(sim.seg, sim.equipamentoFF).qualidade !== 'Good') {
+        const st = statusSaidaAi(sim.seg, sim.equipamentoFF)
+        a.push({ en: `AI OUT status ${st.qualidade}`, pt: `Status do AI OUT: ${st.qualidade}` })
+      }
     }
     return a
   })
@@ -103,7 +103,7 @@
         <button class="voltar" onclick={voltar} aria-label="Voltar">‹</button>
       {/if}
       <div class="titulos">
-        {#if sim.conexao}<small>{sim.conexao === 'hart' ? `${sim.hart.tag} · Pressure` : sim.equipamentoFF}</small>{/if}
+        {#if sim.conexao}<small>{sim.conexao === 'hart' ? `${sim.hart.tag} · ${MODELO[sim.hart.grandeza ?? 'pressao'].en}` : sim.equipamentoFF}</small>{/if}
         <strong>{L(q.no.titulo)}</strong>
       </div>
     </div>
@@ -128,7 +128,7 @@
           </svg>
           <div class="cartoes">
             <div><small>PV AO</small><strong>{n(saidaComandadaMa(sim.hart), 3)} mA</strong></div>
-            <div><small>% range</small><strong>{n(pct, 1)} %</strong></div>
+            <div><small>% range</small><strong>{pctOk ? n(pct, 1) : '----'} %</strong></div>
           </div>
           <p class="estado" class:ruim={alertas.length > 0}>{alertas.length ? L(alertas[0]) : sim.idioma === 'en' ? 'Device status: Good' : 'Estado: bom'}</p>
         </div>
@@ -166,7 +166,7 @@
       {:else if q.tipo === 'painel' && q.no.painel === 'medidor'}
         <div class="painel">
           {#if sim.borne === 'ma' && sim.ponto === 'serie' && sim.protocoloCenario === 'hart' && sim.cenario !== 'solto'}
-            <div class="cartoes um"><div><small>{sim.idioma === 'en' ? 'Loop current' : 'Corrente da malha'}</small><strong class="grande">{n(saidaRealMa(sim.hart), 3)} mA</strong></div></div>
+            <div class="cartoes um"><div><small>{sim.idioma === 'en' ? 'Loop current' : 'Corrente da malha'}</small><strong class="grande">{n(sim.semCorrente ? 0 : saidaRealMa(sim.hart), 3)} mA</strong></div></div>
           {:else}
             <p class="nota">{sim.idioma === 'en' ? 'Connect the mA terminals in series with the loop.' : 'Ligue os bornes de mA em série com a malha (abrindo a malha).'}</p>
           {/if}

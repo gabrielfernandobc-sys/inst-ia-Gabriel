@@ -90,9 +90,21 @@
     />
   </g>
   {#if leitura?.valor && peca.tipo !== 'controlador'}
-    <g class="visor">
+    <g class="visor" class:ruim={leitura.ruim}>
       <rect x="-30" y={peca.tipo === 'transmissor' ? -40 : 22} width="60" height="15" rx="3" />
       <text y={peca.tipo === 'transmissor' ? -29 : 33}>{leitura.valor}</text>
+    </g>
+  {/if}
+  {#if leitura?.comunicador}
+    <!-- Comunicador de campo preso no transmissor: duas garras e o aparelho ao lado -->
+    <g class="com-preso" aria-hidden="true">
+      <path class="cabo-com" d="M 13 10 C 22 22, 30 22, 34 18 M 16 6 C 26 14, 32 12, 36 12" />
+      <rect class="corpo-com" x="32" y="2" width="16" height="26" rx="3" />
+      <rect class="tela-com" x="35" y="5" width="10" height="8" rx="1" />
+      <circle class="tecla-com" cx="37.5" cy="18" r="1.3" />
+      <circle class="tecla-com" cx="42.5" cy="18" r="1.3" />
+      <circle class="tecla-com" cx="37.5" cy="23" r="1.3" />
+      <circle class="tecla-com" cx="42.5" cy="23" r="1.3" />
     </g>
   {/if}
   {#if leitura?.linhas}
@@ -209,6 +221,29 @@
     font-size: 9.5px;
     font-weight: 700;
     fill: #7dd3fc;
+  }
+  .visor.ruim rect {
+    stroke: var(--perigo);
+  }
+  .visor.ruim text {
+    fill: #fca5a5;
+  }
+  .cabo-com {
+    fill: none;
+    stroke: var(--destaque);
+    stroke-width: 1.4;
+  }
+  .corpo-com {
+    fill: var(--superficie-2);
+    stroke: var(--destaque);
+    stroke-width: 1.4;
+  }
+  .tela-com {
+    fill: #7dd3fc;
+    opacity: 0.85;
+  }
+  .tecla-com {
+    fill: var(--texto-2);
   }
   @media (prefers-reduced-motion: reduce) {
     .rotor.girando {

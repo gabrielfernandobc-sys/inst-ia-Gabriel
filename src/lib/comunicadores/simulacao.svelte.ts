@@ -1,7 +1,7 @@
 // Estado de uma bancada de simulação: o comunicador, a ligação das garras, o transmissor HART,
 // o segmento FF e o processo. As telas leem daqui; o relógio (tick) faz o processo andar.
 import { criarSegmento, passoSegmento, type SegmentoFF } from './ff'
-import { criarHart, validarRange, type DispositivoHart } from './hart'
+import { criarHart, pvKpa, validarRange, type DispositivoHart } from './hart'
 import { avaliarLigacao, CENARIOS, pontosDoCenario, type Aparelho, type Borne, type Cenario, type Ponto, type Protocolo, type Resultado } from './ligacao'
 import type { Idioma, Txt } from './menus'
 
@@ -43,8 +43,20 @@ export class Simulacao {
   /** Série curta da PV para a tela de tendência */
   historico = $state<number[]>([])
 
-  constructor(aparelho: Aparelho) {
+  /** Malha da aba Simulações: o processo vem de fora (o motor da planta) e o relógio daqui não o move */
+  readonly fonteExterna: boolean
+  /** Malha da aba Simulações: resistência do cartão do SDCD e cabo interrompido (defeitos) */
+  rCartao = $state(250)
+  semCorrente = $state(false)
+
+  constructor(aparelho: Aparelho, opcoes: { fonteExterna?: boolean } = {}) {
     this.aparelho = aparelho
+    this.fonteExterna = opcoes.fonteExterna ?? false
+  }
+
+  /** Malha ligada ao SDCD em operação: o comunicador avisa para tirar de automático antes de mexer na saída */
+  get malhaEmOperacao(): boolean {
+    return this.cenario === 'campo' || this.cenario === 'malha'
   }
 
   get protocoloCenario(): Protocolo {
@@ -60,6 +72,8 @@ export class Simulacao {
       resistorKit: this.resistorKit,
       resistorInterno: this.resistorInterno,
       invertido: this.invertido,
+      rCartao: this.rCartao,
+      semCorrente: this.semCorrente,
     })
   }
 
@@ -111,6 +125,10 @@ export class Simulacao {
   /** Um passo do relógio da bancada */
   tick(dt: number) {
     this.tempo += dt
+    if (this.fonteExterna) {
+      this.amostrar(dt)
+      return
+    }
     // PT-101 (HART)
     const ruido = 0.35 * Math.sin(this.tempo * 2.3) + 0.2 * Math.sin(this.tempo * 5.1 + 1)
     const alvo =
@@ -121,13 +139,18 @@ export class Simulacao {
     // Segmento FF
     this.seg.ventilado = this.pressaoModo === 'ventilado'
     passoSegmento(this.seg, dt)
-    // Tendência (uma amostra a cada ~0,5 s)
-    if (Math.floor(this.tempo * 2) !== Math.floor((this.tempo - dt) * 2)) {
+    this.amostrar(dt)
+  }
+
+  /** Tendência (uma amostra a cada ~0,5 s) e a consulta contínua do comunicador online */
+  private amostrar(dt: number) {
+    if (Math.floor(this.tempo * 2) === Math.floor((this.tempo - dt) * 2)) return
+    const pv = this.fonteExterna ? pvKpa(this.hart) : this.hart.pressaoKpa
+    if (Number.isFinite(pv)) {
       const h = this.historico.length > 80 ? this.historico.slice(-80) : this.historico.slice()
-      h.push(this.hart.pressaoKpa)
+      h.push(pv)
       this.historico = h
-      // O comunicador online consulta o equipamento continuamente
-      this.transacao()
     }
+    this.transacao()
   }
 }

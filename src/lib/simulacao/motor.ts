@@ -1,10 +1,14 @@
 // Motor da simulação. A cada passo:
 // 1) a rede hidráulica é resolvida como um circuito (pressões nos bocais, vazões nas linhas);
 // 2) tanques integram nível e temperatura, o trocador aquece o produto;
-// 3) transmissores medem, controladores PID calculam a saída e as válvulas se movem.
+// 3) transmissores medem (com o range, o amortecimento e a saída 4–20 mA de cada um), o SDCD lê a
+//    corrente com o range dele, controladores PID calculam a saída e as válvulas se movem.
 // É um modelo didático (vazão proporcional à diferença de pressão), não um simulador de processo rigoroso.
+import { bloco, equipamento, passoAi, statusSaidaAi } from '../comunicadores/ff'
+import type { DispositivoHart } from '../comunicadores/hart'
 import { FAIXA } from './catalogo'
-import { buscar, ligadoEm, medidoPor } from './diagrama'
+import { buscar, ligadoEm, medidoPor, textoTag } from './diagrama'
+import { correnteMalha, InstrumentacaoSimples, leituraSdcd, paraBase, protocoloDe, RUIDO, type Instrumentacao, type Qualidade } from './instrumentos'
 import type { Diagrama, Peca, Variavel } from './tipos'
 
 // Condutâncias (m³/h por bar) e outras constantes do modelo
@@ -22,7 +26,6 @@ const K_TANQUE = 0.05 // % de nível por segundo para cada m³/h de diferença
 const K_TROCADOR = 2
 const TAU_TROCADOR = 6
 const TAU_VALVULA = 1.2
-const TAU_TRANSMISSOR = 0.4
 const T_AMBIENTE = 25
 const VAZAMENTO = 1e-6
 
@@ -75,8 +78,18 @@ export class Motor {
   posicao = new Map<string, number>()
   /** Falha de ar/sinal simulada nas válvulas. */
   falhaAr = new Set<string>()
-  /** Valor filtrado de cada transmissor, em unidade de engenharia. */
+  /** Valor que o SDCD lê de cada transmissor, em unidade de engenharia (NaN quando a medição está ruim). */
   medida = new Map<string, number>()
+  /** Qualidade da medição no SDCD (BAD fora de 3,6–21 mA ou com status Bad no FF). */
+  qualidade = new Map<string, Qualidade>()
+  /** Corrente de cada malha 4–20 mA (NaN no FF ou sem medição). */
+  ma = new Map<string, number>()
+  /** Transmissor HART de cada peça (o mesmo objeto que o comunicador lê e configura). */
+  dispositivo = new Map<string, DispositivoHart>()
+  /** Transmissor FF de cada peça: tag no segmento. */
+  tagFF = new Map<string, string>()
+  readonly inst: Instrumentacao
+  private iniciado = new Set<string>()
   ctrl = new Map<string, EstadoControlador>()
   /** Vazão em cada ligação de processo (m³/h, positiva no sentido desenhado). */
   vazaoLigacao = new Map<string, number>()
@@ -88,7 +101,8 @@ export class Motor {
   private V: number[] = []
   private no = new Map<string, number>()
 
-  constructor(d: Diagrama) {
+  constructor(d: Diagrama, inst: Instrumentacao = new InstrumentacaoSimples()) {
+    this.inst = inst
     for (const p of d.pecas) {
       if (p.tipo === 'tanque') {
         this.nivel.set(p.id, p.nivelInicial ?? 30)
@@ -367,18 +381,62 @@ export class Motor {
   private medir(d: Diagrama, dt: number) {
     for (const p of d.pecas) {
       if (p.tipo !== 'transmissor' || !p.variavel) continue
+      const v = p.variavel
       const alvo = medidoPor(d, p)
-      const real = alvo ? this.valorReal(d, alvo, p.variavel) : NaN
-      if (!Number.isFinite(real)) {
-        this.medida.set(p.id, NaN)
+      const real = alvo ? this.valorReal(d, alvo, v) : NaN
+      const f = FAIXA[v]
+      const ruido = (Math.random() - 0.5) * (f.max - f.min) * RUIDO[v]
+      const tag = textoTag(d, p)
+      if (protocoloDe(p) === 'ff') {
+        this.dispositivo.delete(p.id)
+        this.ma.set(p.id, NaN)
+        const { seg, tag: pd } = this.inst.equipamentoFF(p, tag)
+        this.tagFF.set(p.id, pd)
+        if (!Number.isFinite(real)) {
+          this.medida.set(p.id, NaN)
+          this.qualidade.set(p.id, 'Bad')
+          continue
+        }
+        seg.entradas![pd] = real + ruido
+        const ai = bloco(equipamento(seg, pd), 'ai')
+        // Primeira leitura: o AI já começa no valor do processo (o filtro PV_FTIME faz o papel do amortecimento)
+        if (!this.iniciado.has(p.id)) {
+          this.iniciado.add(p.id)
+          ai.p.OUT = real
+        }
+        passoAi(seg, pd, dt)
+        const st = statusSaidaAi(seg, pd)
+        this.qualidade.set(p.id, st.qualidade)
+        this.medida.set(p.id, st.qualidade === 'Bad' ? NaN : Number(ai.p.OUT))
         continue
       }
-      const f = FAIXA[p.variavel]
-      const ruido = (Math.random() - 0.5) * (f.max - f.min) * 0.002
-      const atual = this.medida.get(p.id)
-      const novo = atual === undefined || !Number.isFinite(atual) ? real : atual + (real - atual) * Math.min(1, dt / TAU_TRANSMISSOR)
-      this.medida.set(p.id, Math.min(f.max * 1.05, Math.max(f.min, novo + ruido)))
+      this.tagFF.delete(p.id)
+      const dev = this.inst.transmissor(p, tag)
+      this.dispositivo.set(p.id, dev)
+      if (!Number.isFinite(real)) {
+        this.medida.set(p.id, NaN)
+        this.ma.set(p.id, NaN)
+        this.qualidade.set(p.id, 'Bad')
+        continue
+      }
+      // O sensor vê o processo com ruído; o amortecimento (PV_Damp) do transmissor filtra
+      const entrada = paraBase(v, real + ruido)
+      if (!this.iniciado.has(p.id)) {
+        this.iniciado.add(p.id)
+        dev.pressaoKpa = paraBase(v, real)
+      } else dev.pressaoKpa += (entrada - dev.pressaoKpa) * Math.min(1, dt / Math.max(0.05, dev.amortecimento))
+      const ma = correnteMalha(dev, this.inst.fisico(p.id))
+      const sd = leituraSdcd(ma, v)
+      this.ma.set(p.id, ma)
+      this.medida.set(p.id, sd.valor)
+      this.qualidade.set(p.id, sd.qualidade)
     }
+  }
+
+  /** O fio do transmissor tem sinal (corrente na malha 4–20 mA ou equipamento FF publicando) */
+  sinalVivo(id: string) {
+    if (this.tagFF.has(id)) return this.qualidade.get(id) !== undefined && Number.isFinite(this.medida.get(id) ?? NaN)
+    return (this.ma.get(id) ?? 0) > 1
   }
 
   /** Faixa do controlador (vinda do transmissor da PV). */
@@ -447,6 +505,20 @@ export class Motor {
             texto: `${nomeDe(p)} está com a saída travada em ${e.mv > 50 ? '100' : '0'}% e o erro não diminui. Confira a ação (direta ou reversa) e se a válvula consegue corrigir a variável.`,
             nivel: 'aviso',
           })
+      }
+      if (p.tipo === 'transmissor' && this.qualidade.get(p.id) === 'Bad' && (this.ma.has(p.id) || this.tagFF.has(p.id))) {
+        const ma = this.ma.get(p.id) ?? NaN
+        const alvo = medidoPor(d, p)
+        if (alvo && Number.isFinite(this.valorReal(d, alvo, p.variavel!))) {
+          const sinal = Number.isFinite(ma) ? `sinal em ${ma.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} mA` : 'status Bad no barramento'
+          r.push({ peca: p.id, texto: `${nomeDe(p)}: ${sinal}. O SDCD marcou a medição como ruim (BAD).`, nivel: 'perigo' })
+        }
+      }
+      if (p.tipo === 'controlador') {
+        const tx = ligadoEm(d, p.id, 'pv')
+        const e = this.ctrl.get(p.id)
+        if (tx?.tipo === 'transmissor' && e && p.auto !== false && this.qualidade.get(tx.id) === 'Bad' && (this.ma.has(tx.id) || this.tagFF.has(tx.id)))
+          r.push({ peca: p.id, texto: `${nomeDe(p)} segurou a saída em ${Math.round(e.mv)}%: a PV está ruim e o controle não age.`, nivel: 'aviso' })
       }
       if (p.tipo === 'valvula-controle' && this.falhaAr.has(p.id))
         r.push({ peca: p.id, texto: `${nomeDe(p)} sem ar: foi para a posição de falha (${p.falha === 'abre' ? 'aberta' : 'fechada'}).`, nivel: 'perigo' })
