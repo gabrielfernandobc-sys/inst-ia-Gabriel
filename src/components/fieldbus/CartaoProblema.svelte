@@ -3,11 +3,12 @@
   import { GRUPOS, type Problema } from '../../lib/fieldbus/problemas'
   import { link } from '../../lib/rota.svelte'
 
-  let { p, destaque = false }: { p: Problema; destaque?: boolean } = $props()
+  /** ancora: o cartão da lista recebe id="problema-<id>" para o link da busca rolar até ele. */
+  let { p, destaque = false, ancora = false }: { p: Problema; destaque?: boolean; ancora?: boolean } = $props()
   const grupo = $derived(GRUPOS.find((g) => g.id === p.grupo)?.nome ?? '')
 </script>
 
-<article class="cartao {p.grupo}" class:destaque>
+<article class="cartao {p.grupo}" class:destaque id={ancora ? `problema-${p.id}` : undefined}>
   <p class="grupo">{grupo}</p>
   <h3>{p.titulo}</h3>
   <p class="sintoma">{p.sintoma}</p>
@@ -56,6 +57,9 @@
   }
   .cartao.config {
     --cor: var(--ok);
+  }
+  .cartao[id] {
+    scroll-margin-top: 5rem;
   }
   .cartao.destaque {
     box-shadow: 0 0 0 2px var(--cor);

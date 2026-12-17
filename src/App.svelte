@@ -21,17 +21,18 @@
     { nome: 'calculos', rotulo: 'Cálculos', caminho: 'calculos', d: 'M8 3h16a1 1 0 0 1 1 1v24a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm3 4h10v5H11Zm0 10h2m3 0h0.5m3.5 0h1M11 22h2m3 0h0.5m3.5 0h1' },
     { nome: 'fieldbus', rotulo: 'Fieldbus', caminho: 'fieldbus', d: 'M2 8h28M7.5 8v10m8.5-10v10m8.5-10v10M5 18h5v6H5Zm8.5 0h5v6h-5Zm8.5 0h5v6h-5Z' },
     { nome: 'comunicadores', rotulo: 'Comunicadores', curto: 'Comunic.', caminho: 'comunicadores', d: 'M10 4h12a2 2 0 0 1 2 2v22a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm1.5 3.5h9v8h-9ZM13 20h.5m2.5 0h.5m2.5 0h.5M13 24h.5m2.5 0h.5m2.5 0h.5M12 4V1.5m8 2.5V1.5' },
+    { nome: 'duvidas', rotulo: 'Buscar no app', caminho: 'duvidas', d: 'M14 24a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm7.2-2.8L28 28' },
     { nome: 'progresso', rotulo: 'Progresso', caminho: 'progresso', d: 'M4 28V18m8 10V10m8 18v-14m8 14V4' },
     { nome: 'sobre', rotulo: 'Sobre', caminho: 'sobre', d: 'M16 29a13 13 0 1 0 0-26 13 13 0 0 0 0 26Zm0-15v8m0-12.5v.5' },
   ]
-  // Progresso e Sobre viram ícones no canto do topo; as outras abas vão para o menu do topo (desktop)
-  // e para a barra de baixo (celular), que se ajusta ao número de abas.
-  const NO_CANTO = ['progresso', 'sobre']
+  // Busca (tira-dúvidas), Progresso e Sobre viram ícones no canto do topo; as outras abas vão para o menu do topo
+  // (desktop) e para a barra de baixo (celular), que se ajusta ao número de abas.
+  const NO_CANTO = ['duvidas', 'progresso', 'sobre']
   const abasPrincipais = abas.filter((a) => !NO_CANTO.includes(a.nome))
   const abasCanto = abas.filter((a) => NO_CANTO.includes(a.nome))
 
   const abaAtiva = $derived(
-    rota.atual.nome === 'modulo' || rota.atual.nome === 'glossario' || rota.atual.nome === 'duvidas' ? 'modulos' : rota.atual.nome,
+    rota.atual.nome === 'modulo' || rota.atual.nome === 'glossario' ? 'modulos' : rota.atual.nome,
   )
 </script>
 

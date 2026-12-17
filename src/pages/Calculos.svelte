@@ -4,6 +4,7 @@
   import { CALCULADORAS, calculadora, porTecnologia } from '../lib/calculos'
   import { GRANDEZAS, type Grandeza } from '../lib/calculos/tipos'
   import { link } from '../lib/rota.svelte'
+  import { normalizar, palavras } from '../lib/texto'
 
   let { item }: { item?: string } = $props()
 
@@ -12,16 +13,15 @@
   const grandezaDe = (g: Grandeza) => GRANDEZAS.find((x) => x.id === g)!
 
   let busca = $state('')
-  const termo = $derived(
-    busca
-      .trim()
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, ''),
-  )
-  const sem = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+  // Cada palavra da busca precisa aparecer, em qualquer ordem ("placa orifício" acha "Placa de orifício").
+  const termos = $derived(palavras(busca))
   const achados = $derived(
-    termo ? CALCULADORAS.filter((c) => sem(`${c.tecnologia} ${c.tipo} ${c.resumo} ${grandezaDe(c.grandeza).nome}`).includes(termo)) : [],
+    termos.length
+      ? CALCULADORAS.filter((c) => {
+          const alvo = normalizar(`${c.tecnologia} ${c.tipo} ${c.resumo} ${grandezaDe(c.grandeza).nome} ${c.norma ?? ''}`)
+          return termos.every((p) => alvo.includes(p))
+        })
+      : [],
   )
   const grandezasVisiveis = $derived(filtro ? GRANDEZAS.filter((g) => g.id === filtro) : GRANDEZAS)
 </script>
@@ -63,7 +63,7 @@
     </nav>
   </div>
 
-  {#if termo}
+  {#if termos.length}
     <section class="grupo">
       <h2>{achados.length} {achados.length === 1 ? 'resultado' : 'resultados'}</h2>
       <div class="lista">
@@ -74,7 +74,10 @@
             <span>{c.resumo}</span>
           </a>
         {:else}
-          <p class="vazio">Nada encontrado. Tente outra palavra.</p>
+          <p class="vazio">
+            Nenhuma calculadora com “{busca.trim()}”.
+            <a href={link(`duvidas/${encodeURIComponent(busca.trim())}`)}>Buscar em todo o app →</a>
+          </p>
         {/each}
       </div>
     </section>

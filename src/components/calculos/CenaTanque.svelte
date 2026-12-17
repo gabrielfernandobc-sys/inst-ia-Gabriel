@@ -72,10 +72,10 @@
   {/if}
   <g clip-path="url(#clip-tanque)">
     {#if v === 'interface' || (v === 'deslocador' && cena.topo !== undefined)}
-      <rect x={X0} y={y(cena.topo ?? cena.altura)} width={X1 - X0} height={yL - y(cena.topo ?? cena.altura)} fill="var(--p-querosene)" opacity="0.55" />
-      <rect x={X0} y={yL} width={X1 - X0} height={yF - yL} fill="var(--fluido)" opacity="0.6" />
+      <rect x={X0} y={y(cena.topo ?? cena.altura)} width={X1 - X0} height={Math.max(0, yL - y(cena.topo ?? cena.altura))} fill="var(--p-querosene)" opacity="0.55" />
+      <rect x={X0} y={yL} width={X1 - X0} height={Math.max(0, yF - yL)} fill="var(--fluido)" opacity="0.6" />
     {:else}
-      <rect x={X0} y={yL} width={X1 - X0} height={yF - yL} fill="var(--p-diesel)" opacity="0.7" />
+      <rect x={X0} y={yL} width={X1 - X0} height={Math.max(0, yF - yL)} fill="var(--p-diesel)" opacity="0.7" />
     {/if}
   </g>
   {#if aberto}

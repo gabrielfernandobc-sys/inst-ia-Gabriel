@@ -10,36 +10,15 @@
   import Resistor from '../components/comunicadores/licoes/Resistor.svelte'
   import SinalHart from '../components/comunicadores/licoes/SinalHart.svelte'
   import { GERADORES } from '../lib/comunicadores/geradores'
+  import { APARELHOS, LICOES_COMUNICADORES, type LicaoComunicador } from '../lib/comunicadores/secoes'
   import { VERIFICACAO } from '../lib/comunicadores/verificacao'
   import { link } from '../lib/rota.svelte'
 
   let { secao }: { secao?: string } = $props()
 
-  interface Licao {
-    id: string
-    titulo: string
-    resumo: string
-    componente: Component
-  }
-  const LICOES: Licao[] = [
-    { id: 'sinal', titulo: 'Como o HART conversa no 4–20 mA', resumo: 'FSK de 1200/2200 Hz por cima da corrente, sem mudar a leitura.', componente: SinalHart },
-    { id: 'ligacao', titulo: 'Onde ligar o comunicador', resumo: 'Nos bornes do transmissor ou sobre o resistor. Toque nos pontos e veja o resultado.', componente: OndeLigar },
-    { id: 'resistor', titulo: 'Quando o resistor de 250 Ω é necessário', resumo: 'Mínimo de 230 Ω para o HART e máximo pela tensão da fonte.', componente: Resistor },
-    { id: 'erros', titulo: 'Erros comuns', resumo: 'Fonte, série, bornes de mA, malha em automático, zero com pressão, bloco em OOS…', componente: Erros },
-    { id: 'fieldbus', titulo: 'Comunicador no Fieldbus e os blocos', resumo: 'Ligação no segmento H1 e a função de RB, TB, AI, PID e AO.', componente: LigarFF },
-  ]
-  const APARELHOS = [
-    {
-      id: '475' as const,
-      titulo: 'Comunicador tipo 475',
-      resumo: 'Menu clássico numerado (Online › Device setup…), teclas rápidas, valores pendentes e SEND. HART e FF.',
-    },
-    {
-      id: 'trex' as const,
-      titulo: 'Comunicador tipo Trex',
-      resumo: 'Tela de toque com Overview, Configure e Service Tools, assistente de ligação, resistor interno e alimentação da malha. HART e FF.',
-    },
-  ]
+  // Textos das lições em src/lib/comunicadores/secoes.ts (a busca do app também usa); aqui só o corpo de cada uma.
+  const CORPO: Record<string, Component> = { sinal: SinalHart, ligacao: OndeLigar, resistor: Resistor, erros: Erros, fieldbus: LigarFF }
+  const LICOES: (LicaoComunicador & { componente: Component })[] = LICOES_COMUNICADORES.map((l) => ({ ...l, componente: CORPO[l.id] }))
 
   const licao = $derived(LICOES.find((l) => l.id === secao))
   const aparelho = $derived(APARELHOS.find((a) => a.id === secao))

@@ -8,8 +8,17 @@
   import AssistenteProblemas from '../AssistenteProblemas.svelte'
   import CartaoProblema from '../CartaoProblema.svelte'
 
+  /** Problema aberto por link (#/fieldbus/problemas/<id>, vindo da busca): rola até o cartão e o destaca. */
+  let { foco }: { foco?: string } = $props()
+
   let filtro = $state<GrupoProblema | 'todos'>('todos')
   const lista = $derived(filtro === 'todos' ? PROBLEMAS : PROBLEMAS.filter((p) => p.grupo === filtro))
+
+  $effect(() => {
+    if (!foco || !PROBLEMAS.some((p) => p.id === foco)) return
+    const id = requestAnimationFrame(() => document.getElementById(`problema-${foco}`)?.scrollIntoView({ block: 'start' }))
+    return () => cancelAnimationFrame(id)
+  })
 </script>
 
 <div class="prosa">
@@ -40,7 +49,7 @@
 </div>
 <div class="lista">
   {#each lista as p (p.id)}
-    <CartaoProblema {p} />
+    <CartaoProblema {p} destaque={p.id === foco} ancora />
   {/each}
 </div>
 

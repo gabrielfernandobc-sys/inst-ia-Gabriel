@@ -10,7 +10,8 @@ Funciona no navegador e pode ser instalado no celular (PWA), inclusive offline.
 npm install
 npm run dev      # servidor de desenvolvimento
 npm run check    # checagem de tipos
-npm test         # testes dos cálculos (aba Cálculos)
+npm test         # testes (cálculos, quizzes, busca, Fieldbus, comunicadores, simulações)
+npm run indice   # regenera o índice de lições da busca depois de criar ou renomear uma lição
 npm run build    # gera dist/
 ```
 
@@ -67,7 +68,15 @@ resposta válida, variedade).
 ## Glossário e tira-dúvidas
 
 - `#/glossario`: termos em `src/conteudo/glossario/termos.ts` (campo `modulo` liga o termo ao módulo).
-- `#/duvidas`: perguntas frequentes em `src/conteudo/duvidas/perguntas.ts` e busca em `busca.ts`, tudo no aparelho.
+- `#/duvidas` (lupa no topo): é a busca do app inteiro, tudo no aparelho. `busca.ts` procura nas perguntas
+  frequentes (`perguntas.ts`), no glossário e no índice de páginas (`paginas.ts`): módulos, lições e práticas,
+  calculadoras, seções, blocos e problemas do Fieldbus, lições e simuladores dos comunicadores, exemplos e desafios das
+  simulações. Quase tudo vem direto das listas de cada aba (`src/lib/fieldbus/secoes.ts`,
+  `src/lib/comunicadores/secoes.ts`, `CALCULADORAS`, `EXEMPLOS`, `DESAFIOS`); as lições dos módulos carregam sob demanda,
+  então os títulos, resumos e pontos-chave delas ficam em `indice-licoes.ts`, gerado por `npm run indice`.
+  `indice.test.ts` falha quando esse arquivo fica desatualizado e `busca.test.ts` confere que toda aba está no índice,
+  que todo link abre uma página que existe e que perguntas típicas acham a página certa.
+- Termos do glossário apontam para um módulo (`modulo`) ou para uma página de aba (`aba`, ex.: `'fieldbus/barreiras'`).
   O app não embute IA porque uma chave de API num site estático ficaria pública; o tira-dúvidas oferece abrir a
   pergunta, já com contexto, no Claude ou copiá-la para qualquer assistente. Um assistente embutido exigiria um
   servidor intermediário que guarde a chave e limite o uso.
@@ -148,7 +157,7 @@ e `#/calculos/<id>` abre uma calculadora.
 `/las` (LAS, live list, endereços e macrociclo), `/blocos` (biblioteca, ligação de blocos, modos e status;
 `/blocos/<id>` abre a ficha de um bloco), `/diagnostico` (roteiro, valores de referência e bancada com defeitos, em
 rede com device couplers ou com barreira Ex; `/diagnostico/<caso>` abre a bancada já num defeito) e `/problemas`
-(assistente do sintoma à causa e cartões de problemas típicos).
+(assistente do sintoma à causa e cartões de problemas típicos; `/problemas/<id>` rola até o cartão).
 
 - `src/lib/fieldbus/blocos.ts`: conteúdo canônico dos blocos FF (RB, TB, AI, AO, PID…), modos e qualidades de status.
   Também usado pela aba Comunicadores. Não renomeie os ids: outras telas linkam `#/fieldbus/blocos/<id>`.
@@ -162,8 +171,8 @@ rede com device couplers ou com barreira Ex; `/diagnostico/<caso>` abre a bancad
 
 ## Navegação
 
-Menu do topo (desktop) e barra de baixo (celular) usam o mesmo array `abas` de `src/App.svelte`. Progresso e Sobre
-ficam como ícones no canto do topo; a barra do celular se ajusta ao número de abas (campo `curto` para rótulo reduzido).
+Menu do topo (desktop) e barra de baixo (celular) usam o mesmo array `abas` de `src/App.svelte`. Busca (lupa),
+Progresso e Sobre ficam como ícones no canto do topo; a barra do celular se ajusta ao número de abas (campo `curto` para rótulo reduzido).
 
 ## Sobre as normas
 
@@ -183,5 +192,6 @@ O módulo "P&ID e simbologia ISA 5.1" é o modelo. Cada módulo tem lições, pr
 5. Crie `geradores.ts` exportando `geradores: GeradorPergunta[]`, com pelo menos um modelo por lição (`licao` = `id` da
    lição), e passe a lista no `geradores` do quiz. O teste confere que toda lição tem modelo.
 6. Registre o módulo em `src/conteudo/index.ts` e mude o `status` dele para `'disponivel'` em `src/lib/modulos.ts`.
+7. Rode `npm run indice` para as lições novas entrarem na busca e faça commit de `src/conteudo/duvidas/indice-licoes.ts`.
 
 As rotas, a navegação entre etapas, o quiz (sorteio, correção explicada, nota) e o progresso já são genéricos.

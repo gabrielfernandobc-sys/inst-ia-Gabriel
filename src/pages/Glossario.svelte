@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte'
+  import { paginaPorCaminho } from '../conteudo/duvidas/paginas'
   import { CATEGORIAS, TERMOS, type CategoriaTermo, type Termo } from '../conteudo/glossario/termos'
   import { buscarModulo } from '../lib/modulos'
   import { registrarVisita } from '../lib/progresso.svelte'
@@ -73,6 +74,7 @@
 
 {#snippet cartao(t: Termo)}
   {@const m = t.modulo ? buscarModulo(t.modulo) : undefined}
+  {@const aba = t.aba ? paginaPorCaminho(t.aba) : undefined}
   <article class="termo cartao" id="termo-{normalizar(t.termo).replace(/[^a-z0-9]+/g, '-')}">
     <header>
       <h3>{t.termo}</h3>
@@ -80,10 +82,13 @@
     </header>
     {#if t.extenso}<p class="extenso">{t.extenso}</p>{/if}
     <p>{t.definicao}</p>
-    {#if (m && m.status === 'disponivel') || t.ver?.length}
+    {#if (m && m.status === 'disponivel') || aba || t.ver?.length}
       <footer>
         {#if m && m.status === 'disponivel'}
           <a href={link(m.rota ?? `modulo/${m.id}`)}>Aprender em: {m.titulo} →</a>
+        {/if}
+        {#if aba}
+          <a href={link(aba.caminho)}>Aprender em: {aba.curto ?? aba.titulo} →</a>
         {/if}
         {#if t.ver?.length}
           <span class="ver">Veja também:
