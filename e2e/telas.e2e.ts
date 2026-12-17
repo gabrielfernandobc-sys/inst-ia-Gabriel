@@ -2,6 +2,10 @@
 // alguma página der erro no console, sair da tela na horizontal, abrir vazia ou mostrar NaN/undefined.
 // Página nova entra sozinha: basta haver um link para ela em alguma página.
 import { expect, test, type Page } from '@playwright/test'
+import { aceitarTermosAntes } from './apoio.ts'
+
+// O termo de aceite da primeira visita tem teste próprio (lancamento.e2e.ts); aqui ele já vem aceito.
+test.beforeEach(({ page }) => aceitarTermosAntes(page))
 
 /** Busca e glossário com termo aceitam qualquer texto: um exemplo de cada já basta. */
 function chave(rota: string): string | undefined {

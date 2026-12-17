@@ -151,7 +151,7 @@
   const fluxoProcesso = $derived(-(relogio.s * 30) % 24)
 </script>
 
-<svg viewBox="0 0 420 270" class="bancada" role="img" aria-label="Bancada: {CENARIOS[sim.cenario].titulo}. {r.titulo}.">
+<svg viewBox="0 0 420 270" class="bancada" role={interativo && rotulos ? 'group' : 'img'} aria-label="Bancada: {CENARIOS[sim.cenario].titulo}. {r.titulo}.">
   {#if !ff}
     <!-- ===== Malha HART ===== -->
     {#if sim.cenario === 'campo'}
@@ -559,7 +559,7 @@
     stroke-dasharray: none;
   }
   .ponto.atual text {
-    fill: #1a1204;
+    fill: var(--sobre-destaque);
   }
   .ponto:focus-visible circle {
     stroke-width: 3;

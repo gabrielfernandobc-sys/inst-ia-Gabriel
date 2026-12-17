@@ -364,7 +364,7 @@
   }
   .selo.manual {
     background: var(--destaque);
-    color: #1a1204;
+    color: var(--sobre-destaque);
   }
   .restaurar {
     display: grid;

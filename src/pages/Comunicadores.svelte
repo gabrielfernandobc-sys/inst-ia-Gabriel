@@ -151,7 +151,8 @@
     color: var(--texto-2);
   }
   .trilha-nav a {
-    text-decoration: none;
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
   .cabecalho {
     margin-bottom: 1rem;

@@ -88,7 +88,7 @@
 </script>
 
 <div class="barreira-cena">
-  <svg viewBox="0 0 400 214" role="img" aria-label="Barreira de campo com quatro saídas; {TAGS[sel]} com {fmt(rSel.tensaoEquip, 1)} volts">
+  <svg viewBox="0 0 400 214" role="group" aria-label="Barreira de campo com quatro saídas; {TAGS[sel]} com {fmt(rSel.tensaoEquip, 1)} volts">
     <!-- fonte do tronco -->
     <rect class="caixa" x="4" y="18" width="62" height="40" rx="5" />
     <text class="rot" x="35" y="34">fonte +</text>
@@ -111,7 +111,7 @@
     <text class="rot mini isol-txt" x="357" y="43" text-anchor="end">isolação galvânica</text>
     {#each XS as x, i (i)}
       {@const r = res[i]}
-      <g class="saida" class:sel={sel === i} role="button" tabindex="0" aria-label="Saída {i + 1}, {TAGS[i]}"
+      <g class="saida" class:sel={sel === i} role="button" tabindex="0" aria-label="Saída {i + 1}, {TAGS[i]}: {fmt(r.tensaoSaida, 1)} V"
         onclick={() => { sel = i; painel = 'saidas' }}
         onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && ((sel = i), (painel = 'saidas'))}>
         <rect x={x - 22} y="52" width="44" height="26" rx="4" />

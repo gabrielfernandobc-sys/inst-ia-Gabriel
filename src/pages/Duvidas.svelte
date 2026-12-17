@@ -121,6 +121,10 @@
         <button class="botao botao-secundario" onclick={copiar}>{copiado ? '✓ Copiado' : 'Copiar pergunta pronta'}</button>
       </div>
       <p class="aviso">A resposta de uma IA pode conter erros. Para normas e procedimentos, confira sempre a edição oficial e o procedimento da sua empresa.</p>
+      <p class="aviso">
+        “Perguntar no Claude” envia o texto da pergunta ao claude.ai, da Anthropic. Não inclua dados pessoais nem informações
+        confidenciais da empresa. Veja a <a href={link('privacidade')}>Política de privacidade</a>.
+      </p>
     </aside>
   </section>
 {/if}

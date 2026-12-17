@@ -8,6 +8,21 @@ if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
   new MutationObserver(pausar).observe(document.body, { childList: true, subtree: true })
 }
 
+// Tabelas largas rolam na horizontal (.tabela-rolagem): com tabindex, quem usa só o teclado também consegue rolá-las.
+let marcarPendente = false
+new MutationObserver(() => {
+  if (marcarPendente) return
+  marcarPendente = true
+  requestAnimationFrame(() => {
+    marcarPendente = false
+    document.querySelectorAll('.tabela-rolagem:not([tabindex])').forEach((e) => {
+      e.setAttribute('tabindex', '0')
+      e.setAttribute('role', 'region')
+      if (!e.hasAttribute('aria-label')) e.setAttribute('aria-label', 'Tabela (role para o lado para ver tudo)')
+    })
+  })
+}).observe(document.body, { childList: true, subtree: true })
+
 const app = mount(App, { target: document.getElementById('app')! })
 
 export default app

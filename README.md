@@ -28,6 +28,36 @@ Cada pull request roda `.github/workflows/testes.yml`: checagem de tipos, `npm t
 página estourando a largura, texto `NaN`/`undefined` ou página vazia. Se falhar, as capturas ficam no artefato
 `playwright` da execução.
 
+## Lançamento: termos, privacidade, direitos e Play Store
+
+- `src/lib/site.ts` é a fonte única dos dados públicos do app: nome, descrição, endereço oficial, endereços onde o
+  app é oficial, responsável (titular), e-mail de contato e hospedagem. O rodapé, as páginas legais, o termo de
+  aceite, o aviso de cópia e as etiquetas de SEO do `index.html` (via `vite.config.ts`) leem dali.
+- **Termo de aceite**: na primeira visita, `src/components/TermoAceite.svelte` pede o aceite dos Termos de uso e da
+  Política de privacidade (`#/termos`, `#/privacidade`). Nessas páginas o termo vira uma barra, para dar para ler
+  antes de aceitar. O aceite fica no aparelho (`instrumentacao:aceite:v1`). Mudou algo que a pessoa precisa saber?
+  Suba `TERMOS.versao` e `TERMOS.vigencia` em `site.ts`: todo mundo vê o termo de novo.
+- **Páginas legais** em `src/pages/legal/` (Termos, Privacidade, Direitos, normas e marcas, Contato), listadas em
+  `ROTAS_LEGAIS` de `src/lib/rota.svelte.ts`. Os textos citam `SITE`, então não precisam de edição ao trocar nome,
+  endereço ou contato.
+- **Dados no aparelho**: `src/lib/dados-locais.ts` lista tudo o que o app guarda no `localStorage`, para a política
+  de privacidade e para os botões "Baixar meus dados" e "Apagar tudo deste aparelho". O teste
+  `dados-locais.test.ts` falha se surgir uma chave `instrumentacao:*` nova fora da lista: inclua ela lá (e na
+  política, se for um tipo de dado novo).
+- **Cópia não oficial**: fora dos endereços de `SITE.hostsOficiais` (e de `localhost`), ou dentro de um quadro de
+  outro site, o app mostra um aviso vermelho com o link oficial (`src/components/AvisoCopia.svelte`).
+- **Licença**: `LICENSE` reserva todos os direitos (o código é público para leitura, não para cópia). O build gera
+  `licencas-terceiros.txt` com as licenças dos componentes de software livre.
+- **Segurança e SEO**: o build põe no `index.html` uma política de segurança de conteúdo (CSP) por `<meta>` (o
+  GitHub Pages não permite cabeçalhos), etiquetas Open Graph e dados estruturados (JSON-LD).
+- **Imagens**: `npm run imagens` (depois de `npm run build`) gera a imagem de compartilhamento, os ícones dos atalhos,
+  as capturas de tela do manifest e as imagens da Play Store a partir do app de verdade.
+- **Testes**: `e2e/lancamento.e2e.ts` (aceite, rodapé, dados, SEO) e `e2e/acessibilidade.e2e.ts` (WCAG 2.1 AA com
+  axe, tema claro e escuro). Os demais testes de tela aceitam o termo antes de abrir as páginas (`e2e/apoio.ts`).
+- **Play Store**: o app Android (TWA) fica em `android/`, montado pelo workflow `.github/workflows/android.yml`. O
+  passo a passo completo, da chave de assinatura ao teste fechado, está em [`android/README.md`](android/README.md),
+  e os textos da loja em [`android/loja/ficha.md`](android/loja/ficha.md).
+
 ## Estrutura
 
 - `src/lib/modulos.ts` — catálogo de trilhas e módulos.

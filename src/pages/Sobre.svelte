@@ -1,3 +1,8 @@
+<script lang="ts">
+  import { link } from '../lib/rota.svelte'
+  import { SITE, anosDireitos } from '../lib/site'
+</script>
+
 <h1>Sobre o app</h1>
 
 <section class="cartao">
@@ -14,7 +19,7 @@
   <p>
     O app explica as normas (ISA, IEC, API, NRs e padrões Petrobras) com textos e animações próprios. Ele não
     reproduz o texto das normas e não substitui a consulta à edição oficial nem aos procedimentos da sua
-    empresa.
+    empresa. Veja <a href={link('direitos')}>Direitos, normas e marcas</a>.
   </p>
 </section>
 
@@ -29,7 +34,18 @@
 
 <section class="cartao">
   <h2>Seus dados</h2>
-  <p>O progresso fica salvo apenas neste aparelho. Não há cadastro nem envio de dados.</p>
+  <p>
+    Não há cadastro, cookies nem rastreamento. O progresso fica salvo apenas neste aparelho, e você pode baixar ou apagar
+    tudo na <a href={link('privacidade')}>Política de privacidade</a>.
+  </p>
+</section>
+
+<section class="cartao">
+  <h2>Autoria</h2>
+  <p>
+    © {anosDireitos()} {SITE.titular}. Todos os direitos reservados. Leia os <a href={link('termos')}>Termos de uso</a>
+    ou fale pelo <a href={link('contato')}>contato</a>. Versão {__VERSAO_APP__}.
+  </p>
 </section>
 
 <style>

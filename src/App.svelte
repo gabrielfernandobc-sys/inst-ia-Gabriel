@@ -1,8 +1,15 @@
 <script lang="ts">
+  import { tick } from 'svelte'
+  import AvisoCopia from './components/AvisoCopia.svelte'
   import BotaoInstalar from './components/BotaoInstalar.svelte'
   import Carregar from './components/Carregar.svelte'
+  import Rodape from './components/Rodape.svelte'
+  import TermoAceite from './components/TermoAceite.svelte'
   import { ABAS as abas } from './lib/abas'
-  import { link, rota } from './lib/rota.svelte'
+  import { aceite } from './lib/aceite.svelte'
+  import { buscarModulo } from './lib/modulos'
+  import { ROTAS_LEGAIS, link, rota, type Rota } from './lib/rota.svelte'
+  import { SITE, TERMOS } from './lib/site'
   import Inicio from './pages/Inicio.svelte'
   import Modulo from './pages/Modulo.svelte'
   import Modulos from './pages/Modulos.svelte'
@@ -18,6 +25,10 @@
     calculos: () => import('./pages/Calculos.svelte'),
     fieldbus: () => import('./pages/Fieldbus.svelte'),
     comunicadores: () => import('./pages/Comunicadores.svelte'),
+    termos: () => import('./pages/legal/Termos.svelte'),
+    privacidade: () => import('./pages/legal/Privacidade.svelte'),
+    direitos: () => import('./pages/legal/Direitos.svelte'),
+    contato: () => import('./pages/legal/Contato.svelte'),
   }
 
   // Busca (tira-dúvidas), Progresso e Sobre viram ícones no canto do topo; as outras abas vão para o menu do topo
@@ -29,7 +40,54 @@
   const abaAtiva = $derived(
     rota.atual.nome === 'modulo' || rota.atual.nome === 'glossario' ? 'modulos' : rota.atual.nome,
   )
+
+  // Termo de aceite: aparece até a pessoa aceitar a versão em vigor. Nas páginas legais vira uma barra no pé.
+  const aceitou = $derived(aceite.atual?.versao === TERMOS.versao)
+  const rotaLegal = $derived((ROTAS_LEGAIS as readonly string[]).includes(rota.atual.nome))
+
+  // Título da aba do navegador por página (leitores de tela anunciam; o histórico e os favoritos ficam legíveis).
+  const TITULOS: Record<string, string> = {
+    modulos: 'Módulos',
+    glossario: 'Glossário',
+    termos: 'Termos de uso',
+    privacidade: 'Política de privacidade',
+    direitos: 'Direitos, normas e marcas',
+    contato: 'Contato',
+  }
+  function tituloDa(r: Rota): string {
+    if (r.nome === 'inicio') return `${SITE.nome}: aprenda, teste e tire dúvidas`
+    let t = TITULOS[r.nome] ?? abas.find((a) => a.nome === r.nome)?.rotulo ?? ''
+    if (r.nome === 'modulo') t = buscarModulo(r.id)?.titulo ?? 'Módulo'
+    if (r.nome === 'glossario' && r.termo) t = `${r.termo} · Glossário`
+    return t ? `${t} · ${SITE.nome}` : SITE.nome
+  }
+  $effect(() => {
+    document.title = tituloDa(rota.atual)
+  })
+
+  // Ao trocar de página, o foco vai para o conteúdo novo (quem usa teclado ou leitor de tela começa do topo dele).
+  // Trocas dentro da mesma página (seção do Fieldbus, calculadora escolhida…) não mexem no foco.
+  let conteudo = $state<HTMLElement>()
+  const chavePagina = $derived(rota.atual.nome === 'modulo' ? `modulo:${rota.atual.id}` : rota.atual.nome)
+  let primeiraPagina = true
+  $effect(() => {
+    void chavePagina
+    if (primeiraPagina) {
+      primeiraPagina = false
+      return
+    }
+    tick().then(() => conteudo?.focus({ preventScroll: true }))
+  })
+
+  function pularParaConteudo(e: MouseEvent) {
+    // O hash é a rota do app: o link de pular não pode mudá-lo.
+    e.preventDefault()
+    conteudo?.focus()
+    conteudo?.scrollIntoView()
+  }
 </script>
+
+<a class="pular" href="#conteudo" onclick={pularParaConteudo}>Pular para o conteúdo</a>
 
 <header class="topo">
   <div class="topo-conteudo">
@@ -55,7 +113,8 @@
   </div>
 </header>
 
-<main class="conteudo">
+<main class="conteudo" id="conteudo" tabindex="-1" bind:this={conteudo}>
+  <AvisoCopia />
   {#if rota.atual.nome === 'inicio'}
     <Inicio />
   {:else if rota.atual.nome === 'modulos'}
@@ -84,8 +143,21 @@
     {#key `${rota.atual.tela}-${rota.atual.id}`}
       <Carregar carregar={PAGINAS.simulacoes} props={{ tela: rota.atual.tela, id: rota.atual.id }} />
     {/key}
+  {:else if rota.atual.nome === 'termos' || rota.atual.nome === 'privacidade' || rota.atual.nome === 'direitos' || rota.atual.nome === 'contato'}
+    {#key rota.atual.nome}
+      <Carregar carregar={PAGINAS[rota.atual.nome]} />
+    {/key}
+  {/if}
+  {#if !aceitou && rotaLegal}
+    <TermoAceite barra />
   {/if}
 </main>
+
+<Rodape />
+
+{#if !aceitou && !rotaLegal}
+  <TermoAceite />
+{/if}
 
 <nav class="abas" aria-label="Principal" style:grid-template-columns="repeat({abasPrincipais.length}, 1fr)">
   {#each abasPrincipais as aba (aba.nome)}
@@ -164,10 +236,28 @@
     color: var(--texto);
     background: var(--superficie-2);
   }
+  .pular {
+    position: absolute;
+    left: 0.75rem;
+    top: -4rem;
+    z-index: 20;
+    padding: 0.6rem 1rem;
+    border-radius: 10px;
+    background: var(--destaque);
+    color: var(--sobre-destaque);
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .pular:focus {
+    top: 0.75rem;
+  }
   .conteudo {
     max-width: var(--largura);
     margin: 0 auto;
-    padding: 1.25rem 1rem calc(var(--altura-abas) + 2rem + env(safe-area-inset-bottom));
+    padding: 1.25rem 1rem 2rem;
+  }
+  .conteudo:focus {
+    outline: none;
   }
   .abas {
     position: fixed;
@@ -211,9 +301,6 @@
     }
     .abas {
       display: none;
-    }
-    .conteudo {
-      padding-bottom: 3rem;
     }
   }
 </style>

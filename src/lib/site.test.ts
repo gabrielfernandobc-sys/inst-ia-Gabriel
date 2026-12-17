@@ -1,0 +1,34 @@
+import { describe, expect, test } from 'vitest'
+import { motivoAvisoCopia } from './oficial'
+import { SITE, TERMOS, anosDireitos, dataPorExtenso } from './site'
+
+describe('aviso de cópia não oficial', () => {
+  test('endereço oficial e desenvolvimento não recebem aviso', () => {
+    for (const host of [...SITE.hostsOficiais, 'localhost', '127.0.0.1', '[::1]', 'app.localhost']) {
+      expect(motivoAvisoCopia(host, false), host).toBeNull()
+    }
+  })
+  test('outro endereço recebe aviso, mesmo parecido com o oficial', () => {
+    expect(motivoAvisoCopia('copia.example.com', false)).toBe('outro-endereco')
+    expect(motivoAvisoCopia(`${SITE.hostsOficiais[0]}.example.com`, false)).toBe('outro-endereco')
+    expect(motivoAvisoCopia('outro-usuario.github.io', false)).toBe('outro-endereco')
+  })
+  test('app dentro de um quadro (iframe) de outro site recebe aviso', () => {
+    expect(motivoAvisoCopia(SITE.hostsOficiais[0], true)).toBe('dentro-de-outro-site')
+  })
+})
+
+describe('dados do site', () => {
+  test('endereço oficial termina com barra e é de um host oficial', () => {
+    expect(SITE.url.endsWith('/')).toBe(true)
+    expect((SITE.hostsOficiais as readonly string[]).includes(new URL(SITE.url).hostname)).toBe(true)
+  })
+  test('vigência dos termos é uma data válida', () => {
+    expect(TERMOS.vigencia).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    expect(dataPorExtenso('2026-12-17')).toBe('17 de dezembro de 2026')
+  })
+  test('anos dos direitos autorais', () => {
+    expect(anosDireitos(new Date(2026, 5, 1))).toBe('2026')
+    expect(anosDireitos(new Date(2028, 0, 1))).toBe('2026–2028')
+  })
+})

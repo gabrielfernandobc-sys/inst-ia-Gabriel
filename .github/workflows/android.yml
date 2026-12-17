@@ -1,0 +1,141 @@
+name: App Android (Play Store)
+
+# Monta o app Android (TWA) que vai para a Play Store. O passo a passo está em android/README.md.
+#
+# - Em PR que mexe em android/: monta com uma chave descartável só para conferir que o projeto compila.
+#   Não guarda nada.
+# - Rodando à mão (Actions > App Android (Play Store) > Run workflow): monta e assina com a chave de envio
+#   guardada nos segredos do repositório e deixa o .aab (para a Play Store) e o .apk (para instalar no seu
+#   celular) para baixar no fim da página da execução. Sem os segredos, avisa e não guarda nada.
+#
+# Segredos (Settings > Secrets and variables > Actions):
+#   ANDROID_KEYSTORE_BASE64   o arquivo .keystore em base64
+#   ANDROID_KEYSTORE_SENHA    a senha do keystore
+#   ANDROID_CHAVE_SENHA       a senha da chave (no keystore PKCS12 do keytool, é a mesma do keystore)
+#   ANDROID_CHAVE_ALIAS       opcional; se faltar, vale "upload"
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'android/**'
+      - '.github/workflows/android.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android
+    env:
+      OFICIAL: ${{ github.event_name == 'workflow_dispatch' && secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Conferir versões (twa-manifest.json x app/build.gradle)
+        run: |
+          codigo=$(node -p "require('./twa-manifest.json').appVersionCode")
+          nome=$(node -p "require('./twa-manifest.json').appVersionName")
+          grep -q "versionCode $codigo\$" app/build.gradle || { echo "::error::versionCode de app/build.gradle difere de appVersionCode ($codigo) no twa-manifest.json"; exit 1; }
+          grep -q "versionName \"$nome\"" app/build.gradle || { echo "::error::versionName de app/build.gradle difere de appVersionName ($nome) no twa-manifest.json"; exit 1; }
+          echo "Versão $nome (código $codigo)"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: Montar (Gradle)
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease assembleRelease
+
+      - name: Preparar a chave
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_SENHA: ${{ secrets.ANDROID_KEYSTORE_SENHA }}
+          CHAVE_SENHA: ${{ secrets.ANDROID_CHAVE_SENHA }}
+          CHAVE_ALIAS: ${{ secrets.ANDROID_CHAVE_ALIAS }}
+        run: |
+          ks="$RUNNER_TEMP/assinatura.keystore"
+          if [ "$OFICIAL" = "true" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$ks"
+            alias="${CHAVE_ALIAS:-upload}"
+            senha_ks="$KEYSTORE_SENHA"
+            senha_chave="${CHAVE_SENHA:-$KEYSTORE_SENHA}"
+          else
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+              echo "::warning::Sem o segredo ANDROID_KEYSTORE_BASE64: montei com uma chave descartável, que a Play Store não aceita. Nada foi guardado. Veja android/README.md."
+            fi
+            alias=teste
+            senha_ks=$(openssl rand -hex 16)
+            senha_chave="$senha_ks"
+            keytool -genkeypair -keystore "$ks" -storetype PKCS12 -alias "$alias" -keyalg RSA -keysize 2048 \
+              -validity 1 -dname "CN=Teste descartavel" -storepass "$senha_ks" -keypass "$senha_chave" > /dev/null
+          fi
+          echo "::add-mask::$senha_ks"
+          echo "::add-mask::$senha_chave"
+          {
+            echo "KS=$ks"
+            echo "KS_ALIAS=$alias"
+            echo "KS_SENHA=$senha_ks"
+            echo "KS_CHAVE_SENHA=$senha_chave"
+          } >> "$GITHUB_ENV"
+
+      - name: Assinar o .aab e o .apk
+        run: |
+          mkdir -p saida
+          bt="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$KS" \
+            -storepass:env KS_SENHA -keypass:env KS_CHAVE_SENHA \
+            -signedjar saida/app-release.aab app/build/outputs/bundle/release/app-release.aab "$KS_ALIAS"
+          "$bt/zipalign" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/alinhado.apk"
+          "$bt/apksigner" sign --ks "$KS" --ks-key-alias "$KS_ALIAS" \
+            --ks-pass env:KS_SENHA --key-pass env:KS_CHAVE_SENHA \
+            --out saida/app-release.apk "$RUNNER_TEMP/alinhado.apk"
+          jarsigner -verify saida/app-release.aab > /dev/null
+          "$bt/apksigner" verify saida/app-release.apk
+          rm -f saida/*.idsig
+          ls -l saida
+
+      - name: Resumo (impressão digital da chave)
+        run: |
+          impressao=$(keytool -list -v -keystore "$KS" -alias "$KS_ALIAS" -storepass:env KS_SENHA | sed -n 's/^.*SHA256: //p' | head -1)
+          pacote=$(node -p "require('./twa-manifest.json').packageId")
+          versao=$(node -p "require('./twa-manifest.json').appVersionName")
+          {
+            echo "## App Android $versao"
+            echo
+            echo "- Pacote: \`$pacote\`"
+            if [ "$OFICIAL" = "true" ]; then
+              echo "- Assinado com a chave de envio. Impressão digital SHA-256 (vai no assetlinks.json):"
+              echo
+              echo "  \`$impressao\`"
+              echo
+              echo "- Baixe **app-android** no fim desta página: o \`.aab\` vai para a Play Console, o \`.apk\` instala no celular."
+            else
+              echo "- Montado com chave descartável só para conferir que o projeto compila. Nada foi guardado."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar o .aab e o .apk
+        if: env.OFICIAL == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-android
+          path: |
+            android/saida/app-release.aab
+            android/saida/app-release.apk
+          retention-days: 30
+
+      - name: Apagar a chave
+        if: always()
+        run: rm -f "$RUNNER_TEMP/assinatura.keystore"

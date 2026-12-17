@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.gabrielfernandobc_sys.instrumentacao",
+      "sha256_cert_fingerprints": [
+        "COLE_AQUI_A_IMPRESSAO_SHA256_DA_CHAVE_DE_ASSINATURA_DO_APP (Play Console > Integridade do app)",
+        "COLE_AQUI_A_IMPRESSAO_SHA256_DA_CHAVE_DE_ENVIO (aparece no resumo da montagem no GitHub)"
+      ]
+    }
+  }
+]

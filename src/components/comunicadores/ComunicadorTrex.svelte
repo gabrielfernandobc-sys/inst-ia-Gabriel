@@ -223,7 +223,7 @@
     position: absolute;
     inset: auto 0 45% 0;
     text-align: center;
-    color: #56616e;
+    color: #8a96a3;
     font-size: 12px;
   }
   .splash {
