@@ -1,9 +1,11 @@
 // Perguntas geradas na hora para pressão: absoluta × manométrica, unidades, sinal 4–20 mA,
-// coluna na linha de impulso, manifold e calibração.
+// coluna na linha de impulso, manifold, fluido de selagem e calibração.
 import { converter } from '../../lib/calculos/unidades'
 import { alternativasNumero, alternativasTexto, casasPara, dec, n } from '../../lib/quiz/formato'
+import { geradorFatos } from '../../lib/quiz/catalogo'
 import { geradorMaParaValor, geradorValorParaMa, TRANSMISSORES } from '../../lib/quiz/sinais'
 import type { GeradorPergunta } from '../tipos'
+import { EXEMPLOS, GLICERINA_AGUA, GLICERINA_PURA_FUSAO, erroPerdaSelante, recomendar, SOLUCOES, type Solucao } from './selagem'
 
 const PATM = 1.013
 
@@ -105,6 +107,163 @@ const manifold: GeradorPergunta = {
   },
 }
 
+// Fluido de selagem (N-1882 rev. F, Anexo E): a resposta sai da mesma lógica do assistente (selagem.ts).
+// Distratores plausíveis para cada solução.
+const DISTRATORES: Record<Solucao, Solucao[]> = {
+  seco: ['glicerina', 'proprio', 'agua', 'diafragma'],
+  proprio: ['glicerina', 'agua', 'diafragma', 'sem-selagem'],
+  agua: ['glicerina', 'proprio', 'diafragma', 'oleo-frio'],
+  glicerina: ['proprio', 'agua', 'diafragma', 'oleo-frio'],
+  'oleo-frio': ['glicerina', 'agua', 'proprio', 'diafragma'],
+  'sem-selagem': ['glicerina', 'agua', 'diafragma', 'proprio'],
+  diafragma: ['glicerina', 'proprio', 'agua'],
+  especifico: ['glicerina', 'agua', 'proprio'],
+  na: ['glicerina', 'agua', 'proprio'],
+}
+// Processo aquoso ou vapor: "água" e "o próprio fluido" seriam quase a mesma coisa.
+const AQUOSO = new Set(['vapor-dagua', 'agua', 'agua-acida', 'soda', 'amina'])
+const MEDE = { vazao: 'Transmissor de ΔP', nivel: 'Transmissor de ΔP', pressao: 'Transmissor de pressão' } as const
+const selagemServico: GeradorPergunta = {
+  id: 'pressao-selagem-servico',
+  licao: 'fluido-selagem',
+  gerar(s) {
+    const e = s.item(EXEMPLOS)
+    const r = recomendar(e.servico)
+    const aquoso = AQUOSO.has(e.servico.familia)
+    const erradas = s
+      .embaralhar(DISTRATORES[r.solucao])
+      .filter((x) => !(aquoso && ((r.solucao === 'agua' && x === 'proprio') || (r.solucao === 'proprio' && x === 'agua'))))
+    return {
+      enunciado: `${MEDE[e.servico.medicao]} para ${e.nome}. Pela N-1882 rev. F (Anexo E), qual a selagem?`,
+      ...alternativasTexto(SOLUCOES[r.solucao].nome, erradas.map((x) => SOLUCOES[x].nome), 4, [SOLUCOES['sem-selagem'].nome, SOLUCOES['oleo-frio'].nome]),
+      explicacao: `${r.motivos.join(' ')} Arranjo: ${r.arranjo}${r.alternativa ? ` ${r.alternativa}` : ''}`,
+    }
+  },
+}
+
+// Pares selante e processo coerentes com o Anexo E.
+const CASOS_PERDA = [
+  { sel: { nome: 'glicerina (densidade 1,26)', d: 1.26 }, proc: { nome: 'diesel instável (densidade 0,84)', d: 0.84 } },
+  { sel: { nome: 'glicerina (densidade 1,26)', d: 1.26 }, proc: { nome: 'gasóleo (densidade 0,90)', d: 0.9 } },
+  { sel: { nome: 'glicerina (densidade 1,26)', d: 1.26 }, proc: { nome: 'nafta pesada instável (densidade 0,76)', d: 0.76 } },
+  { sel: { nome: 'água (densidade 1,00)', d: 1.0 }, proc: { nome: 'nafta leve instável (densidade 0,66)', d: 0.66 } },
+  { sel: { nome: 'água (densidade 1,00)', d: 1.0 }, proc: { nome: 'petróleo (densidade 0,88)', d: 0.88 } },
+]
+const selagemPerda: GeradorPergunta = {
+  id: 'pressao-selagem-perda',
+  licao: 'fluido-selagem',
+  gerar(s) {
+    const { sel, proc } = s.item(CASOS_PERDA)
+    const perda = s.item([100, 150, 200, 250, 300, 400])
+    const span = s.item([1250, 2000, 2500, 3000, 5000])
+    const perna = s.chance() ? 'alta' : 'baixa'
+    const erro = erroPerdaSelante(sel.d, proc.d, perda, perna)
+    const pct = (erro / span) * 100
+    const fmt = (v: number) => `${v > 0 ? '+' : '−'}${n(Math.abs(v), 1)}% (lê a ${v > 0 ? 'mais' : 'menos'})`
+    const semProcesso = (Math.sign(erro) * sel.d * perda * 100) / span
+    return {
+      enunciado: `FT por placa, faixa de 0 a ${n(span)} mmH₂O, transmissor abaixo das tomadas, pernas seladas com ${sel.nome}. O processo é ${proc.nome}. Um vazamento na perna de ${perna} deixou ${n(perda)} mm de linha sem selante, ocupados pelo processo. Qual o erro na leitura de ΔP?`,
+      ...alternativasNumero(pct, [-pct, semProcesso, -semProcesso], fmt),
+      explicacao: `A perna de ${perna} ficou (${n(sel.d, 2)} − ${n(proc.d, 2)}) × ${n(perda)} = ${n(Math.abs(erro))} mmH₂O mais leve. ${perna === 'alta' ? 'Menos pressão do lado de alta: o ΔP lido cai' : 'Menos pressão do lado de baixa: o ΔP lido sobe'}, ${fmt(pct)} da faixa. Em vazão o erro ainda passa pela raiz quadrada. Por isso os potes ficam na mesma elevação e a selagem é conferida na manutenção.`,
+    }
+  },
+}
+
+const MISTURAS = GLICERINA_AGUA.filter((m) => [30, 40, 50, 60].includes(m.pct))
+const selagemCongelamento: GeradorPergunta = {
+  id: 'pressao-selagem-congelamento',
+  licao: 'fluido-selagem',
+  gerar(s) {
+    const tmin = s.item([-3, -5, -8, -10, -12, -15, -18, -25])
+    const margem = 5
+    const alvo = tmin - margem
+    const certa = MISTURAS.find((m) => m.congela <= alvo) ?? MISTURAS[MISTURAS.length - 1]
+    const t = (v: number, casas = 0) => n(v, casas).replace('-', '−')
+    const rotulo = (m: (typeof MISTURAS)[number]) => `${n(m.pct)}% de glicerina (congela a ${t(m.congela, 1)} °C)`
+    const erradas = MISTURAS.filter((m) => m !== certa).map(rotulo)
+    return {
+      enunciado: `O projeto pede glicerina diluída em água na selagem, e a mínima de inverno no local é ${t(tmin)} °C. Com margem de ${n(margem)} °C, qual a menor concentração que atende?`,
+      ...alternativasTexto(rotulo(certa), s.embaralhar([...erradas, `Glicerina pura (funde perto de ${n(GLICERINA_PURA_FUSAO)} °C)`])),
+      explicacao: `É preciso congelar abaixo de ${t(tmin)} − ${n(margem)} = ${t(alvo)} °C. A menor mistura que atende é ${rotulo(certa)}. Mais glicerina abaixa o ponto de congelamento só até cerca de 67% (−46 °C); acima disso ele volta a subir. A glicerina pura funde perto de ${n(GLICERINA_PURA_FUSAO)} °C e fica muito viscosa no frio. A N-1882 diz só "glicerina": a concentração vem da especificação do projeto.`,
+    }
+  },
+}
+
+const selagemFatos = geradorFatos('pressao-selagem-fatos', 'fluido-selagem', [
+  {
+    pergunta: 'Pela N-1882 rev. F, qual a montagem preferencial de um transmissor de ΔP em gás (ar, nitrogênio, hidrogênio, gás combustível)?',
+    certa: 'Acima das tomadas, sem selagem',
+    erradas: ['Abaixo das tomadas, com glicerina', 'Abaixo das tomadas, com água', 'Na altura das tomadas, com selo remoto'],
+    explicacao: 'A nota 1 do Anexo E diz que, com o transmissor acima das tomadas, não é preciso selar, e que essa montagem é a preferencial. O condensado drena para o processo.',
+  },
+  {
+    pergunta: 'Gás combustível com o transmissor obrigatoriamente abaixo das tomadas. Qual selante o Anexo E indica?',
+    certa: 'Glicerina',
+    erradas: ['Água', 'O próprio gás', 'Óleo próprio para temperaturas negativas'],
+    explicacao: 'Para ar, nitrogênio, hidrogênio, gás combustível e vapores de hidrocarboneto, o Anexo E indica glicerina quando o transmissor não fica acima. Com água no vapor, o selante passa a ser água.',
+  },
+  {
+    pergunta: 'Pela N-1882 rev. F, qual a selagem para nível de uma esfera de GLP?',
+    certa: 'Água',
+    erradas: ['Glicerina', 'O próprio GLP', 'Selo diafragma remoto'],
+    explicacao: 'Para GLP, propano e butano sem água, o Anexo E indica o próprio fluido em pressão e vazão, mas água em nível.',
+  },
+  {
+    pergunta: 'Pela N-1882 rev. F, qual a selagem para vazão de querosene?',
+    certa: 'O próprio fluido de processo',
+    erradas: ['Glicerina', 'Água', 'Selo diafragma remoto'],
+    explicacao: 'Querosene, diesel estável e nafta estável usam o próprio fluido em pressão e vazão. Em nível, o Anexo E indica glicerina.',
+  },
+  {
+    pergunta: 'Pela N-1882 rev. F, qual a selagem para vazão de gasóleo ou de óleo combustível?',
+    certa: 'Glicerina',
+    erradas: ['O próprio fluido de processo', 'Água', 'Óleo próprio para temperaturas negativas'],
+    explicacao: 'Pesados sem água vão com glicerina em pressão, vazão e nível. Com muita parafina ou ponto de fluidez acima do ambiente, aquecer as tomadas (nota 8).',
+  },
+  {
+    pergunta: 'Pela N-1882 rev. F, qual a selagem para vazão de petróleo ou de hidrocarboneto com água?',
+    certa: 'Água',
+    erradas: ['Glicerina', 'O próprio fluido de processo', 'Selo diafragma remoto'],
+    explicacao: 'Com água presente no processo, o Anexo E indica água como selante em pressão, vazão e nível.',
+  },
+  {
+    pergunta: 'Pela N-1882 rev. F, qual a selagem para pressão de soda cáustica?',
+    certa: 'Sem selagem',
+    erradas: ['Glicerina', 'O próprio fluido de processo', 'Óleo próprio para temperaturas negativas'],
+    explicacao: 'Em pressão de soda o Anexo E não pede selagem. Em vazão e nível, indica água.',
+  },
+  {
+    pergunta: 'Hidrocarboneto abaixo de 0 °C. Qual selante o Anexo E indica?',
+    certa: 'Óleo próprio para temperaturas negativas',
+    erradas: ['Glicerina', 'Água', 'O próprio fluido de processo'],
+    explicacao: 'No frio a água congela e a glicerina endurece. O Anexo E indica um óleo adequado para temperaturas negativas.',
+  },
+  {
+    pergunta: 'Pela N-1882 rev. F, qual a alternativa preferencial para nível de amina (DEA, MEA)?',
+    certa: 'Transmissor com diafragma remoto e capilar',
+    erradas: ['Água na perna molhada', 'O próprio fluido na perna molhada', 'Transmissor acima das tomadas, sem selagem'],
+    explicacao: 'O Anexo E indica glicerina para nível de amina, mas a nota 3 diz que o diafragma remoto é a alternativa preferencial, porque evita a selagem.',
+  },
+  {
+    pergunta: 'Pela N-1882 rev. F (9.3.3.5), em que aplicações o selo diafragma remoto deve ser evitado?',
+    certa: 'Vazão e ΔP pequeno, abaixo de cerca de 300 mmH₂O',
+    erradas: ['Produtos viscosos e corrosivos', 'Nível com vácuo', 'Temperaturas muito altas'],
+    explicacao: 'O erro do conjunto selo e capilar pesa demais em vazão e em faixas pequenas. Em viscosos, corrosivos e vácuo (com o transmissor abaixo) o selo é justamente uma das soluções.',
+  },
+  {
+    pergunta: 'O selante é mais pesado que o processo (glicerina com hidrocarboneto). Onde fica o transmissor?',
+    certa: 'Abaixo do tê ou pote de selagem',
+    erradas: ['Acima do tê ou pote de selagem', 'Na mesma altura da tubulação', 'Em qualquer posição'],
+    explicacao: 'O selante mais pesado fica embaixo da interface. Com o transmissor abaixo, ele fica preso entre o tê e o sensor e o processo, mais leve, fica em cima.',
+  },
+  {
+    pergunta: 'Na vazão por ΔP com potes ou tês de selagem, como devem ficar os das duas pernas?',
+    certa: 'Na mesma elevação',
+    erradas: ['O de alta mais alto que o de baixa', 'O de baixa mais alto que o de alta', 'Tanto faz: o ajuste de zero corrige'],
+    explicacao: 'Colunas de selante de mesma altura se anulam no ΔP. Diferença de cota vira erro fixo, que muda se a densidade do selante mudar.',
+  },
+])
+
 const PONTOS = [0, 0.25, 0.5, 0.75, 1]
 const erroCalibracao: GeradorPergunta = {
   id: 'pressao-calib-erro',
@@ -129,4 +288,16 @@ const erroCalibracao: GeradorPergunta = {
 
 const esperadoCal = geradorValorParaMa('pressao-calib-esperada', 'calibracao', [TRANSMISSORES.pressao])
 
-export const geradores: GeradorPergunta[] = [absoluta, unidades, maPressao, coluna, manifold, erroCalibracao, esperadoCal]
+export const geradores: GeradorPergunta[] = [
+  absoluta,
+  unidades,
+  maPressao,
+  coluna,
+  manifold,
+  selagemServico,
+  selagemPerda,
+  selagemCongelamento,
+  selagemFatos,
+  erroCalibracao,
+  esperadoCal,
+]

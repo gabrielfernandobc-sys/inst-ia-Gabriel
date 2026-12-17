@@ -221,4 +221,11 @@ export const FAQ: Faq[] = [
     chaves: ['api', 'rp', '551', '554', '555', '556', 'quais', 'publicacoes', 'normas'],
     link: { caminho: 'modulo/api-rp/licao/panorama', rotulo: 'Lição: panorama API' },
   },
+  {
+    id: 'fluido-selagem',
+    pergunta: 'Como escolho o fluido de selagem do transmissor de ΔP: glicerina, água, o próprio fluido ou outro?',
+    resposta: 'Pela N-1882 rev. F, Anexo E, que dá o selante por fluido e tipo de medição. Gás: transmissor acima, sem selagem; abaixo, glicerina (água se houver água no vapor). Vapor d’água, água ácida, petróleo e nafta leve instável: água. GLP: próprio fluido em pressão e vazão, água em nível. Querosene e diesel estável: próprio fluido, glicerina em nível. Instáveis e pesados: glicerina. Abaixo de 0 °C: óleo para temperatura negativa. Confira as notas da tabela (aquecimento, purga, diafragma remoto).',
+    chaves: ['selagem', 'selante', 'fluido de selagem', 'glicerina', 'pote', 'te de selagem', 'perna molhada', 'selo', 'n1882', 'anexo e', 'rev f', 'dp'],
+    link: { caminho: 'modulo/pressao/licao/fluido-selagem', rotulo: 'Lição: fluido de selagem' },
+  },
 ]

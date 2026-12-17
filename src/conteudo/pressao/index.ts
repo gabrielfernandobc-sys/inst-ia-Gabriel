@@ -1,9 +1,11 @@
 // Módulo "Pressão".
 import { comVerificacao, type ConteudoModulo } from '../tipos'
 import Calibracao from './licoes/Calibracao.svelte'
+import FluidoSelagem from './licoes/FluidoSelagem.svelte'
 import InstalacaoManifold from './licoes/InstalacaoManifold.svelte'
 import Transmissores from './licoes/Transmissores.svelte'
 import UnidadesReferencias from './licoes/UnidadesReferencias.svelte'
+import AssistenteSelagem from './pratica/AssistenteSelagem.svelte'
 import CalibracaoTransmissor from './pratica/CalibracaoTransmissor.svelte'
 import Manifold3Vias from './pratica/Manifold3Vias.svelte'
 import { quiz } from './quiz'
@@ -11,7 +13,7 @@ import { verificacao } from './verificacao'
 
 const conteudo: ConteudoModulo = {
   introducao:
-    'Pressão manométrica, absoluta e diferencial, unidades de campo, manômetros, transmissores e selos diafragma, instalação de tomadas e manifolds, e calibração com as found e as left. Inclui conversor de unidades, um manifold de 3 vias para operar e uma bancada de calibração.',
+    'Pressão manométrica, absoluta e diferencial, unidades de campo, manômetros, transmissores e selos diafragma, instalação de tomadas e manifolds, fluido de selagem pela N-1882 rev. F e calibração com as found e as left. Inclui um manifold de 3 vias para operar, um assistente de selagem e uma bancada de calibração.',
   licoes: comVerificacao([
     {
       id: 'unidades-referencias',
@@ -53,6 +55,20 @@ const conteudo: ConteudoModulo = {
       ],
     },
     {
+      id: 'fluido-selagem',
+      titulo: 'Fluido de selagem em transmissores de ΔP',
+      resumo: 'Glicerina, água, o próprio fluido ou outro: o Anexo E da N-1882 rev. F, por família de fluido.',
+      duracaoMin: 10,
+      componente: FluidoSelagem,
+      pontosChave: [
+        'A N-1882 rev. F traz no Anexo E o selante por fluido de processo e tipo de medição.',
+        'Gás: transmissor acima, sem selagem; se tiver de ir abaixo, glicerina (água se houver água no vapor).',
+        'Vapor d’água, processo com água, nafta leve instável e GLP em nível: água.',
+        'Instáveis e pesados: glicerina. Estáveis sem água em pressão e vazão: o próprio fluido.',
+        'Selo remoto: evitar em vazão e em ΔP pequeno; em vácuo, transmissor abaixo.',
+      ],
+    },
+    {
       id: 'calibracao',
       titulo: 'Calibração',
       resumo: 'LRV, URV e span, roteiro de 5 pontos, as found, as left e rastreabilidade.',
@@ -72,6 +88,12 @@ const conteudo: ConteudoModulo = {
       titulo: 'Manifold de 3 vias',
       resumo: 'Coloque um transmissor em operação e confira o zero sem estressar o sensor.',
       componente: Manifold3Vias,
+    },
+    {
+      id: 'assistente-selagem',
+      titulo: 'Assistente: qual selagem usar?',
+      resumo: 'Escolha o fluido e o tipo de medição e veja a selagem do Anexo E da N-1882 rev. F, com arranjo e cuidados.',
+      componente: AssistenteSelagem,
     },
     {
       id: 'calibracao-transmissor',

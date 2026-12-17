@@ -81,6 +81,22 @@ export const quiz: Quiz = {
       licao: 'instalacao-manifold',
     },
     {
+      id: 'selagem-petroleo',
+      enunciado: 'Pela N-1882 rev. F (Anexo E), qual a selagem de um transmissor de vazão de petróleo?',
+      alternativas: ['Água', 'Glicerina', 'O próprio fluido', 'Óleo para temperaturas negativas'],
+      correta: 0,
+      explicacao: 'Hidrocarbonetos com água e petróleo vão com água em pressão, vazão e nível. Com muita parafina, aquecer as tomadas.',
+      licao: 'fluido-selagem',
+    },
+    {
+      id: 'selagem-diafragma-vazao',
+      enunciado: 'Pela N-1882 rev. F, o selo diafragma remoto deve ser evitado em:',
+      alternativas: ['Medição de vazão', 'Nível de produto viscoso', 'Pressão de produto corrosivo', 'Nível com vácuo, transmissor abaixo'],
+      correta: 0,
+      explicacao: 'O item 9.3.3.5 pede evitar o selo remoto em vazão e em ΔP pequeno (abaixo de cerca de 300 mmH₂O). Em vácuo ele serve, com o transmissor abaixo da tomada (9.3.3.6).',
+      licao: 'fluido-selagem',
+    },
+    {
       id: 'span',
       enunciado: 'Transmissor de 2 a 12 bar. Qual é o span?',
       alternativas: ['10 bar', '12 bar', '14 bar', '6 bar'],
