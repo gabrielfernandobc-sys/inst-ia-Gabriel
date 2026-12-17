@@ -34,8 +34,6 @@ jobs:
     defaults:
       run:
         working-directory: android
-    env:
-      OFICIAL: ${{ github.event_name == 'workflow_dispatch' && secrets.ANDROID_KEYSTORE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -58,47 +56,45 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon bundleRelease assembleRelease
 
-      - name: Preparar a chave
+      # Um passo só: a chave e as senhas existem apenas dentro dele (nada vai para o ambiente dos outros passos).
+      - name: Assinar o .aab e o .apk
+        id: assinar
         env:
+          TEM_CHAVE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_SENHA: ${{ secrets.ANDROID_KEYSTORE_SENHA }}
           CHAVE_SENHA: ${{ secrets.ANDROID_CHAVE_SENHA }}
           CHAVE_ALIAS: ${{ secrets.ANDROID_CHAVE_ALIAS }}
+          EVENTO: ${{ github.event_name }}
         run: |
           ks="$RUNNER_TEMP/assinatura.keystore"
-          if [ "$OFICIAL" = "true" ]; then
+          trap 'rm -f "$ks"' EXIT
+          oficial=false
+          if [ "$EVENTO" = "workflow_dispatch" ] && [ "$TEM_CHAVE" = "true" ]; then
+            oficial=true
             echo "$KEYSTORE_BASE64" | base64 --decode > "$ks"
             alias="${CHAVE_ALIAS:-upload}"
-            senha_ks="$KEYSTORE_SENHA"
-            senha_chave="${CHAVE_SENHA:-$KEYSTORE_SENHA}"
+            export KS_SENHA="$KEYSTORE_SENHA"
+            export KS_CHAVE_SENHA="${CHAVE_SENHA:-$KEYSTORE_SENHA}"
           else
-            if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            if [ "$EVENTO" = "workflow_dispatch" ]; then
               echo "::warning::Sem o segredo ANDROID_KEYSTORE_BASE64: montei com uma chave descartável, que a Play Store não aceita. Nada foi guardado. Veja android/README.md."
             fi
             alias=teste
-            senha_ks=$(openssl rand -hex 16)
-            senha_chave="$senha_ks"
+            export KS_SENHA=$(openssl rand -hex 16)
+            export KS_CHAVE_SENHA="$KS_SENHA"
+            echo "::add-mask::$KS_SENHA"
             keytool -genkeypair -keystore "$ks" -storetype PKCS12 -alias "$alias" -keyalg RSA -keysize 2048 \
-              -validity 1 -dname "CN=Teste descartavel" -storepass "$senha_ks" -keypass "$senha_chave" > /dev/null
+              -validity 1 -dname "CN=Teste descartavel" -storepass:env KS_SENHA -keypass:env KS_CHAVE_SENHA > /dev/null
           fi
-          echo "::add-mask::$senha_ks"
-          echo "::add-mask::$senha_chave"
-          {
-            echo "KS=$ks"
-            echo "KS_ALIAS=$alias"
-            echo "KS_SENHA=$senha_ks"
-            echo "KS_CHAVE_SENHA=$senha_chave"
-          } >> "$GITHUB_ENV"
 
-      - name: Assinar o .aab e o .apk
-        run: |
           mkdir -p saida
           bt="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
-          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$KS" \
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$ks" \
             -storepass:env KS_SENHA -keypass:env KS_CHAVE_SENHA \
-            -signedjar saida/app-release.aab app/build/outputs/bundle/release/app-release.aab "$KS_ALIAS"
+            -signedjar saida/app-release.aab app/build/outputs/bundle/release/app-release.aab "$alias"
           "$bt/zipalign" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/alinhado.apk"
-          "$bt/apksigner" sign --ks "$KS" --ks-key-alias "$KS_ALIAS" \
+          "$bt/apksigner" sign --ks "$ks" --ks-key-alias "$alias" \
             --ks-pass env:KS_SENHA --key-pass env:KS_CHAVE_SENHA \
             --out saida/app-release.apk "$RUNNER_TEMP/alinhado.apk"
           jarsigner -verify saida/app-release.aab > /dev/null
@@ -106,16 +102,14 @@ jobs:
           rm -f saida/*.idsig
           ls -l saida
 
-      - name: Resumo (impressão digital da chave)
-        run: |
-          impressao=$(keytool -list -v -keystore "$KS" -alias "$KS_ALIAS" -storepass:env KS_SENHA | sed -n 's/^.*SHA256: //p' | head -1)
+          impressao=$(keytool -list -v -keystore "$ks" -alias "$alias" -storepass:env KS_SENHA | sed -n 's/^.*SHA256: //p' | head -1)
           pacote=$(node -p "require('./twa-manifest.json').packageId")
           versao=$(node -p "require('./twa-manifest.json').appVersionName")
           {
             echo "## App Android $versao"
             echo
             echo "- Pacote: \`$pacote\`"
-            if [ "$OFICIAL" = "true" ]; then
+            if [ "$oficial" = "true" ]; then
               echo "- Assinado com a chave de envio. Impressão digital SHA-256 (vai no assetlinks.json):"
               echo
               echo "  \`$impressao\`"
@@ -125,9 +119,10 @@ jobs:
               echo "- Montado com chave descartável só para conferir que o projeto compila. Nada foi guardado."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+          echo "oficial=$oficial" >> "$GITHUB_OUTPUT"
 
       - name: Guardar o .aab e o .apk
-        if: env.OFICIAL == 'true'
+        if: steps.assinar.outputs.oficial == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: app-android
@@ -136,6 +131,3 @@ jobs:
             android/saida/app-release.apk
           retention-days: 30
 
-      - name: Apagar a chave
-        if: always()
-        run: rm -f "$RUNNER_TEMP/assinatura.keystore"
