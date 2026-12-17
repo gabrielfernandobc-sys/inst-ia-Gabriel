@@ -13,6 +13,15 @@ describe('aviso de cópia não oficial', () => {
     expect(motivoAvisoCopia(`${SITE.hostsOficiais[0]}.example.com`, false)).toBe('outro-endereco')
     expect(motivoAvisoCopia('outro-usuario.github.io', false)).toBe('outro-endereco')
   })
+  test('prévias de um projeto oficial da Cloudflare Pages valem como oficiais; outros projetos, não', () => {
+    const hosts = ['instrumentacao.pages.dev']
+    expect(motivoAvisoCopia('instrumentacao.pages.dev', false, hosts)).toBeNull()
+    expect(motivoAvisoCopia('3f2a9c1e.instrumentacao.pages.dev', false, hosts)).toBeNull()
+    expect(motivoAvisoCopia('copia-instrumentacao.pages.dev', false, hosts)).toBe('outro-endereco')
+    expect(motivoAvisoCopia('instrumentacao.pages.dev.example.com', false, hosts)).toBe('outro-endereco')
+    // Fora da Cloudflare Pages, subdomínio não conta.
+    expect(motivoAvisoCopia('x.gabrielfernandobc-sys.github.io', false, ['gabrielfernandobc-sys.github.io'])).toBe('outro-endereco')
+  })
   test('app dentro de um quadro (iframe) de outro site recebe aviso', () => {
     expect(motivoAvisoCopia(SITE.hostsOficiais[0], true)).toBe('dentro-de-outro-site')
   })

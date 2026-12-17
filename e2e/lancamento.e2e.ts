@@ -96,3 +96,19 @@ test('index.html publicado tem SEO, prévia de compartilhamento e política de s
   expect(licencas).toContain('svelte')
   expect(licencas).toContain('MIT')
 })
+
+test('build traz robots.txt contra robôs de treinamento de IA e cabeçalhos de segurança para a Cloudflare', async () => {
+  const robots = readFileSync('dist/robots.txt', 'utf8')
+  // Um grupo com os robôs de treinamento, bloqueados; o resto (buscadores) liberado.
+  const [treino, resto] = robots.split(/\n\s*\n(?=User-agent: \*)/)
+  for (const robo of ['GPTBot', 'ClaudeBot', 'Google-Extended', 'CCBot']) expect(treino).toContain(`User-agent: ${robo}`)
+  expect(treino).toMatch(/Disallow: \/\s*$/)
+  expect(resto).toMatch(/User-agent: \*\s+Allow: \//)
+  const html = readFileSync('dist/index.html', 'utf8')
+  const cspMeta = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/)![1]
+  const cabecalhos = readFileSync('dist/_headers', 'utf8')
+  // A mesma CSP da página, mais o bloqueio de quadros, que só funciona por cabeçalho.
+  expect(cabecalhos).toContain(`Content-Security-Policy: ${cspMeta}; frame-ancestors 'none'`)
+  expect(cabecalhos).toContain('X-Frame-Options: DENY')
+  expect(cabecalhos).toMatch(/assets\/\*\n\s+Cache-Control: public, max-age=31536000, immutable/)
+})

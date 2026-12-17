@@ -82,8 +82,8 @@ violência, medo, sexo, linguagem imprópria, drogas, jogos de azar e compras. I
 chat, perfis nem conteúdo enviado por usuários). Compartilha localização: "Não". Compras digitais: "Não". Deve sair
 Livre (L) no Brasil.
 
-**Público-alvo** **(decisão sua)**: sugestão "16 e 17" e "18 ou mais" (alunos de curso técnico e profissionais).
-Não marque faixas abaixo de 13 anos: isso coloca o app na política de Famílias, com regras extras.
+**Público-alvo** (decidido: 16 anos ou mais): marque "16 e 17" e "18 ou mais". Não marque faixas abaixo de 13 anos:
+isso coloca o app na política de Famílias, com regras extras.
 
 **Apps de notícias, governo, finanças, saúde**: "Não" em todas.
 
@@ -107,6 +107,12 @@ Dois pontos que você deve conhecer antes de responder "Não coleta":
 
 Se um dia o app tiver login (decisão 1 da lista), a resposta muda: e-mail e identificador da conta passam a ser
 coletados. Atualize a política de privacidade do app antes, e esta ficha depois.
+
+## Países e conta
+
+- **Países e regiões** (em Produção e em cada teste): só **Brasil** (decidido).
+- **Conta de desenvolvedor**: pessoal (decidido). A Play mostra na página da loja o nome do desenvolvedor e o e-mail
+  de contato.
 
 ## Versão (Teste e lançamento)
 

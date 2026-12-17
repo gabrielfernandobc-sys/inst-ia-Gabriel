@@ -11,8 +11,9 @@ const pacote = JSON.parse(readFileSync('package.json', 'utf8')) as { version: st
 
 /**
  * Política de segurança de conteúdo: o app só carrega código, estilos, imagens e dados do próprio endereço. Vai como
- * <meta> porque o GitHub Pages não deixa configurar cabeçalhos. Só no build: o servidor de desenvolvimento usa
- * WebSocket e scripts próprios. 'unsafe-inline' em style-src é pelos atributos style dos componentes.
+ * <meta> porque o GitHub Pages não deixa configurar cabeçalhos; na Cloudflare Pages vai também no _headers. Só no
+ * build: o servidor de desenvolvimento usa WebSocket e scripts próprios. 'unsafe-inline' em style-src é pelos
+ * atributos style dos componentes.
  */
 const CSP = [
   "default-src 'self'",
@@ -101,6 +102,33 @@ function licencasTerceiros(): Plugin {
   }
 }
 
+/**
+ * Cabeçalhos HTTP para a Cloudflare Pages (arquivo _headers no build): a mesma CSP da <meta>, mais o que só funciona
+ * por cabeçalho (frame-ancestors e X-Frame-Options: nenhum site abre o app dentro de um quadro) e o cache dos arquivos
+ * com hash. O GitHub Pages ignora o arquivo.
+ */
+function cabecalhos(): Plugin {
+  return {
+    name: 'instrumentacao:cabecalhos',
+    apply: 'build',
+    generateBundle() {
+      const regras = [
+        `${base}*`,
+        `  Content-Security-Policy: ${CSP}; frame-ancestors 'none'`,
+        '  X-Frame-Options: DENY',
+        '  X-Content-Type-Options: nosniff',
+        '  Referrer-Policy: strict-origin-when-cross-origin',
+        '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+        `${base}assets/*`,
+        '  Cache-Control: public, max-age=31536000, immutable',
+        `${base}sw.js`,
+        '  Cache-Control: no-cache',
+      ]
+      this.emitFile({ type: 'asset', fileName: '_headers', source: regras.join('\n') + '\n' })
+    },
+  }
+}
+
 export default defineConfig({
   base,
   define: {
@@ -110,6 +138,7 @@ export default defineConfig({
     svelte(),
     paginaInicial(),
     licencasTerceiros(),
+    cabecalhos(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],

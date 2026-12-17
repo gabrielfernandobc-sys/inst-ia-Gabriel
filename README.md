@@ -23,6 +23,29 @@ Antes do primeiro `npm run e2e`, rode `npm run build` e `npx playwright install 
 Cada push na branch `main` publica no GitHub Pages pelo workflow `.github/workflows/deploy.yml`.
 Na primeira vez, ative em **Settings › Pages › Build and deployment › Source: GitHub Actions**.
 
+### Mudança para a Cloudflare Pages com o repositório privado
+
+Decidido em 17/12/2026: o código fica privado e o app passa a ser publicado pela Cloudflare Pages (gratuita: 500
+publicações por mês). O plano gratuito do GitHub não publica Pages de repositório privado, então a ordem importa:
+
+1. Crie uma conta gratuita em [dash.cloudflare.com](https://dash.cloudflare.com/sign-up).
+2. No painel: **Workers & Pages › Create › Pages › Connect to Git**. Autorize o app da Cloudflare no GitHub só para
+   este repositório e escolha-o.
+3. Nome do projeto: `instrumentacao-industrial` (o endereço vira `instrumentacao-industrial.pages.dev`; se o nome
+   estiver ocupado, a Cloudflare acrescenta letras).
+4. Build: framework **None**, comando `npm run build`, pasta de saída `dist`, branch de produção `main`. O Node 22
+   vem do arquivo `.node-version`. Salve e espere a primeira publicação.
+5. Abra o endereço novo. Até o passo 6, ele mostra o aviso vermelho de cópia não oficial: é esperado.
+6. Em `src/lib/site.ts`: `url` e `hostsOficiais` com o endereço novo e `hospedagem: HOSPEDAGENS.cloudflarePages`
+   (a política de privacidade passa a citar a Cloudflare). No app Android, troque o endereço (veja
+   `android/README.md`, "Mudar o pacote ou o endereço").
+7. Só então: **Settings › General › Danger Zone › Change visibility › Private**. O endereço do github.io sai do ar,
+   e o `deploy.yml` passa a ser pulado sozinho (ele só roda com o repositório público).
+
+Na Cloudflare, o build gera também `_headers` (a mesma política de segurança da página, mais o bloqueio de abrir o
+app dentro de outro site) e o `robots.txt` da raiz, que bloqueia os robôs de treinamento de IA. Com o repositório
+privado, as Actions (testes e app Android) gastam da cota gratuita do GitHub, de cerca de 2.000 minutos por mês.
+
 Cada pull request roda `.github/workflows/testes.yml`: checagem de tipos, `npm test`, build e os testes de tela
 (`e2e/telas.e2e.ts`), que abrem todas as páginas do app no desktop e no celular e falham com erro no console,
 página estourando a largura, texto `NaN`/`undefined` ou página vazia. Se falhar, as capturas ficam no artefato

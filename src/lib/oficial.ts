@@ -8,10 +8,21 @@ function local(host: string): boolean {
   return host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host.endsWith('.localhost') || host === ''
 }
 
+/** Host oficial, ou prévia de um projeto oficial da Cloudflare Pages (só o dono do projeto publica nesses subdomínios). */
+function oficial(host: string, hosts: readonly string[]): boolean {
+  return hosts.some(
+    (h) => host === h || (h.endsWith('.pages.dev') && host.endsWith(`.${h}`)),
+  )
+}
+
 export type MotivoAviso = 'outro-endereco' | 'dentro-de-outro-site'
 
-export function motivoAvisoCopia(host: string, emQuadro: boolean): MotivoAviso | null {
-  if (!local(host) && !(SITE.hostsOficiais as readonly string[]).includes(host)) return 'outro-endereco'
+export function motivoAvisoCopia(
+  host: string,
+  emQuadro: boolean,
+  hosts: readonly string[] = SITE.hostsOficiais,
+): MotivoAviso | null {
+  if (!local(host) && !oficial(host, hosts)) return 'outro-endereco'
   if (emQuadro) return 'dentro-de-outro-site'
   return null
 }

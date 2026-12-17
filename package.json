@@ -3,6 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "license": "UNLICENSED",
+  "author": "Gabriel Fernando Bernardes Caetano",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -1,0 +1,18 @@
+# Instrumentação Industrial
+# Buscadores podem indexar o app. Robôs que coletam páginas para treinar inteligência artificial, não: os Termos de
+# uso e a licença do app proíbem esse uso. Robôs de busca e os que buscam uma página a pedido de alguém continuam
+# liberados. Este arquivo só vale na raiz do endereço (ex.: https://<projeto>.pages.dev/robots.txt).
+
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: Meta-ExternalAgent
+User-agent: cohere-training-data-crawler
+User-agent: Bytespider
+Disallow: /
+
+User-agent: *
+Allow: /

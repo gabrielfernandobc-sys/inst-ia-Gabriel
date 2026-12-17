@@ -23,10 +23,11 @@ O workflow `.github/workflows/android.yml` monta o app no GitHub (não precisa d
 
 1. **Nome do pacote** (`packageId`). O provisório é `io.github.gabrielfernandobc_sys.instrumentacao`. Depois do
    primeiro envio para a Play Store, ele **nunca mais muda**. Com domínio próprio, o costume é o domínio ao contrário
-   (ex.: `br.com.seudominio.instrumentacao`).
+   (ex.: `br.com.seudominio.instrumentacao`). Ficou para depois, mas tem de estar decidido antes do primeiro envio.
 2. **Endereço**. O Android só abre o app sem barra de endereço se o arquivo `assetlinks.json` estiver na **raiz** do
    domínio (`https://dominio/.well-known/assetlinks.json`). O site hoje está em
-   `gabrielfernandobc-sys.github.io/inst-ia-Gabriel/`, que não é raiz. Há dois caminhos (passo 7).
+   `gabrielfernandobc-sys.github.io/inst-ia-Gabriel/`, que não é raiz. Decidido: o app vai para a Cloudflare Pages,
+   onde o endereço `<projeto>.pages.dev` já é a raiz. Faça a mudança (README da raiz, "Publicação") antes do passo 7.
 3. **Conta de desenvolvedor na Play Console** (taxa única de US$ 25) e **12 testadores** para o teste fechado.
 
 Mudou o pacote ou o endereço? Veja "Mudar o pacote ou o endereço", no fim.
@@ -108,12 +109,12 @@ impressão digital **SHA-256 da chave de assinatura do app**. Copie também a da
 passo 3 ou da mesma página). Preencha `assetlinks.modelo.json` com as duas e com o nome do pacote, e publique o
 arquivo como `/.well-known/assetlinks.json` na raiz do domínio. Os caminhos:
 
-- **Domínio próprio** (recomendado): o site passa a ficar na raiz do domínio, e o arquivo vai em
-  `public/.well-known/assetlinks.json` do app. Exige trocar o endereço no app (veja abaixo).
-- **Manter o github.io**: crie um repositório público chamado `gabrielfernandobc-sys.github.io` (o "site de usuário"
-  do GitHub Pages) só com `.well-known/assetlinks.json` e um arquivo vazio `.nojekyll` (sem ele o GitHub Pages
-  esconde pastas que começam com ponto). O arquivo fica em
-  `https://gabrielfernandobc-sys.github.io/.well-known/assetlinks.json`, e o app atual funciona sem mudanças.
+- **Cloudflare Pages** (o caminho decidido) ou domínio próprio: o site fica na raiz, e o arquivo vai em
+  `public/.well-known/assetlinks.json` do app. O endereço do app Android tem de ser o mesmo (veja "Mudar o pacote
+  ou o endereço", abaixo).
+- **Se o site continuasse no github.io**: seria preciso um repositório público chamado
+  `gabrielfernandobc-sys.github.io` (o "site de usuário" do GitHub Pages) só com `.well-known/assetlinks.json` e um
+  arquivo vazio `.nojekyll` (sem ele o GitHub Pages esconde pastas que começam com ponto).
 
 Para conferir: abra o endereço do arquivo no navegador e use a
 [ferramenta do Google](https://developers.google.com/digital-asset-links/tools/generator). Com o arquivo no ar, o
