@@ -11,8 +11,10 @@
   import SecaoLas from '../components/fieldbus/secoes/SecaoLas.svelte'
   import SecaoProblemas from '../components/fieldbus/secoes/SecaoProblemas.svelte'
   import SecaoVisao from '../components/fieldbus/secoes/SecaoVisao.svelte'
+  import { untrack } from 'svelte'
   import { bloco } from '../lib/fieldbus/blocos'
   import { SECOES_FIELDBUS as SECOES } from '../lib/fieldbus/secoes'
+  import { registrarAba, registrarPagina } from '../lib/progresso.svelte'
   import { link } from '../lib/rota.svelte'
 
   let { secao, item }: { secao?: string; item?: string } = $props()
@@ -20,6 +22,19 @@
   const blocoAberto = $derived(atual.id === 'blocos' && item ? bloco(item) : undefined)
   const indice = $derived(SECOES.indexOf(atual))
   const proxima = $derived(SECOES[indice + 1])
+
+  $effect(() => {
+    const s = atual
+    const b = blocoAberto
+    untrack(() => {
+      registrarAba('fieldbus', s.id)
+      registrarPagina(
+        b
+          ? { caminho: `fieldbus/blocos/${b.id}`, titulo: `${b.sigla}: ${b.nome}`, onde: 'Fieldbus · Bloco' }
+          : { caminho: s.id ? `fieldbus/${s.id}` : 'fieldbus', titulo: s.titulo, onde: s.id ? `Fieldbus · ${s.nome}` : 'Fieldbus' },
+      )
+    })
+  })
 </script>
 
 <header class="cabecalho">

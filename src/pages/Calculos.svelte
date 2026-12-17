@@ -1,8 +1,10 @@
 <script lang="ts">
   // Aba Cálculos: fórmulas de campo por grandeza e tecnologia, com animação do cálculo.
   import CalculadoraView from '../components/calculos/CalculadoraView.svelte'
+  import { untrack } from 'svelte'
   import { CALCULADORAS, calculadora, porTecnologia } from '../lib/calculos'
   import { GRANDEZAS, type Grandeza } from '../lib/calculos/tipos'
+  import { registrarPagina } from '../lib/progresso.svelte'
   import { link } from '../lib/rota.svelte'
   import { normalizar, palavras } from '../lib/texto'
 
@@ -11,6 +13,11 @@
   const calc = $derived(item ? calculadora(item) : undefined)
   const filtro = $derived(GRANDEZAS.find((g) => g.id === item)?.id as Grandeza | undefined)
   const grandezaDe = (g: Grandeza) => GRANDEZAS.find((x) => x.id === g)!
+
+  $effect(() => {
+    const c = calc
+    untrack(() => registrarPagina(c ? { caminho: `calculos/${c.id}`, titulo: c.tipo, onde: `Cálculos · ${c.tecnologia}` } : { caminho: 'calculos', titulo: 'Fórmulas de campo', onde: 'Cálculos' }))
+  })
 
   let busca = $state('')
   // Cada palavra da busca precisa aparecer, em qualquer ordem ("placa orifício" acha "Placa de orifício").

@@ -5,10 +5,11 @@
   import NavEtapas from '../components/modulo/NavEtapas.svelte'
   import QuizView from '../components/modulo/QuizView.svelte'
   import VisaoGeral from '../components/modulo/VisaoGeral.svelte'
-  import { listarEtapas } from '../conteudo/etapas'
+  import { caminhoEtapa, listarEtapas } from '../conteudo/etapas'
   import { carregarConteudo } from '../conteudo'
+  import type { ConteudoModulo } from '../conteudo/tipos'
   import { TRILHAS, buscarModulo } from '../lib/modulos'
-  import { concluirLicao, registrarVisita } from '../lib/progresso.svelte'
+  import { concluirLicao, registrarPagina, registrarVisita } from '../lib/progresso.svelte'
   import { link } from '../lib/rota.svelte'
 
   let { id, secao, item }: { id: string; secao?: string; item?: string } = $props()
@@ -20,6 +21,21 @@
     const atual = modulo
     // untrack: registrar a visita altera o progresso e não deve reexecutar este efeito.
     if (atual) untrack(() => registrarVisita(atual.id))
+  })
+
+  // "Continuar de onde parou" do Início: guarda a etapa aberta (lição, prática ou quiz) ou a página do módulo.
+  let carregado = $state<ConteudoModulo>()
+  conteudo.then((c) => (carregado = c))
+  $effect(() => {
+    const [m, c, s, i] = [modulo, carregado, secao, item]
+    if (!m) return
+    untrack(() => {
+      const e = c && s ? listarEtapas(c).find((x) => x.secao === s && x.id === i) : undefined
+      const tipo = e?.secao === 'licao' ? 'Lição' : e?.secao === 'pratica' ? 'Prática' : 'Quiz'
+      registrarPagina(
+        e ? { caminho: caminhoEtapa(m.id, e), titulo: e.titulo, onde: `${m.titulo} · ${tipo}` } : { caminho: `modulo/${m.id}`, titulo: m.titulo, onde: 'Módulo' },
+      )
+    })
   })
 </script>
 

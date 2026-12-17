@@ -919,6 +919,33 @@
     font-size: 0.82rem;
     color: var(--texto-2);
   }
+  /* Celular: modos e ações em duas linhas finas (as ações rolam de lado), para a planta caber na primeira tela. */
+  @media (max-width: 759px) {
+    .barra {
+      gap: 0.4rem;
+    }
+    .modos button {
+      padding: 0.4rem 0.75rem;
+    }
+    .acoes {
+      flex-wrap: nowrap;
+      width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .acoes::-webkit-scrollbar {
+      display: none;
+    }
+    .acoes > * {
+      flex: none;
+    }
+    .acao {
+      padding: 0.4rem 0.65rem;
+    }
+    .dica {
+      font-size: 0.78rem;
+    }
+  }
   .area {
     display: grid;
     gap: 0.75rem;

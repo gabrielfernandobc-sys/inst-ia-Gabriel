@@ -1,7 +1,7 @@
 <script lang="ts">
   // Aba Comunicadores: como ligar o comunicador HART/FF, quando usar o resistor de 250 Ω, erros comuns
   // e os simuladores dos comunicadores tipo 475 e tipo Trex, com menus que se percorrem nos botões do aparelho.
-  import type { Component } from 'svelte'
+  import { untrack, type Component } from 'svelte'
   import ChecagemRapida from '../components/modulo/ChecagemRapida.svelte'
   import SimuladorComunicador from '../components/comunicadores/SimuladorComunicador.svelte'
   import Erros from '../components/comunicadores/licoes/Erros.svelte'
@@ -12,6 +12,7 @@
   import { GERADORES } from '../lib/comunicadores/geradores'
   import { APARELHOS, LICOES_COMUNICADORES, type LicaoComunicador } from '../lib/comunicadores/secoes'
   import { VERIFICACAO } from '../lib/comunicadores/verificacao'
+  import { registrarAba, registrarPagina } from '../lib/progresso.svelte'
   import { link } from '../lib/rota.svelte'
 
   let { secao }: { secao?: string } = $props()
@@ -23,6 +24,18 @@
   const licao = $derived(LICOES.find((l) => l.id === secao))
   const aparelho = $derived(APARELHOS.find((a) => a.id === secao))
   const indice = $derived(licao ? LICOES.indexOf(licao) : -1)
+
+  $effect(() => {
+    const item = licao ?? aparelho
+    untrack(() => {
+      if (item) registrarAba('comunicadores', item.id)
+      registrarPagina(
+        item
+          ? { caminho: `comunicadores/${item.id}`, titulo: item.titulo, onde: licao ? 'Comunicadores · Lição' : 'Comunicadores · Simulador' }
+          : { caminho: 'comunicadores', titulo: 'Ligar, configurar e não errar', onde: 'Comunicadores' },
+      )
+    })
+  })
 </script>
 
 {#snippet aviso()}

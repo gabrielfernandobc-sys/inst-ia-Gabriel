@@ -1,30 +1,25 @@
 <script lang="ts">
   import BotaoInstalar from './components/BotaoInstalar.svelte'
+  import Carregar from './components/Carregar.svelte'
+  import { ABAS as abas } from './lib/abas'
   import { link, rota } from './lib/rota.svelte'
   import Inicio from './pages/Inicio.svelte'
   import Modulo from './pages/Modulo.svelte'
   import Modulos from './pages/Modulos.svelte'
-  import Progresso from './pages/Progresso.svelte'
   import Sobre from './pages/Sobre.svelte'
-  import Glossario from './pages/Glossario.svelte'
-  import Duvidas from './pages/Duvidas.svelte'
-  import Simulacoes from './pages/Simulacoes.svelte'
-  import Calculos from './pages/Calculos.svelte'
-  import Fieldbus from './pages/Fieldbus.svelte'
-  import Comunicadores from './pages/Comunicadores.svelte'
 
-  type Aba = { nome: string; rotulo: string; curto?: string; caminho: string; d: string }
-  const abas: Aba[] = [
-    { nome: 'inicio', rotulo: 'Início', caminho: '', d: 'M4 13 16 4l12 9v14a1 1 0 0 1-1 1h-7v-8h-8v8H5a1 1 0 0 1-1-1Z' },
-    { nome: 'modulos', rotulo: 'Módulos', caminho: 'modulos', d: 'M4 4h10v10H4Zm14 0h10v10H18ZM4 18h10v10H4Zm14 0h10v10H18Z' },
-    { nome: 'simulacoes', rotulo: 'Simulações', caminho: 'simulacoes', d: 'M3 5h9v7H3Zm17 15h9v7h-9ZM12 8.5h4.5v15H20' },
-    { nome: 'calculos', rotulo: 'Cálculos', caminho: 'calculos', d: 'M8 3h16a1 1 0 0 1 1 1v24a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm3 4h10v5H11Zm0 10h2m3 0h0.5m3.5 0h1M11 22h2m3 0h0.5m3.5 0h1' },
-    { nome: 'fieldbus', rotulo: 'Fieldbus', caminho: 'fieldbus', d: 'M2 8h28M7.5 8v10m8.5-10v10m8.5-10v10M5 18h5v6H5Zm8.5 0h5v6h-5Zm8.5 0h5v6h-5Z' },
-    { nome: 'comunicadores', rotulo: 'Comunicadores', curto: 'Comunic.', caminho: 'comunicadores', d: 'M10 4h12a2 2 0 0 1 2 2v22a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm1.5 3.5h9v8h-9ZM13 20h.5m2.5 0h.5m2.5 0h.5M13 24h.5m2.5 0h.5m2.5 0h.5M12 4V1.5m8 2.5V1.5' },
-    { nome: 'duvidas', rotulo: 'Buscar no app', caminho: 'duvidas', d: 'M14 24a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm7.2-2.8L28 28' },
-    { nome: 'progresso', rotulo: 'Progresso', caminho: 'progresso', d: 'M4 28V18m8 10V10m8 18v-14m8 14V4' },
-    { nome: 'sobre', rotulo: 'Sobre', caminho: 'sobre', d: 'M16 29a13 13 0 1 0 0-26 13 13 0 0 0 0 26Zm0-15v8m0-12.5v.5' },
-  ]
+  // As abas práticas, a busca, o glossário e o progresso carregam só quando abertas: quem entra por um módulo
+  // não baixa nem interpreta o editor de simulações, as 47 calculadoras e os simuladores dos comunicadores.
+  const PAGINAS = {
+    progresso: () => import('./pages/Progresso.svelte'),
+    glossario: () => import('./pages/Glossario.svelte'),
+    duvidas: () => import('./pages/Duvidas.svelte'),
+    simulacoes: () => import('./pages/Simulacoes.svelte'),
+    calculos: () => import('./pages/Calculos.svelte'),
+    fieldbus: () => import('./pages/Fieldbus.svelte'),
+    comunicadores: () => import('./pages/Comunicadores.svelte'),
+  }
+
   // Busca (tira-dúvidas), Progresso e Sobre viram ícones no canto do topo; as outras abas vão para o menu do topo
   // (desktop) e para a barra de baixo (celular), que se ajusta ao número de abas.
   const NO_CANTO = ['duvidas', 'progresso', 'sobre']
@@ -70,24 +65,24 @@
       <Modulo id={rota.atual.id} secao={rota.atual.secao} item={rota.atual.item} />
     {/key}
   {:else if rota.atual.nome === 'progresso'}
-    <Progresso />
+    <Carregar carregar={PAGINAS.progresso} />
   {:else if rota.atual.nome === 'sobre'}
     <Sobre />
   {:else if rota.atual.nome === 'glossario'}
-    <Glossario termo={rota.atual.termo} />
+    <Carregar carregar={PAGINAS.glossario} props={{ termo: rota.atual.termo }} />
   {:else if rota.atual.nome === 'duvidas'}
-    <Duvidas pergunta={rota.atual.pergunta} />
+    <Carregar carregar={PAGINAS.duvidas} props={{ pergunta: rota.atual.pergunta }} />
   {:else if rota.atual.nome === 'calculos'}
-    <Calculos item={rota.atual.item} />
+    <Carregar carregar={PAGINAS.calculos} props={{ item: rota.atual.item }} />
   {:else if rota.atual.nome === 'fieldbus'}
-    <Fieldbus secao={rota.atual.secao} item={rota.atual.item} />
+    <Carregar carregar={PAGINAS.fieldbus} props={{ secao: rota.atual.secao, item: rota.atual.item }} />
   {:else if rota.atual.nome === 'comunicadores'}
     {#key rota.atual.secao}
-      <Comunicadores secao={rota.atual.secao} />
+      <Carregar carregar={PAGINAS.comunicadores} props={{ secao: rota.atual.secao }} />
     {/key}
   {:else if rota.atual.nome === 'simulacoes'}
     {#key `${rota.atual.tela}-${rota.atual.id}`}
-      <Simulacoes tela={rota.atual.tela} id={rota.atual.id} />
+      <Carregar carregar={PAGINAS.simulacoes} props={{ tela: rota.atual.tela, id: rota.atual.id }} />
     {/key}
   {/if}
 </main>
