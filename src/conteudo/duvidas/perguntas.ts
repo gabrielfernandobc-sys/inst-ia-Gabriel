@@ -221,4 +221,11 @@ export const FAQ: Faq[] = [
     chaves: ['api', 'rp', '551', '554', '555', '556', 'quais', 'publicacoes', 'normas'],
     link: { caminho: 'modulo/api-rp/licao/panorama', rotulo: 'Lição: panorama API' },
   },
+  {
+    id: 'fluido-selagem',
+    pergunta: 'Como escolho o fluido de selagem do transmissor de ΔP: glicerina, água, o próprio fluido ou um específico?',
+    resposta: 'Líquido limpo e estável: o próprio fluido. Vapor: condensado (água), com potes na mesma elevação. Hidrocarboneto que vaporiza ou congela (GLP, propano): glicerina com água de 50 a 60%, transmissor abaixo do tê. Solução aquosa ou amina: glicerina se dissolve, então silicone, fluorado ou selo diafragma. Cloro e oxigênio: fluorado. Viscoso, corrosivo ou vácuo: selo diafragma em nível e pressão, evitado em vazão. A N-1882 diz quando selar e como instalar; confirme a revisão do projeto.',
+    chaves: ['selagem', 'selante', 'fluido de selagem', 'glicerina', 'glicol', 'pote', 'te de selagem', 'perna molhada', 'selo', 'n1882', 'silicone', 'fluorado', 'dp'],
+    link: { caminho: 'modulo/pressao/licao/fluido-selagem', rotulo: 'Lição: fluido de selagem' },
+  },
 ]

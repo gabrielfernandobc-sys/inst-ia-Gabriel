@@ -81,6 +81,22 @@ export const quiz: Quiz = {
       licao: 'instalacao-manifold',
     },
     {
+      id: 'selante-cloro',
+      enunciado: 'Que selante usar em um transmissor de vazão de cloro líquido?',
+      alternativas: ['Fluido fluorado inerte', 'Glicerina com água', 'Óleo de silicone', 'O próprio cloro, sem selagem'],
+      correta: 0,
+      explicacao: 'Cloro e oxigênio são oxidantes fortes: glicerina, óleo e silicone podem reagir. Só um fluorado inerte é seguro.',
+      licao: 'fluido-selagem',
+    },
+    {
+      id: 'selagem-diafragma-vazao',
+      enunciado: 'Pela N-1882 (rev. D), o selo diafragma deve ser evitado em:',
+      alternativas: ['Medição de vazão', 'Nível de produto viscoso', 'Pressão de produto corrosivo', 'Nível de tanque de soda'],
+      correta: 0,
+      explicacao: 'O item 9.3.5.6 pede evitar selo diafragma em vazão, em ΔP de internos de torre e em baixa pressão absoluta. Em vazão, prefere-se tê de selagem.',
+      licao: 'fluido-selagem',
+    },
+    {
       id: 'span',
       enunciado: 'Transmissor de 2 a 12 bar. Qual é o span?',
       alternativas: ['10 bar', '12 bar', '14 bar', '6 bar'],

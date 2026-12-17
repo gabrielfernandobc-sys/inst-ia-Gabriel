@@ -1,9 +1,11 @@
 // Perguntas geradas na hora para pressão: absoluta × manométrica, unidades, sinal 4–20 mA,
-// coluna na linha de impulso, manifold e calibração.
+// coluna na linha de impulso, manifold, fluido de selagem e calibração.
 import { converter } from '../../lib/calculos/unidades'
 import { alternativasNumero, alternativasTexto, casasPara, dec, n } from '../../lib/quiz/formato'
+import { geradorFatos } from '../../lib/quiz/catalogo'
 import { geradorMaParaValor, geradorValorParaMa, TRANSMISSORES } from '../../lib/quiz/sinais'
 import type { GeradorPergunta } from '../tipos'
+import { EXEMPLOS, GLICERINA_AGUA, GLICERINA_PURA_FUSAO, erroPerdaSelante, recomendar, SOLUCOES, type Solucao } from './selagem'
 
 const PATM = 1.013
 
@@ -105,6 +107,144 @@ const manifold: GeradorPergunta = {
   },
 }
 
+// Fluido de selagem: a resposta sai da mesma lógica do assistente (selagem.ts).
+// Distratores plausíveis para cada solução; fora deles, os que também valeriam no caso.
+const DISTRATORES: Record<Solucao, Solucao[]> = {
+  seco: ['proprio', 'glicerina', 'agua'],
+  proprio: ['glicerina', 'diafragma', 'agua', 'especifico'],
+  agua: ['glicerina', 'seco', 'especifico', 'diafragma'],
+  glicerina: ['proprio', 'agua', 'diafragma', 'seco'],
+  especifico: ['glicerina', 'agua', 'proprio'],
+  diafragma: ['glicerina', 'proprio', 'agua'],
+  reavaliar: ['diafragma', 'glicerina', 'proprio'],
+}
+const MEDE = { vazao: 'Transmissor de ΔP', nivel: 'Transmissor de nível por ΔP', pressao: 'Transmissor de pressão' } as const
+const selagemServico: GeradorPergunta = {
+  id: 'pressao-selagem-servico',
+  licao: 'fluido-selagem',
+  gerar(s) {
+    const e = s.item(EXEMPLOS)
+    const r = recomendar(e.servico)
+    // processo aquoso ou vapor: "água" e "o próprio fluido" seriam a mesma coisa
+    const aquoso = e.servico.base === 'aquoso' || e.servico.fase === 'vapor'
+    const erradas = s.embaralhar(DISTRATORES[r.solucao]).filter((x) => !(aquoso && ((r.solucao === 'agua' && x === 'proprio') || (r.solucao === 'proprio' && x === 'agua'))))
+    const nomes = erradas.map((x) => SOLUCOES[x].nome)
+    return {
+      enunciado: `${MEDE[e.servico.medicao]} para ${e.nome}. Qual a selagem mais indicada?`,
+      ...alternativasTexto(SOLUCOES[r.solucao].nome, nomes, 4, [SOLUCOES.reavaliar.nome]),
+      explicacao: `${r.motivos.join(' ')} Arranjo: ${r.arranjo}`,
+    }
+  },
+}
+
+const SELANTES = [
+  { nome: 'glicerina com água a 50% (densidade 1,13)', d: 1.13 },
+  { nome: 'glicerina com água a 60% (densidade 1,16)', d: 1.16 },
+  { nome: 'água (densidade 1,00)', d: 1.0 },
+]
+const PROCESSOS_LEVES = [
+  { nome: 'propano (densidade 0,50)', d: 0.5 },
+  { nome: 'butano (densidade 0,58)', d: 0.58 },
+  { nome: 'nafta (densidade 0,70)', d: 0.7 },
+]
+const selagemPerda: GeradorPergunta = {
+  id: 'pressao-selagem-perda',
+  licao: 'fluido-selagem',
+  gerar(s) {
+    const sel = s.item(SELANTES)
+    const proc = s.item(PROCESSOS_LEVES)
+    const perda = s.item([100, 150, 200, 250, 300, 400])
+    const span = s.item([1250, 2000, 2500, 3000, 5000])
+    const perna = s.chance() ? 'alta' : 'baixa'
+    const erro = erroPerdaSelante(sel.d, proc.d, perda, perna)
+    const pct = (erro / span) * 100
+    const fmt = (v: number) => `${v > 0 ? '+' : '−'}${n(Math.abs(v), 1)}% (lê a ${v > 0 ? 'mais' : 'menos'})`
+    const semProcesso = (Math.sign(erro) * sel.d * perda * 100) / span
+    return {
+      enunciado: `FT por placa, faixa de 0 a ${n(span)} mmH₂O, transmissor abaixo das tomadas, pernas seladas com ${sel.nome}. O processo é ${proc.nome}. Um vazamento na perna de ${perna} deixou ${n(perda)} mm de linha sem selante, ocupados pelo processo. Qual o erro na leitura de ΔP?`,
+      ...alternativasNumero(pct, [-pct, semProcesso, -semProcesso], fmt),
+      explicacao: `A perna de ${perna} ficou (${n(sel.d, 2)} − ${n(proc.d, 2)}) × ${n(perda)} = ${n(Math.abs(erro))} mmH₂O mais leve. ${perna === 'alta' ? 'Menos pressão do lado de alta: o ΔP lido cai' : 'Menos pressão do lado de baixa: o ΔP lido sobe'}, ${fmt(pct)} da faixa. Em vazão o erro ainda passa pela raiz quadrada. Por isso os potes ficam na mesma elevação e a selagem é conferida na manutenção.`,
+    }
+  },
+}
+
+const MISTURAS = GLICERINA_AGUA.filter((m) => [30, 40, 50, 60].includes(m.pct))
+const selagemCongelamento: GeradorPergunta = {
+  id: 'pressao-selagem-congelamento',
+  licao: 'fluido-selagem',
+  gerar(s) {
+    const tmin = s.item([-3, -5, -8, -10, -12, -15, -18, -25])
+    const margem = 5
+    const alvo = tmin - margem
+    const certa = MISTURAS.find((m) => m.congela <= alvo) ?? MISTURAS[MISTURAS.length - 1]
+    const t = (v: number, casas = 0) => n(v, casas).replace('-', '−')
+    const rotulo = (m: (typeof MISTURAS)[number]) => `${n(m.pct)}% de glicerina (congela a ${t(m.congela, 1)} °C)`
+    const erradas = MISTURAS.filter((m) => m !== certa).map(rotulo)
+    return {
+      enunciado: `A mínima de inverno no local da unidade é ${t(tmin)} °C. Com margem de ${n(margem)} °C, qual a menor concentração de glicerina em água que atende para selar um transmissor de hidrocarboneto?`,
+      ...alternativasTexto(rotulo(certa), s.embaralhar([...erradas, `Glicerina pura (solidifica perto de ${n(GLICERINA_PURA_FUSAO)} °C)`])),
+      explicacao: `É preciso congelar abaixo de ${t(tmin)} − ${n(margem)} = ${t(alvo)} °C. A menor mistura que atende é ${rotulo(certa)}. Mais glicerina abaixa o ponto de congelamento só até cerca de 67% (−46 °C); acima disso ele volta a subir, e a glicerina pura solidifica perto de ${n(GLICERINA_PURA_FUSAO)} °C. Muitos projetos padronizam 50% ou 60% para ter folga.`,
+    }
+  },
+}
+
+const selagemFatos = geradorFatos('pressao-selagem-fatos', 'fluido-selagem', [
+  {
+    pergunta: 'Por que a glicerina não serve para selar uma linha de soda cáustica, amina ou água?',
+    certa: 'Ela se dissolve em soluções aquosas e a selagem se perde',
+    erradas: ['É mais leve que essas soluções', 'Congela a 0 °C', 'Conduz eletricidade e afeta o sinal', 'É corrosiva para o inox'],
+    explicacao: 'Glicerina é miscível em água, álcoois, glicóis e aminas. Em processo aquoso ela se dilui, a densidade da coluna muda e o zero anda. Use um selante imiscível em água ou selo diafragma.',
+  },
+  {
+    pergunta: 'O selante é mais pesado que o processo (glicerina com hidrocarboneto). Onde fica o transmissor?',
+    certa: 'Abaixo do tê ou pote de selagem',
+    erradas: ['Acima do tê ou pote de selagem', 'Na mesma altura da tubulação', 'Em qualquer posição'],
+    explicacao: 'O selante mais pesado fica embaixo da interface. Com o transmissor abaixo, ele fica preso entre o tê e o sensor e o processo, mais leve, fica em cima.',
+  },
+  {
+    pergunta: 'O selante é mais leve que o processo (óleo de silicone com uma solução ácida). Onde fica o transmissor?',
+    certa: 'Acima do tê de selagem',
+    erradas: ['Abaixo do tê de selagem', 'Sempre abaixo das tomadas, como em todo líquido', 'Em qualquer posição'],
+    explicacao: 'O selante mais leve sobe. Com o transmissor acima do tê, o óleo ocupa a linha até o sensor e a solução, mais pesada, fica embaixo, do lado do processo.',
+  },
+  {
+    pergunta: 'Na vazão por ΔP com potes ou tês de selagem, como devem ficar os das duas pernas?',
+    certa: 'Na mesma elevação',
+    erradas: ['O de alta mais alto que o de baixa', 'O de baixa mais alto que o de alta', 'Tanto faz: o ajuste de zero corrige'],
+    explicacao: 'Colunas de selante de mesma altura se anulam no ΔP. Diferença de cota vira erro fixo, que muda se a densidade do selante mudar.',
+  },
+  {
+    pergunta: 'Em vazão de vapor d\'água, o que sela as linhas do transmissor?',
+    certa: 'O próprio condensado, em potes de condensado',
+    erradas: ['Glicerina, em tês de enchimento', 'Óleo de silicone', 'Nada: as linhas ficam secas'],
+    explicacao: 'O vapor condensa nos potes e enche as linhas de água, que protege o sensor da temperatura. A N-1882 (rev. B) aceitava tês de enchimento no lugar de potes, menos em vazão de vapor.',
+  },
+  {
+    pergunta: 'Que selante usar num transmissor em serviço de cloro ou oxigênio?',
+    certa: 'Fluido fluorado inerte',
+    erradas: ['Glicerina com água', 'Óleo mineral', 'Querosene', 'Óleo de silicone comum'],
+    explicacao: 'Oxidantes fortes podem reagir com hidrocarbonetos, glicerina e silicone. Fluidos fluorados (halocarbono) são inertes; as peças também precisam de limpeza para oxigênio.',
+  },
+  {
+    pergunta: 'Pela N-1882 (rev. D), em que aplicação o selo diafragma deve ser evitado?',
+    certa: 'Medição de vazão',
+    erradas: ['Nível de produto viscoso', 'Fluido corrosivo', 'Produto que solidifica'],
+    explicacao: 'O item 9.3.5.6 lista vazão, ΔP em internos de torre e baixa pressão absoluta como aplicações onde o selo diafragma deve ser evitado. Em viscosos, corrosivos e solidificáveis ele é justamente a solução.',
+  },
+  {
+    pergunta: 'Por que não se usa glicerina pura como selante?',
+    certa: 'Ela solidifica perto de 18 °C; a mistura com água congela bem mais baixo',
+    erradas: ['É cara demais', 'É mais leve que os hidrocarbonetos', 'Evapora com facilidade'],
+    explicacao: 'Glicerina pura cristaliza perto de 18 °C. Misturada com água o ponto de congelamento cai até cerca de −46 °C (67%); 50% congela perto de −23 °C.',
+  },
+  {
+    pergunta: 'Quando o próprio fluido de processo pode encher as linhas, sem selante?',
+    certa: 'Líquido limpo, que não ataca, não congela, não vaporiza e não endurece',
+    erradas: ['Sempre que o processo for líquido', 'Só em gás seco', 'Quando o fluido é corrosivo, para não contaminar'],
+    explicacao: 'É a perna molhada simples: o próprio líquido transmite a pressão, sem risco de contaminar o processo nem de perder selante. Diesel, querosene e água de resfriamento são exemplos.',
+  },
+])
+
 const PONTOS = [0, 0.25, 0.5, 0.75, 1]
 const erroCalibracao: GeradorPergunta = {
   id: 'pressao-calib-erro',
@@ -129,4 +269,16 @@ const erroCalibracao: GeradorPergunta = {
 
 const esperadoCal = geradorValorParaMa('pressao-calib-esperada', 'calibracao', [TRANSMISSORES.pressao])
 
-export const geradores: GeradorPergunta[] = [absoluta, unidades, maPressao, coluna, manifold, erroCalibracao, esperadoCal]
+export const geradores: GeradorPergunta[] = [
+  absoluta,
+  unidades,
+  maPressao,
+  coluna,
+  manifold,
+  selagemServico,
+  selagemPerda,
+  selagemCongelamento,
+  selagemFatos,
+  erroCalibracao,
+  esperadoCal,
+]

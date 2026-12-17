@@ -1,9 +1,11 @@
 // Módulo "Pressão".
 import { comVerificacao, type ConteudoModulo } from '../tipos'
 import Calibracao from './licoes/Calibracao.svelte'
+import FluidoSelagem from './licoes/FluidoSelagem.svelte'
 import InstalacaoManifold from './licoes/InstalacaoManifold.svelte'
 import Transmissores from './licoes/Transmissores.svelte'
 import UnidadesReferencias from './licoes/UnidadesReferencias.svelte'
+import AssistenteSelagem from './pratica/AssistenteSelagem.svelte'
 import CalibracaoTransmissor from './pratica/CalibracaoTransmissor.svelte'
 import Manifold3Vias from './pratica/Manifold3Vias.svelte'
 import { quiz } from './quiz'
@@ -11,7 +13,7 @@ import { verificacao } from './verificacao'
 
 const conteudo: ConteudoModulo = {
   introducao:
-    'Pressão manométrica, absoluta e diferencial, unidades de campo, manômetros, transmissores e selos diafragma, instalação de tomadas e manifolds, e calibração com as found e as left. Inclui conversor de unidades, um manifold de 3 vias para operar e uma bancada de calibração.',
+    'Pressão manométrica, absoluta e diferencial, unidades de campo, manômetros, transmissores e selos diafragma, instalação de tomadas e manifolds, escolha do fluido de selagem de transmissores de ΔP e calibração com as found e as left. Inclui um manifold de 3 vias para operar, um assistente de selagem e uma bancada de calibração.',
   licoes: comVerificacao([
     {
       id: 'unidades-referencias',
@@ -53,6 +55,20 @@ const conteudo: ConteudoModulo = {
       ],
     },
     {
+      id: 'fluido-selagem',
+      titulo: 'Fluido de selagem em transmissores de ΔP',
+      resumo: 'Glicerina, água, o próprio fluido, fluido específico ou selo diafragma: como decidir, com a N-1882.',
+      duracaoMin: 9,
+      componente: FluidoSelagem,
+      pontosChave: [
+        'Líquido limpo e estável: o próprio fluido. Vapor: condensado (água).',
+        'Hidrocarboneto que vaporiza ou congela: glicerina com água (50 a 60%), transmissor abaixo do tê.',
+        'Glicerina se dissolve em água e aminas; cloro e oxigênio pedem fluorado.',
+        'Selante mais pesado: transmissor abaixo. Mais leve: acima. Potes na mesma elevação.',
+        'Selo diafragma em viscoso, corrosivo ou vácuo, mas evitado em vazão (N-1882).',
+      ],
+    },
+    {
       id: 'calibracao',
       titulo: 'Calibração',
       resumo: 'LRV, URV e span, roteiro de 5 pontos, as found, as left e rastreabilidade.',
@@ -72,6 +88,12 @@ const conteudo: ConteudoModulo = {
       titulo: 'Manifold de 3 vias',
       resumo: 'Coloque um transmissor em operação e confira o zero sem estressar o sensor.',
       componente: Manifold3Vias,
+    },
+    {
+      id: 'assistente-selagem',
+      titulo: 'Assistente: qual selagem usar?',
+      resumo: 'Descreva o serviço e veja a selagem, o arranjo, os cuidados e os itens da N-1882.',
+      componente: AssistenteSelagem,
     },
     {
       id: 'calibracao-transmissor',
