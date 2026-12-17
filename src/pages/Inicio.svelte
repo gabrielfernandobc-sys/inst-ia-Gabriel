@@ -1,11 +1,26 @@
 <script lang="ts">
   import AnimacaoMalha from '../components/AnimacaoMalha.svelte'
   import CardModulo from '../components/CardModulo.svelte'
+  import { ABAS } from '../lib/abas'
   import { MODULOS, TRILHAS, buscarModulo, modulosDaTrilha, type TrilhaId } from '../lib/modulos'
   import { progresso, sequenciaAtual } from '../lib/progresso.svelte'
   import { link } from '../lib/rota.svelte'
 
-  const ultimo = $derived(progresso.ultimoModulo ? buscarModulo(progresso.ultimoModulo) : undefined)
+  // "Continuar de onde parou": a última página aberta em qualquer parte do app (módulo, lição, aba prática);
+  // quem tem progresso antigo, de antes de guardar a página, cai no último módulo visitado.
+  const moduloAntigo = $derived(progresso.ultimoModulo ? buscarModulo(progresso.ultimoModulo) : undefined)
+  const continuar = $derived(
+    progresso.ultimaPagina ??
+      (moduloAntigo ? { caminho: moduloAntigo.rota ?? `modulo/${moduloAntigo.id}`, titulo: moduloAntigo.titulo, onde: 'Módulo' } : undefined),
+  )
+  const praticas = ABAS.filter((a) => a.descricao)
+
+  let busca = $state('')
+  function buscar(e: Event) {
+    e.preventDefault()
+    const q = busca.trim()
+    location.hash = q ? `#/duvidas/${encodeURIComponent(q)}` : '#/duvidas'
+  }
   const visitados = $derived(MODULOS.filter((m) => progresso.modulos[m.id]?.visitadoEm).length)
   const sequencia = $derived(sequenciaAtual(progresso.diasEstudados))
   const trilhas = Object.keys(TRILHAS) as TrilhaId[]
@@ -31,11 +46,18 @@
   </div>
 </section>
 
+<form class="busca-inicio" role="search" onsubmit={buscar}>
+  <label class="sr-only" for="busca-inicio">Buscar no app</label>
+  <svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><path d="M14 24a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm7.2-2.8L28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+  <input id="busca-inicio" type="search" placeholder="O que você quer aprender? Ex.: selo remoto, barreira 13 V, HART" bind:value={busca} />
+  <button class="botao" type="submit">Buscar</button>
+</form>
+
 <section class="resumo">
-  {#if ultimo}
-    <a class="cartao continuar" href={link(ultimo.rota ?? `modulo/${ultimo.id}`)}>
-      <span class="rotulo">Continuar de onde parou</span>
-      <strong>{ultimo.titulo}</strong>
+  {#if continuar}
+    <a class="cartao continuar" href={link(continuar.caminho)}>
+      <span class="rotulo">Continuar de onde parou · {continuar.onde}</span>
+      <strong>{continuar.titulo}</strong>
     </a>
   {/if}
   <div class="cartao numero">
@@ -45,6 +67,26 @@
   <div class="cartao numero">
     <span class="valor">{sequencia}</span>
     <span class="rotulo">{sequencia === 1 ? 'dia seguido' : 'dias seguidos'} de estudo</span>
+  </div>
+</section>
+
+<section class="trilha">
+  <header>
+    <h2>Pratique no app</h2>
+    <p>Simule, calcule e treine o diagnóstico como no campo.</p>
+  </header>
+  <div class="praticas">
+    {#each praticas as a (a.nome)}
+      <a class="cartao pratica" href={link(a.caminho)}>
+        <span class="icone-pratica" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28"><path d={a.d} fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </span>
+        <span class="texto-pratica">
+          <strong>{a.rotulo}</strong>
+          <span>{a.descricao}</span>
+        </span>
+      </a>
+    {/each}
   </div>
 </section>
 
@@ -134,6 +176,66 @@
   .rotulo {
     color: var(--texto-2);
     font-size: 0.85rem;
+  }
+  .busca-inicio {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding: 0.35rem 0.35rem 0.35rem 0.85rem;
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    background: var(--superficie);
+    color: var(--texto-2);
+  }
+  .busca-inicio:focus-within {
+    border-color: var(--destaque);
+  }
+  .busca-inicio input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.5rem 0;
+    border: 0;
+    background: none;
+    color: var(--texto);
+    font: inherit;
+    outline: none;
+  }
+  .busca-inicio .botao {
+    padding: 0.5rem 1rem;
+  }
+  .praticas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 0.75rem;
+  }
+  .pratica {
+    display: flex;
+    gap: 0.85rem;
+    align-items: flex-start;
+    color: inherit;
+    text-decoration: none;
+  }
+  .pratica:hover {
+    border-color: var(--destaque);
+  }
+  .icone-pratica {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--destaque-fundo);
+    color: var(--destaque);
+  }
+  .texto-pratica {
+    display: grid;
+    gap: 0.2rem;
+  }
+  .texto-pratica span {
+    color: var(--texto-2);
+    font-size: 0.88rem;
   }
   .trilha {
     margin-top: 2rem;

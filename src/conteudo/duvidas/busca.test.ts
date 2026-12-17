@@ -144,6 +144,16 @@ describe('busca acha o conteúdo de cada aba', () => {
     expect(buscar('barreira').termos.map((t) => t.termo)).toContain('Barreira de campo')
   })
 
+  test.each([
+    ['damping', 'Damping'],
+    ['burnout', 'Burnout'],
+    ['re-range', 'Re-range'],
+    ['loop test', 'Loop test'],
+    ['resistor de 250', 'Resistor de 250 Ω'],
+  ])('“%s” acha o termo %s no glossário', (pergunta, termo) => {
+    expect(buscar(pergunta).termos.map((t) => t.termo)).toContain(termo)
+  })
+
   test('cada pergunta frequente é achada pelo próprio texto', () => {
     expect(FAQ.filter((f) => buscar(f.pergunta).faqs[0]?.id !== f.id).map((f) => f.id)).toEqual([])
   })

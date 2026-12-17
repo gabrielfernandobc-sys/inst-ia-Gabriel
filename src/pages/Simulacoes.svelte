@@ -1,6 +1,6 @@
 <script lang="ts">
   // Aba Simulações: editor livre de diagramas de processo, exemplos prontos e desafios guiados.
-  import { onMount } from 'svelte'
+  import { onMount, untrack } from 'svelte'
   import EditorDiagrama from '../components/simulacao/EditorDiagrama.svelte'
   import {
     carregarDiagrama,
@@ -12,6 +12,7 @@
   import { DESAFIOS, EXEMPLOS, avaliarDesafio, type Desafio } from '../lib/simulacao/modelos'
   import type { Motor } from '../lib/simulacao/motor'
   import type { Diagrama } from '../lib/simulacao/tipos'
+  import { registrarAba, registrarPagina } from '../lib/progresso.svelte'
   import { link } from '../lib/rota.svelte'
 
   let { tela, id }: { tela?: 'livre' | 'desafio' | 'exemplo'; id?: string } = $props()
@@ -21,6 +22,21 @@
   const exemplo = $derived(tela === 'exemplo' ? EXEMPLOS.find((x) => x.id === id) : undefined)
   const indice = $derived(desafio ? DESAFIOS.indexOf(desafio) : -1)
   const proximo = $derived(indice >= 0 ? DESAFIOS[indice + 1] : undefined)
+
+  // Progresso: exemplos abertos (os desafios vencidos já ficam em armazenamento.ts) e a página para "continuar".
+  $effect(() => {
+    const [dsf, ex, t] = [desafio, exemplo, tela]
+    untrack(() => {
+      if (ex) registrarAba('simulacoes', `exemplo:${ex.id}`)
+      registrarPagina(
+        dsf
+          ? { caminho: `simulacoes/desafio/${dsf.id}`, titulo: dsf.titulo, onde: 'Simulações · Desafio' }
+          : t === 'livre' || ex
+            ? { caminho: 'simulacoes/livre', titulo: 'Editor de diagramas', onde: 'Simulações' }
+            : { caminho: 'simulacoes', titulo: 'Monte a malha e veja funcionar', onde: 'Simulações' },
+      )
+    })
+  })
 
   // Editor livre: abre o que estava salvo; exemplo: abre o livre e carrega o exemplo por cima (dá para desfazer)
   let editor = $state<ReturnType<typeof EditorDiagrama>>()
@@ -38,6 +54,8 @@
   let falta = $state<string | undefined>()
   let venceu = $state(false)
   let mostrarDica = $state(false)
+  // No celular a lista de tarefas começa fechada, para a planta aparecer sem rolar a tela.
+  let tarefasAbertas = $state(typeof matchMedia === 'undefined' || matchMedia('(min-width: 760px)').matches)
 
   function inicialDesafio(dsf: Desafio): Diagrama {
     return carregarDiagrama(dsf.id) ?? dsf.criar()
@@ -67,11 +85,11 @@
 
 {#if tela === 'livre' || tela === 'exemplo'}
   <nav class="trilha-nav"><a href={link('simulacoes')}>← Simulações</a></nav>
-  <header class="cabecalho">
+  <header class="cabecalho editor-cab">
     <h1>Editor de diagramas</h1>
     <p>Monte seu P&amp;ID, ligue as linhas e simule. Fica salvo neste aparelho.</p>
   </header>
-  <div class="exemplos-barra">
+  <div class="exemplos-barra" role="group" aria-label="Abrir exemplo">
     <span>Abrir exemplo:</span>
     {#each EXEMPLOS as ex (ex.id)}
       <button class="chip" onclick={() => editor?.carregar(ex.criar())}>{ex.titulo}</button>
@@ -100,7 +118,7 @@
   </header>
 
   <div class="desafio-info">
-    <details class="cartao tarefas" open>
+    <details class="cartao tarefas" bind:open={tarefasAbertas}>
       <summary>O que fazer</summary>
       <ol>
         {#each desafio.tarefas as t, i (i)}<li>{t}</li>{/each}
@@ -445,6 +463,32 @@
   @media (min-width: 760px) {
     .desafio-info {
       grid-template-columns: 3fr 2fr;
+    }
+  }
+  /* Celular: cabeçalho e exemplos ocupam pouco, para a planta aparecer na primeira tela. */
+  @media (max-width: 759px) {
+    .editor-cab {
+      margin-bottom: 0.5rem;
+    }
+    .editor-cab h1 {
+      font-size: 1.25rem;
+      margin: 0;
+    }
+    .editor-cab p {
+      display: none;
+    }
+    .exemplos-barra {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-bottom: 0.5rem;
+      padding-bottom: 0.15rem;
+    }
+    .exemplos-barra::-webkit-scrollbar {
+      display: none;
+    }
+    .exemplos-barra > * {
+      flex: none;
     }
   }
 </style>

@@ -13,17 +13,28 @@ npm run check    # checagem de tipos
 npm test         # testes (cálculos, quizzes, busca, Fieldbus, comunicadores, simulações)
 npm run indice   # regenera o índice de lições da busca depois de criar ou renomear uma lição
 npm run build    # gera dist/
+npm run e2e      # testes de tela (Playwright): percorre todas as páginas no desktop e no celular
 ```
+
+Antes do primeiro `npm run e2e`, rode `npm run build` e `npx playwright install chromium`.
 
 ## Publicação
 
 Cada push na branch `main` publica no GitHub Pages pelo workflow `.github/workflows/deploy.yml`.
 Na primeira vez, ative em **Settings › Pages › Build and deployment › Source: GitHub Actions**.
 
+Cada pull request roda `.github/workflows/testes.yml`: checagem de tipos, `npm test`, build e os testes de tela
+(`e2e/telas.e2e.ts`), que abrem todas as páginas do app no desktop e no celular e falham com erro no console,
+página estourando a largura, texto `NaN`/`undefined` ou página vazia. Se falhar, as capturas ficam no artefato
+`playwright` da execução.
+
 ## Estrutura
 
 - `src/lib/modulos.ts` — catálogo de trilhas e módulos.
-- `src/lib/progresso.svelte.ts` — progresso salvo no aparelho (localStorage).
+- `src/lib/progresso.svelte.ts` — progresso salvo no aparelho (localStorage): lições e quizzes dos módulos,
+  o que foi visto nas abas práticas (`registrarAba`) e a última página aberta (`registrarPagina`, usada no
+  "Continuar de onde parou" do Início).
+- `src/lib/abas.ts` — abas do menu (nome, rótulo, ícone e descrição usada nos atalhos do Início).
 - `src/lib/rota.svelte.ts` — rotas por hash (`#/modulo/...`), compatível com o Pages.
 - `src/pages/` — telas (Início, Módulos, Módulo, Progresso, Sobre).
 - `src/components/AnimacaoMalha.svelte` — exemplo de animação SVG de malha de controle.
@@ -171,8 +182,12 @@ rede com device couplers ou com barreira Ex; `/diagnostico/<caso>` abre a bancad
 
 ## Navegação
 
-Menu do topo (desktop) e barra de baixo (celular) usam o mesmo array `abas` de `src/App.svelte`. Busca (lupa),
+Menu do topo (desktop) e barra de baixo (celular) usam o mesmo array `ABAS` de `src/lib/abas.ts`. Busca (lupa),
 Progresso e Sobre ficam como ícones no canto do topo; a barra do celular se ajusta ao número de abas (campo `curto` para rótulo reduzido).
+
+As abas grandes (Simulações, Cálculos, Fieldbus, Comunicadores, Glossário, Busca e Progresso) carregam sob demanda:
+`src/App.svelte` tem o mapa `PAGINAS` com `import()` de cada uma e `src/components/Carregar.svelte` mostra
+"Carregando…" enquanto o pedaço chega. Uma aba nova grande deve entrar nesse mapa, não no import do topo.
 
 ## Sobre as normas
 

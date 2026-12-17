@@ -1,7 +1,8 @@
-// Progresso do usuário, salvo só no aparelho (localStorage).
-// A estrutura já prevê lições e quizzes, que chegam nos próximos passos.
+// Progresso do usuário, salvo só no aparelho (localStorage): módulos (lições, práticas, quizzes), o que foi
+// visto nas abas Fieldbus, Comunicadores, Simulações e Cálculos e a última página aberta ("continuar de onde parou").
 
 import { zerarHistorico } from './quiz/historico'
+import { zerarConcluidos } from './simulacao/armazenamento'
 
 const CHAVE = 'instrumentacao:progresso:v1'
 
@@ -12,15 +13,33 @@ export interface ProgressoModulo {
   quizzes: Record<string, number>
 }
 
+/** Abas fora dos módulos que contam no progresso. */
+export type AbaProgresso = 'fieldbus' | 'comunicadores' | 'simulacoes' | 'calculos'
+
+/** Página aberta por último, em qualquer parte do app, para o "Continuar de onde parou" do Início. */
+export interface UltimaPagina {
+  /** Caminho no app, sem '#/'. */
+  caminho: string
+  titulo: string
+  /** Onde fica: "Fieldbus", "Pressão · Lição"… */
+  onde: string
+}
+
 export interface Progresso {
   versao: 1
   modulos: Record<string, ProgressoModulo>
   ultimoModulo?: string
   diasEstudados: string[]
+  /**
+   * O que já foi visto em cada aba: seções do Fieldbus ('' é a visão geral), lições e simuladores dos comunicadores,
+   * exemplos das simulações ('exemplo:<id>') e calculadoras usadas (id da calculadora).
+   */
+  abas: Partial<Record<AbaProgresso, string[]>>
+  ultimaPagina?: UltimaPagina
 }
 
 function vazio(): Progresso {
-  return { versao: 1, modulos: {}, diasEstudados: [] }
+  return { versao: 1, modulos: {}, diasEstudados: [], abas: {} }
 }
 
 function carregar(): Progresso {
@@ -66,6 +85,33 @@ export function registrarVisita(id: string) {
   salvar()
 }
 
+/** Guarda a página aberta para o "Continuar de onde parou". */
+export function registrarPagina(pagina: UltimaPagina) {
+  const atual = progresso.ultimaPagina
+  if (atual && atual.caminho === pagina.caminho && atual.titulo === pagina.titulo) return
+  progresso.ultimaPagina = { ...pagina }
+  salvar()
+}
+
+/** Marca um item de uma aba como visto (seção, lição, simulador, exemplo ou calculadora usada). */
+export function registrarAba(aba: AbaProgresso, item: string) {
+  // Lê de volta pelo estado: o valor de `??=` é o array cru, e um push nele não chegaria ao proxy do $state.
+  progresso.abas[aba] ??= []
+  const lista = progresso.abas[aba]!
+  const novo = !lista.includes(item)
+  if (novo) lista.push(item)
+  const dia = hoje()
+  if (!novo && progresso.diasEstudados.includes(dia)) return
+  registrarDia()
+  salvar()
+}
+
+/** Itens vistos de uma aba, só entre os que existem hoje (um item renomeado ou removido não conta). */
+export function vistosDaAba(aba: AbaProgresso, existentes: string[]): number {
+  const vistos = new Set(progresso.abas[aba] ?? [])
+  return existentes.filter((id) => vistos.has(id)).length
+}
+
 export function concluirLicao(moduloId: string, licaoId: string) {
   const m = garantirModulo(moduloId)
   if (!m.licoesConcluidas.includes(licaoId)) m.licoesConcluidas.push(licaoId)
@@ -85,8 +131,11 @@ export function zerarProgresso() {
   progresso.modulos = novo.modulos
   progresso.diasEstudados = novo.diasEstudados
   progresso.ultimoModulo = undefined
+  progresso.abas = {}
+  progresso.ultimaPagina = undefined
   salvar()
   zerarHistorico()
+  zerarConcluidos()
 }
 
 /** Dias seguidos de estudo terminando hoje (ou ontem, se ainda não estudou hoje). */

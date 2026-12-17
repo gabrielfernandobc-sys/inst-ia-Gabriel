@@ -53,6 +53,13 @@ export function desafiosConcluidos(): string[] {
   return ler().concluidos
 }
 
+/** "Zerar progresso": esquece os desafios vencidos, mas mantém os diagramas salvos. */
+export function zerarConcluidos() {
+  const s = ler()
+  s.concluidos = []
+  gravar(s)
+}
+
 export function marcarConcluido(id: string) {
   const s = ler()
   if (!s.concluidos.includes(id)) s.concluidos.push(id)

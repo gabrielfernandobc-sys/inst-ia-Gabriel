@@ -4,6 +4,7 @@
   import type { Calculadora, EntradaNumero, Opcoes, Saida, Valores } from '../../lib/calculos/tipos'
   import { converter, deSI, num, paraSI, UNIDADES } from '../../lib/calculos/unidades'
   import { reduzMovimento } from '../../lib/calculos/relogio.svelte'
+  import { registrarAba } from '../../lib/progresso.svelte'
   import Cena from './Cena.svelte'
   import Mostradores from './Mostradores.svelte'
 
@@ -102,6 +103,7 @@
     erroCalculo = ''
     try {
       saida = calc.calcular(valoresSI(), { ...opcoes })
+      registrarAba('calculos', calc.id)
     } catch (err) {
       saida = undefined
       erroCalculo = 'Não foi possível calcular com esses valores. Confira as entradas.'
