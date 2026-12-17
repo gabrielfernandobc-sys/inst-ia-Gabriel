@@ -4,6 +4,7 @@ import { bloco as defBloco } from '../fieldbus/blocos'
 import {
   bloco,
   calcularAi,
+  ehTransmissor,
   equipamento,
   erroConfig,
   escreverParam,
@@ -160,13 +161,14 @@ function itensBloco(tag: string, id: BlocoSim['id']): (s: Simulacao) => No[] {
         mReinicio(tag),
         leitura(`${pre}-rev`, 'DEV_REV', (s2) => String(bl(s2, tag, 'rb').p.DEV_REV), id),
       ]
-    if (b.tipo === 'TB' && tag === 'PT-201')
+    if (b.tipo === 'TB' && ehTransmissor(eq))
       return [
         ...comuns,
-        leitura(`${pre}-pv`, 'PRIMARY_VALUE', (s2) => `${n(s2, leituraTb(s2.seg))} ${bl(s2, tag, 'tb').p.UNIDADE}`, id),
-        listaParam(tag, id, 'UNIDADE', ['kPa', 'bar', 'psi'], 'PRIMARY_VALUE_RANGE.Units'),
+        leitura(`${pre}-pv`, 'PRIMARY_VALUE', (s2) => `${n(s2, leituraTb(s2.seg, tag))} ${bl(s2, tag, 'tb').p.UNIDADE}`, id),
+        listaParam(tag, id, 'UNIDADE', eq.unidades ?? ['kPa', 'bar', 'psi'], 'PRIMARY_VALUE_RANGE.Units'),
         leitura(`${pre}-temp`, 'SENSOR_TEMP', (s2) => `${n(s2, Number(bl(s2, tag, 'tb').p.SENSOR_TEMP), 1)} °C`, id),
-        mZeroFF,
+        // O zero trim com a tomada ventilada é do transmissor de pressão da bancada
+        ...(eq.unidades ? [] : [mZeroFF]),
       ]
     if (b.tipo === 'TB')
       return [
@@ -180,7 +182,7 @@ function itensBloco(tag: string, id: BlocoSim['id']): (s: Simulacao) => No[] {
         ...comuns,
         leitura(`${pre}-out`, 'OUT', (s2) => {
           const ai = bl(s2, tag, 'ai')
-          const st = statusSaidaAi(s2.seg)
+          const st = statusSaidaAi(s2.seg, tag)
           return `${n(s2, Number(ai.p.OUT))} ${ai.p.OUT_UNIT} ${st.qualidade}`
         }, id),
         valor(`${pre}-outman`, t('OUT (Man)'), (s2) => `${n(s2, Number(bl(s2, tag, 'ai').p.OUT_MAN))} ${bl(s2, tag, 'ai').p.OUT_UNIT}`, {
@@ -193,17 +195,17 @@ function itensBloco(tag: string, id: BlocoSim['id']): (s: Simulacao) => No[] {
             casas: 2,
           },
         }),
-        listaParam(tag, id, 'CHANNEL', ['1 Pressure', '2 Sensor temperature']),
+        listaParam(tag, id, 'CHANNEL', [`1 ${eq.canal1 ?? 'Pressure'}`, '2 Sensor temperature']),
         listaParam(tag, id, 'L_TYPE', ['Direct', 'Indirect', 'Ind Sqr Root']),
         menu(`${pre}-xd`, t('XD_SCALE'), [
           numeroParam(tag, id, 'XD_MAX', '', { titulo: 'EU at 100%' }),
           numeroParam(tag, id, 'XD_MIN', '', { titulo: 'EU at 0%' }),
-          listaParam(tag, id, 'XD_UNIT', ['kPa', 'bar', 'psi', 'inH2O', '°C'], 'Units Index'),
+          listaParam(tag, id, 'XD_UNIT', eq.unidades ? [...eq.unidades.filter((u) => u !== '°C'), '°C'] : ['kPa', 'bar', 'psi', 'inH2O', '°C'], 'Units Index'),
         ], { ajuda: ajuda('XD_SCALE'), bloco: id }),
         menu(`${pre}-os`, t('OUT_SCALE'), [
           numeroParam(tag, id, 'OUT_MAX', '', { titulo: 'EU at 100%' }),
           numeroParam(tag, id, 'OUT_MIN', '', { titulo: 'EU at 0%' }),
-          listaParam(tag, id, 'OUT_UNIT', ['%', 'kPa', 'bar', 'psi', 'm3/h'], 'Units Index'),
+          listaParam(tag, id, 'OUT_UNIT', eq.unidades ? ['%', ...eq.unidades.filter((u) => u !== '%')] : ['%', 'kPa', 'bar', 'psi', 'm3/h'], 'Units Index'),
         ], { ajuda: ajuda('OUT_SCALE'), bloco: id }),
         numeroParam(tag, id, 'PV_FTIME', 's', { min: 0, max: 60 }),
       ]
@@ -335,7 +337,7 @@ function mReinicio(tag: string) {
         if (c === 'abort') return
         const eq = eqDe(s, tag)
         for (const b of eq.blocos) {
-          if (b.tipo === 'AI') Object.assign(b.p, { CHANNEL: 1, L_TYPE: 'Direct', XD_MIN: 0, XD_MAX: 100, XD_UNIT: 'kPa', OUT_MIN: 0, OUT_MAX: 100, OUT_UNIT: '%' })
+          if (b.tipo === 'AI') Object.assign(b.p, { CHANNEL: 1, L_TYPE: 'Direct', XD_MIN: 0, XD_MAX: 100, XD_UNIT: eq.unidades?.[0] ?? 'kPa', OUT_MIN: 0, OUT_MAX: 100, OUT_UNIT: '%' })
           if (b.tipo !== 'RB') b.alvo = 'OOS'
         }
         s.evento('ff-defaults')
@@ -380,24 +382,28 @@ export function abasEquipTrex(tag: string): { visao: No; configurar: NoMenu; ser
     ajuda: 'Resumo do equipamento FF: valor principal com status e o modo de cada bloco.',
     atalhos: (s) => eqDe(s, tag).blocos.map((b) => menuBloco(tag, b)),
   })
-  const configurar =
-    tag === 'PT-201'
-      ? menu(`ff-${tag}-configure`, t('Configure', 'Configurar'), [
-          menu(`ff-${tag}-cal`, t('Calibration', 'Calibração'), [nosModo(tag, 'tb'), mZeroFF], { ajuda: 'Calibração do sensor no TB: primeiro o modo, depois o método.', bloco: 'tb' }),
-          menu(`ff-${tag}-aiset`, t('AI Scaling', 'Escala do AI'), (s) => [nosModo(tag, 'ai'), ...itensBloco(tag, 'ai')(s).slice(4)], {
-            ajuda: 'Canal, L_TYPE e escalas do AI. Tudo isso só muda com o AI em OOS.',
-            bloco: 'ai',
-          }),
-        ])
-      : menu(`ff-${tag}-configure`, t('Configure', 'Configurar'), [
-          menu(`ff-${tag}-travel`, t('Travel Calibration', 'Calibração de curso'), [nosModo(tag, 'tb'), mCurso], { bloco: 'tb' }),
-          menu(`ff-${tag}-tuning`, t('PID Tuning', 'Sintonia do PID'), [
-            numeroParam(tag, 'pid', 'GAIN', '', { min: 0, max: 50 }),
-            numeroParam(tag, 'pid', 'RESET', 's', { min: 0, max: 1000 }),
-            numeroParam(tag, 'pid', 'RATE', 's', { min: 0, max: 100 }),
-            numeroParam(tag, 'pid', 'SP', '%', { min: 0, max: 100 }),
-          ], { bloco: 'pid', ajuda: 'Sintonia do PID que roda no posicionador.' }),
-        ])
+  const configTransmissor = (s: Simulacao): No[] => [
+    eqDe(s, tag).unidades
+      ? menu(`ff-${tag}-cal`, t('Calibration', 'Calibração'), [nosModo(tag, 'tb'), ...itensBloco(tag, 'tb')(s).slice(2)], {
+          ajuda: 'Bloco transdutor: modo, valor medido e unidade do sensor.',
+          bloco: 'tb',
+        })
+      : menu(`ff-${tag}-cal`, t('Calibration', 'Calibração'), [nosModo(tag, 'tb'), mZeroFF], { ajuda: 'Calibração do sensor no TB: primeiro o modo, depois o método.', bloco: 'tb' }),
+    menu(`ff-${tag}-aiset`, t('AI Scaling', 'Escala do AI'), (s2) => [nosModo(tag, 'ai'), ...itensBloco(tag, 'ai')(s2).slice(4)], {
+      ajuda: 'Canal, L_TYPE e escalas do AI. Tudo isso só muda com o AI em OOS.',
+      bloco: 'ai',
+    }),
+  ]
+  const configPosicionador = (): No[] => [
+    menu(`ff-${tag}-travel`, t('Travel Calibration', 'Calibração de curso'), [nosModo(tag, 'tb'), mCurso], { bloco: 'tb' }),
+    menu(`ff-${tag}-tuning`, t('PID Tuning', 'Sintonia do PID'), [
+      numeroParam(tag, 'pid', 'GAIN', '', { min: 0, max: 50 }),
+      numeroParam(tag, 'pid', 'RESET', 's', { min: 0, max: 1000 }),
+      numeroParam(tag, 'pid', 'RATE', 's', { min: 0, max: 100 }),
+      numeroParam(tag, 'pid', 'SP', '%', { min: 0, max: 100 }),
+    ], { bloco: 'pid', ajuda: 'Sintonia do PID que roda no posicionador.' }),
+  ]
+  const configurar = menu(`ff-${tag}-configure`, t('Configure', 'Configurar'), (s) => (ehTransmissor(eqDe(s, tag)) ? configTransmissor(s) : configPosicionador()))
   const servico = menu(`ff-${tag}-service`, t('Service Tools', 'Ferramentas'), [listaBlocos(tag), infoEquipamento(tag)], {
     ajuda: 'Lista de blocos com todos os parâmetros, e dados do equipamento.',
   })
@@ -406,7 +412,7 @@ export function abasEquipTrex(tag: string): { visao: No; configurar: NoMenu; ser
 
 /** Live Device List: equipamentos que responderam no segmento */
 export function listaVivos(abrir: (tag: string) => No): NoMenu {
-  return menu('ff-live', t('Live Device List', 'Equipamentos no segmento'), (s) => s.seg.equipamentos.filter((e) => s.cenario === 'ff' || e.tag === 'PT-201').map((e) => {
+  return menu('ff-live', t('Live Device List', 'Equipamentos no segmento'), (s) => s.seg.equipamentos.filter((e) => s.cenario === 'ff' || s.cenario === 'malha-ff' || e.tag === 'PT-201').map((e) => {
     const no = abrir(e.tag)
     return { ...no, titulo: t(`${e.tag}   ${e.endereco}`), ajuda: `${e.descricao} no endereço ${e.endereco}. ${no.ajuda ?? ''}` }
   }), {
@@ -416,9 +422,9 @@ export function listaVivos(abrir: (tag: string) => No): NoMenu {
 
 /** Valor principal do equipamento para o painel FF */
 export function resumoFF(s: Simulacao, tag: string): { rotulo: string; valor: string; status: string } {
-  if (tag === 'PT-201') {
+  if (ehTransmissor(eqDe(s, tag))) {
     const ai = bl(s, tag, 'ai')
-    return { rotulo: 'AI OUT', valor: `${n(s, Number(ai.p.OUT))} ${ai.p.OUT_UNIT}`, status: statusSaidaAi(s.seg).qualidade }
+    return { rotulo: 'AI OUT', valor: `${n(s, Number(ai.p.OUT))} ${ai.p.OUT_UNIT}`, status: statusSaidaAi(s.seg, tag).qualidade }
   }
   return { rotulo: 'Position', valor: `${n(s, Number(bl(s, tag, 'tb').p.POSICAO), 1)} %`, status: modoReal(eqDe(s, tag), bl(s, tag, 'ao'), s.seg) === 'OOS' ? 'Bad' : 'Good' }
 }

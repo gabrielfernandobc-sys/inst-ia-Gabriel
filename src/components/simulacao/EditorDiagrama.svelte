@@ -1,7 +1,10 @@
 <script lang="ts">
   // Editor de diagrama de processo com três modos: Montar (posicionar peças), Ligar (tubulação e fiação)
   // e Simular (a malha funcionando). Funciona com mouse e com toque (arrastar, pinça para zoom).
-  import { onDestroy, onMount, untrack } from 'svelte'
+  import { onDestroy, onMount, tick as proximoQuadro, untrack } from 'svelte'
+  import { bloco, equipamento, statusSaidaAi } from '../../lib/comunicadores/ff'
+  import type { Aparelho } from '../../lib/comunicadores/ligacao'
+  import { CampoMalha } from '../../lib/simulacao/campo.svelte'
   import { CATALOGO, FAIXA } from '../../lib/simulacao/catalogo'
   import {
     buscar,
@@ -17,10 +20,12 @@
     textoTag,
     variavelDe,
   } from '../../lib/simulacao/diagrama'
+  import { lcdHart, protocoloDe } from '../../lib/simulacao/instrumentos'
   import { Motor, PASSO } from '../../lib/simulacao/motor'
   import type { Diagrama, Ligacao, MeioSinal, Peca, TipoPeca } from '../../lib/simulacao/tipos'
   import { validar, type Achado } from '../../lib/simulacao/validar'
   import Almoxarifado from './Almoxarifado.svelte'
+  import ComunicadorMalha from './ComunicadorMalha.svelte'
   import type { Leitura } from './leitura'
   import LinhaDiagrama from './LinhaDiagrama.svelte'
   import PainelPeca from './PainelPeca.svelte'
@@ -383,9 +388,32 @@
   let quadro = 0
   let ultimo = 0
 
+  // Instrumentação de campo (transmissores HART/FF, cabos, defeitos): sobrevive a "Reiniciar", como na planta
+  // real, onde reiniciar o processo não apaga a configuração dos transmissores.
+  const campo = new CampoMalha()
+  let comunicador = $state<{ tx: string | undefined; aparelho: Aparelho } | null>(null)
+  let caixaComunicador = $state<HTMLElement>()
+
   function reiniciarMotor() {
-    motor = modo === 'simular' ? new Motor(d) : null
+    motor = modo === 'simular' ? new Motor(d, campo) : null
     aoReiniciarSimulacao?.()
+  }
+
+  const transmissores = $derived(d.pecas.filter((p) => p.tipo === 'transmissor' && p.variavel))
+
+  /** Prende o comunicador num transmissor (o escolhido, o selecionado na planta ou o primeiro) */
+  async function abrirComunicador(tx?: string) {
+    if (modo !== 'simular') mudarModo('simular')
+    const sel = selecao?.tipo === 'peca' ? buscar(d, selecao.id) : undefined
+    const alvo = tx ?? (sel?.tipo === 'transmissor' && sel.variavel ? sel.id : comunicador?.tx ?? transmissores[0]?.id)
+    comunicador = { tx: alvo, aparelho: comunicador?.aparelho ?? '475' }
+    await proximoQuadro()
+    caixaComunicador?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+  }
+
+  function alternarComunicador() {
+    if (comunicador) comunicador = null
+    else void abrirComunicador()
   }
 
   function laco(agora: number) {
@@ -424,6 +452,9 @@
       }
     } else {
       motor = null
+      // Fora da simulação não há malha para o comunicador nem treino de defeito
+      comunicador = null
+      campo.encerrar(d)
       if (m === 'ligar') avisar('Toque na peça de origem e depois na de destino. Nas tubulações, a ordem é o sentido do fluxo.', 'info', 7000)
     }
   }
@@ -451,9 +482,24 @@
     for (const p of d.pecas) {
       switch (p.tipo) {
         case 'transmissor': {
-          const v = motor.medida.get(p.id)
+          // O visor do transmissor mostra o que ELE mede, na unidade dele; o SDCD (controlador/indicador)
+          // mostra o que leu da corrente ou do barramento. Com range errado, os dois discordam.
           const fx = p.variavel ? FAIXA[p.variavel] : undefined
-          r.set(p.id, { valor: v !== undefined && fx ? `${f(v, fx.casas)} ${fx.unidade}` : '—' })
+          const preso = comunicador?.tx === p.id
+          const dev = campo.hart[p.id]
+          const pd = campo.tagFF[p.id]
+          if (fx && protocoloDe(p) === 'ff' && pd && motor.tagFF.has(p.id)) {
+            const ai = bloco(equipamento(campo.seg, pd), 'ai')
+            const ruim = statusSaidaAi(campo.seg, pd).qualidade === 'Bad'
+            r.set(p.id, { valor: ruim ? 'BAD' : `${f(Number(ai.p.OUT), fx.casas)} ${ai.p.OUT_UNIT}`, ruim, comunicador: preso })
+          } else if (fx && dev && motor.dispositivo.has(p.id)) {
+            const lcd = lcdHart(dev, campo.fisicoDe(p.id).cabo)
+            const valor = lcd.estado === 'apagado' ? '' : lcd.estado === 'alarme' ? 'ALARME' : `${lcd.valor} ${lcd.unidade}`
+            r.set(p.id, { valor: valor || ' ', ruim: lcd.estado === 'alarme' || lcd.estado === 'apagado', comunicador: preso })
+          } else {
+            const v = motor.medida.get(p.id)
+            r.set(p.id, { valor: v !== undefined && fx ? `${f(v, fx.casas)} ${fx.unidade}` : '—', comunicador: preso })
+          }
           break
         }
         case 'indicador': {
@@ -518,7 +564,7 @@
   function sinalVivo(l: Ligacao) {
     if (!motor || l.tipo !== 'sinal') return false
     const de = buscar(d, l.de)
-    if (de?.tipo === 'transmissor') return Number.isFinite(motor.medida.get(de.id) ?? NaN)
+    if (de?.tipo === 'transmissor') return motor.sinalVivo(de.id)
     return !!motor.ctrl.get(l.de)
   }
 
@@ -585,6 +631,16 @@
       {#if modo === 'simular'}
         <button class="acao" onclick={() => (rodando = !rodando)}>{rodando ? 'Pausar' : 'Continuar'}</button>
         <button class="acao" onclick={reiniciarMotor}>Reiniciar</button>
+        <button
+          class="acao com"
+          aria-pressed={!!comunicador}
+          onclick={alternarComunicador}
+          disabled={!transmissores.length && !comunicador}
+          title={transmissores.length ? 'Prender um comunicador HART/FF num transmissor da malha' : 'Coloque um transmissor na planta'}
+        >
+          <svg viewBox="0 0 16 20" width="12" height="15" aria-hidden="true"><rect x="2" y="1" width="12" height="18" rx="2.5" /><rect class="tela" x="4.5" y="3.5" width="7" height="5" rx="1" /></svg>
+          Comunicador
+        </button>
         <div class="opcoes velocidade" role="group" aria-label="Velocidade">
           {#each [1, 2, 4, 8] as v (v)}
             <button aria-pressed={velocidade === v} onclick={() => (velocidade = v)}>{v}×</button>
@@ -708,6 +764,9 @@
           simulando={modo === 'simular'}
           {motor}
           {tick}
+          {campo}
+          comunicadorPreso={comunicador?.tx === pecaSelecionada.id}
+          aoComunicador={abrirComunicador}
           aoApagar={apagarSelecao}
           aoFechar={() => (selecao = null)}
         />
@@ -749,6 +808,24 @@
       {/if}
     </aside>
   </div>
+
+  {#if modo === 'simular' && comunicador}
+    <div bind:this={caixaComunicador} class="caixa-comunicador">
+      {#key comunicador.aparelho}
+        <ComunicadorMalha
+          {d}
+          {motor}
+          {tick}
+          {campo}
+          tx={comunicador.tx}
+          aparelho={comunicador.aparelho}
+          aoTrocarTx={(id) => comunicador && (comunicador.tx = id)}
+          aoTrocarAparelho={(a) => comunicador && (comunicador.aparelho = a)}
+          aoFechar={() => (comunicador = null)}
+        />
+      {/key}
+    </div>
+  {/if}
 </div>
 
 {#if fantasma}
@@ -814,6 +891,28 @@
   }
   .velocidade button {
     padding: 0.3rem 0.6rem;
+  }
+  .acao.com {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+  }
+  .acao.com svg rect {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+  }
+  .acao.com svg .tela {
+    fill: currentColor;
+    stroke: none;
+    opacity: 0.5;
+  }
+  .acao.com[aria-pressed='true'] {
+    border-color: var(--destaque);
+    background: color-mix(in srgb, var(--destaque) 18%, var(--superficie));
+  }
+  .caixa-comunicador {
+    scroll-margin-top: 4.5rem;
   }
   .dica {
     margin: 0;
