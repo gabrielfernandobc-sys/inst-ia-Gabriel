@@ -8,11 +8,11 @@
   const ciclo = (k: number) => (relogio.t / 2.6 + k) % 1
 </script>
 
-<svg viewBox="0 0 440 250" role="img" aria-label="À esquerda, glicerina mais pesada que o hidrocarboneto com o transmissor abaixo do tê; à direita, óleo de silicone mais leve que uma solução ácida com o transmissor acima do tê">
+<svg viewBox="0 0 440 250" role="img" aria-label="À esquerda, glicerina mais pesada que o hidrocarboneto com o transmissor abaixo do tê; à direita, um selante mais leve que o processo com o transmissor acima do tê">
   <!-- Painel 1: selante mais pesado -->
   <text x="110" y="16" class="tit">Selante mais pesado</text>
   <line x1="20" y1="44" x2="200" y2="44" class="tubo hc" />
-  <text x="110" y="34" class="t">hidrocarboneto 0,5 a 0,8</text>
+  <text x="110" y="34" class="t">hidrocarboneto 0,6 a 0,9</text>
   <line x1="110" y1="52" x2="110" y2="96" class="perna hc-s" />
   <rect x="98" y="84" width="24" height="22" rx="3" class="te" />
   <line x1="98" y1="96" x2="122" y2="96" class="interface" />
@@ -24,7 +24,7 @@
   {/each}
   <text x="134" y="100" class="t-esq">interface</text>
   <text x="122" y="140" class="t-esq">glicerina</text>
-  <text x="122" y="152" class="t-esq">1,13 a 1,16</text>
+  <text x="122" y="152" class="t-esq">1,26</text>
   <text x="110" y="226" class="res">transmissor ABAIXO do tê</text>
 
   <line x1="220" y1="26" x2="220" y2="236" class="div" />
@@ -38,12 +38,13 @@
   <line x1="318" y1="150" x2="342" y2="150" class="interface" />
   <line x1="330" y1="162" x2="330" y2="198" class="perna ac-s" />
   <line x1="240" y1="206" x2="420" y2="206" class="tubo ac" />
-  <text x="330" y="228" class="t">solução ácida 1,3 a 1,8</text>
+  <text x="330" y="228" class="t">processo mais pesado</text>
   {#each GOTAS as k (k)}
     <circle cx="330" cy={152 + ciclo(k) * 48} r="3" class="gota ac-f" style:opacity={1 - ciclo(k) * 0.8} />
   {/each}
   <text x="354" y="154" class="t-esq">interface</text>
-  <text x="354" y="104" class="t-esq">silicone 0,96</text>
+  <text x="354" y="104" class="t-esq">selante</text>
+  <text x="354" y="116" class="t-esq">mais leve</text>
   <text x="330" y="246" class="res">transmissor ACIMA do tê</text>
 </svg>
 

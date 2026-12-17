@@ -13,7 +13,7 @@ import { verificacao } from './verificacao'
 
 const conteudo: ConteudoModulo = {
   introducao:
-    'Pressão manométrica, absoluta e diferencial, unidades de campo, manômetros, transmissores e selos diafragma, instalação de tomadas e manifolds, escolha do fluido de selagem de transmissores de ΔP e calibração com as found e as left. Inclui um manifold de 3 vias para operar, um assistente de selagem e uma bancada de calibração.',
+    'Pressão manométrica, absoluta e diferencial, unidades de campo, manômetros, transmissores e selos diafragma, instalação de tomadas e manifolds, fluido de selagem pela N-1882 rev. F e calibração com as found e as left. Inclui um manifold de 3 vias para operar, um assistente de selagem e uma bancada de calibração.',
   licoes: comVerificacao([
     {
       id: 'unidades-referencias',
@@ -57,15 +57,15 @@ const conteudo: ConteudoModulo = {
     {
       id: 'fluido-selagem',
       titulo: 'Fluido de selagem em transmissores de ΔP',
-      resumo: 'Glicerina, água, o próprio fluido, fluido específico ou selo diafragma: como decidir, com a N-1882.',
-      duracaoMin: 9,
+      resumo: 'Glicerina, água, o próprio fluido ou outro: o Anexo E da N-1882 rev. F, por família de fluido.',
+      duracaoMin: 10,
       componente: FluidoSelagem,
       pontosChave: [
-        'Líquido limpo e estável: o próprio fluido. Vapor: condensado (água).',
-        'Hidrocarboneto que vaporiza ou congela: glicerina com água (50 a 60%), transmissor abaixo do tê.',
-        'Glicerina se dissolve em água e aminas; cloro e oxigênio pedem fluorado.',
-        'Selante mais pesado: transmissor abaixo. Mais leve: acima. Potes na mesma elevação.',
-        'Selo diafragma em viscoso, corrosivo ou vácuo, mas evitado em vazão (N-1882).',
+        'A N-1882 rev. F traz no Anexo E o selante por fluido de processo e tipo de medição.',
+        'Gás: transmissor acima, sem selagem; se tiver de ir abaixo, glicerina (água se houver água no vapor).',
+        'Vapor d’água, processo com água, nafta leve instável e GLP em nível: água.',
+        'Instáveis e pesados: glicerina. Estáveis sem água em pressão e vazão: o próprio fluido.',
+        'Selo remoto: evitar em vazão e em ΔP pequeno; em vácuo, transmissor abaixo.',
       ],
     },
     {
@@ -92,7 +92,7 @@ const conteudo: ConteudoModulo = {
     {
       id: 'assistente-selagem',
       titulo: 'Assistente: qual selagem usar?',
-      resumo: 'Descreva o serviço e veja a selagem, o arranjo, os cuidados e os itens da N-1882.',
+      resumo: 'Escolha o fluido e o tipo de medição e veja a selagem do Anexo E da N-1882 rev. F, com arranjo e cuidados.',
       componente: AssistenteSelagem,
     },
     {

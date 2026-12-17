@@ -4,8 +4,8 @@
   import { usarTempo } from '../../../lib/tempo.svelte'
   import { erroPerdaSelante } from '../selagem'
 
-  const D_SEL = 1.16 // glicerina 60%
-  const D_PROC = 0.7 // nafta
+  const D_SEL = 1.26 // glicerina
+  const D_PROC = 0.76 // nafta pesada instável (Anexo E: glicerina)
   const DP_REAL = 1250 // mmH2O
   const SPAN = 2500
   const PERDA_MAX = 300 // mm
@@ -50,7 +50,7 @@
   <!-- linha de processo e placa -->
   <line x1="20" y1="36" x2="420" y2="36" class="tubo" />
   <line x1="220" y1="22" x2="220" y2="50" class="placa" />
-  <text x="220" y="16" class="t">nafta (densidade 0,70) · placa de orifício</text>
+  <text x="220" y="16" class="t">nafta pesada instável (0,76) · placa de orifício</text>
 
   <!-- tomadas cheias de processo -->
   <line x1={XH} y1="44" x2={XH} y2="72" class="proc" />
@@ -95,9 +95,9 @@
 
   <!-- legenda à esquerda -->
   <rect x="20" y="112" width="12" height="12" class="sel-f" />
-  <text x="36" y="122" class="t-esq">glicerina 60% (1,16)</text>
+  <text x="36" y="122" class="t-esq">glicerina (1,26)</text>
   <rect x="20" y="130" width="12" height="12" class="proc-f" />
-  <text x="36" y="140" class="t-esq">nafta (0,70)</text>
+  <text x="36" y="140" class="t-esq">nafta (0,76)</text>
 
   <!-- leitura -->
   <rect x="318" y="110" width="112" height="66" rx="8" class="caixa" />

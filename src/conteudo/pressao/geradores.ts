@@ -107,52 +107,53 @@ const manifold: GeradorPergunta = {
   },
 }
 
-// Fluido de selagem: a resposta sai da mesma lógica do assistente (selagem.ts).
-// Distratores plausíveis para cada solução; fora deles, os que também valeriam no caso.
+// Fluido de selagem (N-1882 rev. F, Anexo E): a resposta sai da mesma lógica do assistente (selagem.ts).
+// Distratores plausíveis para cada solução.
 const DISTRATORES: Record<Solucao, Solucao[]> = {
-  seco: ['proprio', 'glicerina', 'agua'],
-  proprio: ['glicerina', 'diafragma', 'agua', 'especifico'],
-  agua: ['glicerina', 'seco', 'especifico', 'diafragma'],
-  glicerina: ['proprio', 'agua', 'diafragma', 'seco'],
-  especifico: ['glicerina', 'agua', 'proprio'],
+  seco: ['glicerina', 'proprio', 'agua', 'diafragma'],
+  proprio: ['glicerina', 'agua', 'diafragma', 'sem-selagem'],
+  agua: ['glicerina', 'proprio', 'diafragma', 'oleo-frio'],
+  glicerina: ['proprio', 'agua', 'diafragma', 'oleo-frio'],
+  'oleo-frio': ['glicerina', 'agua', 'proprio', 'diafragma'],
+  'sem-selagem': ['glicerina', 'agua', 'diafragma', 'proprio'],
   diafragma: ['glicerina', 'proprio', 'agua'],
-  reavaliar: ['diafragma', 'glicerina', 'proprio'],
+  especifico: ['glicerina', 'agua', 'proprio'],
+  na: ['glicerina', 'agua', 'proprio'],
 }
-const MEDE = { vazao: 'Transmissor de ΔP', nivel: 'Transmissor de nível por ΔP', pressao: 'Transmissor de pressão' } as const
+// Processo aquoso ou vapor: "água" e "o próprio fluido" seriam quase a mesma coisa.
+const AQUOSO = new Set(['vapor-dagua', 'agua', 'agua-acida', 'soda', 'amina'])
+const MEDE = { vazao: 'Transmissor de ΔP', nivel: 'Transmissor de ΔP', pressao: 'Transmissor de pressão' } as const
 const selagemServico: GeradorPergunta = {
   id: 'pressao-selagem-servico',
   licao: 'fluido-selagem',
   gerar(s) {
     const e = s.item(EXEMPLOS)
     const r = recomendar(e.servico)
-    // processo aquoso ou vapor: "água" e "o próprio fluido" seriam a mesma coisa
-    const aquoso = e.servico.base === 'aquoso' || e.servico.fase === 'vapor'
-    const erradas = s.embaralhar(DISTRATORES[r.solucao]).filter((x) => !(aquoso && ((r.solucao === 'agua' && x === 'proprio') || (r.solucao === 'proprio' && x === 'agua'))))
-    const nomes = erradas.map((x) => SOLUCOES[x].nome)
+    const aquoso = AQUOSO.has(e.servico.familia)
+    const erradas = s
+      .embaralhar(DISTRATORES[r.solucao])
+      .filter((x) => !(aquoso && ((r.solucao === 'agua' && x === 'proprio') || (r.solucao === 'proprio' && x === 'agua'))))
     return {
-      enunciado: `${MEDE[e.servico.medicao]} para ${e.nome}. Qual a selagem mais indicada?`,
-      ...alternativasTexto(SOLUCOES[r.solucao].nome, nomes, 4, [SOLUCOES.reavaliar.nome]),
-      explicacao: `${r.motivos.join(' ')} Arranjo: ${r.arranjo}`,
+      enunciado: `${MEDE[e.servico.medicao]} para ${e.nome}. Pela N-1882 rev. F (Anexo E), qual a selagem?`,
+      ...alternativasTexto(SOLUCOES[r.solucao].nome, erradas.map((x) => SOLUCOES[x].nome), 4, [SOLUCOES['sem-selagem'].nome, SOLUCOES['oleo-frio'].nome]),
+      explicacao: `${r.motivos.join(' ')} Arranjo: ${r.arranjo}${r.alternativa ? ` ${r.alternativa}` : ''}`,
     }
   },
 }
 
-const SELANTES = [
-  { nome: 'glicerina com água a 50% (densidade 1,13)', d: 1.13 },
-  { nome: 'glicerina com água a 60% (densidade 1,16)', d: 1.16 },
-  { nome: 'água (densidade 1,00)', d: 1.0 },
-]
-const PROCESSOS_LEVES = [
-  { nome: 'propano (densidade 0,50)', d: 0.5 },
-  { nome: 'butano (densidade 0,58)', d: 0.58 },
-  { nome: 'nafta (densidade 0,70)', d: 0.7 },
+// Pares selante e processo coerentes com o Anexo E.
+const CASOS_PERDA = [
+  { sel: { nome: 'glicerina (densidade 1,26)', d: 1.26 }, proc: { nome: 'diesel instável (densidade 0,84)', d: 0.84 } },
+  { sel: { nome: 'glicerina (densidade 1,26)', d: 1.26 }, proc: { nome: 'gasóleo (densidade 0,90)', d: 0.9 } },
+  { sel: { nome: 'glicerina (densidade 1,26)', d: 1.26 }, proc: { nome: 'nafta pesada instável (densidade 0,76)', d: 0.76 } },
+  { sel: { nome: 'água (densidade 1,00)', d: 1.0 }, proc: { nome: 'nafta leve instável (densidade 0,66)', d: 0.66 } },
+  { sel: { nome: 'água (densidade 1,00)', d: 1.0 }, proc: { nome: 'petróleo (densidade 0,88)', d: 0.88 } },
 ]
 const selagemPerda: GeradorPergunta = {
   id: 'pressao-selagem-perda',
   licao: 'fluido-selagem',
   gerar(s) {
-    const sel = s.item(SELANTES)
-    const proc = s.item(PROCESSOS_LEVES)
+    const { sel, proc } = s.item(CASOS_PERDA)
     const perda = s.item([100, 150, 200, 250, 300, 400])
     const span = s.item([1250, 2000, 2500, 3000, 5000])
     const perna = s.chance() ? 'alta' : 'baixa'
@@ -181,19 +182,73 @@ const selagemCongelamento: GeradorPergunta = {
     const rotulo = (m: (typeof MISTURAS)[number]) => `${n(m.pct)}% de glicerina (congela a ${t(m.congela, 1)} °C)`
     const erradas = MISTURAS.filter((m) => m !== certa).map(rotulo)
     return {
-      enunciado: `A mínima de inverno no local da unidade é ${t(tmin)} °C. Com margem de ${n(margem)} °C, qual a menor concentração de glicerina em água que atende para selar um transmissor de hidrocarboneto?`,
-      ...alternativasTexto(rotulo(certa), s.embaralhar([...erradas, `Glicerina pura (solidifica perto de ${n(GLICERINA_PURA_FUSAO)} °C)`])),
-      explicacao: `É preciso congelar abaixo de ${t(tmin)} − ${n(margem)} = ${t(alvo)} °C. A menor mistura que atende é ${rotulo(certa)}. Mais glicerina abaixa o ponto de congelamento só até cerca de 67% (−46 °C); acima disso ele volta a subir, e a glicerina pura solidifica perto de ${n(GLICERINA_PURA_FUSAO)} °C. Muitos projetos padronizam 50% ou 60% para ter folga.`,
+      enunciado: `O projeto pede glicerina diluída em água na selagem, e a mínima de inverno no local é ${t(tmin)} °C. Com margem de ${n(margem)} °C, qual a menor concentração que atende?`,
+      ...alternativasTexto(rotulo(certa), s.embaralhar([...erradas, `Glicerina pura (funde perto de ${n(GLICERINA_PURA_FUSAO)} °C)`])),
+      explicacao: `É preciso congelar abaixo de ${t(tmin)} − ${n(margem)} = ${t(alvo)} °C. A menor mistura que atende é ${rotulo(certa)}. Mais glicerina abaixa o ponto de congelamento só até cerca de 67% (−46 °C); acima disso ele volta a subir. A glicerina pura funde perto de ${n(GLICERINA_PURA_FUSAO)} °C e fica muito viscosa no frio. A N-1882 diz só "glicerina": a concentração vem da especificação do projeto.`,
     }
   },
 }
 
 const selagemFatos = geradorFatos('pressao-selagem-fatos', 'fluido-selagem', [
   {
-    pergunta: 'Por que a glicerina não serve para selar uma linha de soda cáustica, amina ou água?',
-    certa: 'Ela se dissolve em soluções aquosas e a selagem se perde',
-    erradas: ['É mais leve que essas soluções', 'Congela a 0 °C', 'Conduz eletricidade e afeta o sinal', 'É corrosiva para o inox'],
-    explicacao: 'Glicerina é miscível em água, álcoois, glicóis e aminas. Em processo aquoso ela se dilui, a densidade da coluna muda e o zero anda. Use um selante imiscível em água ou selo diafragma.',
+    pergunta: 'Pela N-1882 rev. F, qual a montagem preferencial de um transmissor de ΔP em gás (ar, nitrogênio, hidrogênio, gás combustível)?',
+    certa: 'Acima das tomadas, sem selagem',
+    erradas: ['Abaixo das tomadas, com glicerina', 'Abaixo das tomadas, com água', 'Na altura das tomadas, com selo remoto'],
+    explicacao: 'A nota 1 do Anexo E diz que, com o transmissor acima das tomadas, não é preciso selar, e que essa montagem é a preferencial. O condensado drena para o processo.',
+  },
+  {
+    pergunta: 'Gás combustível com o transmissor obrigatoriamente abaixo das tomadas. Qual selante o Anexo E indica?',
+    certa: 'Glicerina',
+    erradas: ['Água', 'O próprio gás', 'Óleo próprio para temperaturas negativas'],
+    explicacao: 'Para ar, nitrogênio, hidrogênio, gás combustível e vapores de hidrocarboneto, o Anexo E indica glicerina quando o transmissor não fica acima. Com água no vapor, o selante passa a ser água.',
+  },
+  {
+    pergunta: 'Pela N-1882 rev. F, qual a selagem para nível de uma esfera de GLP?',
+    certa: 'Água',
+    erradas: ['Glicerina', 'O próprio GLP', 'Selo diafragma remoto'],
+    explicacao: 'Para GLP, propano e butano sem água, o Anexo E indica o próprio fluido em pressão e vazão, mas água em nível.',
+  },
+  {
+    pergunta: 'Pela N-1882 rev. F, qual a selagem para vazão de querosene?',
+    certa: 'O próprio fluido de processo',
+    erradas: ['Glicerina', 'Água', 'Selo diafragma remoto'],
+    explicacao: 'Querosene, diesel estável e nafta estável usam o próprio fluido em pressão e vazão. Em nível, o Anexo E indica glicerina.',
+  },
+  {
+    pergunta: 'Pela N-1882 rev. F, qual a selagem para vazão de gasóleo ou de óleo combustível?',
+    certa: 'Glicerina',
+    erradas: ['O próprio fluido de processo', 'Água', 'Óleo próprio para temperaturas negativas'],
+    explicacao: 'Pesados sem água vão com glicerina em pressão, vazão e nível. Com muita parafina ou ponto de fluidez acima do ambiente, aquecer as tomadas (nota 8).',
+  },
+  {
+    pergunta: 'Pela N-1882 rev. F, qual a selagem para vazão de petróleo ou de hidrocarboneto com água?',
+    certa: 'Água',
+    erradas: ['Glicerina', 'O próprio fluido de processo', 'Selo diafragma remoto'],
+    explicacao: 'Com água presente no processo, o Anexo E indica água como selante em pressão, vazão e nível.',
+  },
+  {
+    pergunta: 'Pela N-1882 rev. F, qual a selagem para pressão de soda cáustica?',
+    certa: 'Sem selagem',
+    erradas: ['Glicerina', 'O próprio fluido de processo', 'Óleo próprio para temperaturas negativas'],
+    explicacao: 'Em pressão de soda o Anexo E não pede selagem. Em vazão e nível, indica água.',
+  },
+  {
+    pergunta: 'Hidrocarboneto abaixo de 0 °C. Qual selante o Anexo E indica?',
+    certa: 'Óleo próprio para temperaturas negativas',
+    erradas: ['Glicerina', 'Água', 'O próprio fluido de processo'],
+    explicacao: 'No frio a água congela e a glicerina endurece. O Anexo E indica um óleo adequado para temperaturas negativas.',
+  },
+  {
+    pergunta: 'Pela N-1882 rev. F, qual a alternativa preferencial para nível de amina (DEA, MEA)?',
+    certa: 'Transmissor com diafragma remoto e capilar',
+    erradas: ['Água na perna molhada', 'O próprio fluido na perna molhada', 'Transmissor acima das tomadas, sem selagem'],
+    explicacao: 'O Anexo E indica glicerina para nível de amina, mas a nota 3 diz que o diafragma remoto é a alternativa preferencial, porque evita a selagem.',
+  },
+  {
+    pergunta: 'Pela N-1882 rev. F (9.3.3.5), em que aplicações o selo diafragma remoto deve ser evitado?',
+    certa: 'Vazão e ΔP pequeno, abaixo de cerca de 300 mmH₂O',
+    erradas: ['Produtos viscosos e corrosivos', 'Nível com vácuo', 'Temperaturas muito altas'],
+    explicacao: 'O erro do conjunto selo e capilar pesa demais em vazão e em faixas pequenas. Em viscosos, corrosivos e vácuo (com o transmissor abaixo) o selo é justamente uma das soluções.',
   },
   {
     pergunta: 'O selante é mais pesado que o processo (glicerina com hidrocarboneto). Onde fica o transmissor?',
@@ -202,46 +257,10 @@ const selagemFatos = geradorFatos('pressao-selagem-fatos', 'fluido-selagem', [
     explicacao: 'O selante mais pesado fica embaixo da interface. Com o transmissor abaixo, ele fica preso entre o tê e o sensor e o processo, mais leve, fica em cima.',
   },
   {
-    pergunta: 'O selante é mais leve que o processo (óleo de silicone com uma solução ácida). Onde fica o transmissor?',
-    certa: 'Acima do tê de selagem',
-    erradas: ['Abaixo do tê de selagem', 'Sempre abaixo das tomadas, como em todo líquido', 'Em qualquer posição'],
-    explicacao: 'O selante mais leve sobe. Com o transmissor acima do tê, o óleo ocupa a linha até o sensor e a solução, mais pesada, fica embaixo, do lado do processo.',
-  },
-  {
     pergunta: 'Na vazão por ΔP com potes ou tês de selagem, como devem ficar os das duas pernas?',
     certa: 'Na mesma elevação',
     erradas: ['O de alta mais alto que o de baixa', 'O de baixa mais alto que o de alta', 'Tanto faz: o ajuste de zero corrige'],
     explicacao: 'Colunas de selante de mesma altura se anulam no ΔP. Diferença de cota vira erro fixo, que muda se a densidade do selante mudar.',
-  },
-  {
-    pergunta: 'Em vazão de vapor d\'água, o que sela as linhas do transmissor?',
-    certa: 'O próprio condensado, em potes de condensado',
-    erradas: ['Glicerina, em tês de enchimento', 'Óleo de silicone', 'Nada: as linhas ficam secas'],
-    explicacao: 'O vapor condensa nos potes e enche as linhas de água, que protege o sensor da temperatura. A N-1882 (rev. B) aceitava tês de enchimento no lugar de potes, menos em vazão de vapor.',
-  },
-  {
-    pergunta: 'Que selante usar num transmissor em serviço de cloro ou oxigênio?',
-    certa: 'Fluido fluorado inerte',
-    erradas: ['Glicerina com água', 'Óleo mineral', 'Querosene', 'Óleo de silicone comum'],
-    explicacao: 'Oxidantes fortes podem reagir com hidrocarbonetos, glicerina e silicone. Fluidos fluorados (halocarbono) são inertes; as peças também precisam de limpeza para oxigênio.',
-  },
-  {
-    pergunta: 'Pela N-1882 (rev. D), em que aplicação o selo diafragma deve ser evitado?',
-    certa: 'Medição de vazão',
-    erradas: ['Nível de produto viscoso', 'Fluido corrosivo', 'Produto que solidifica'],
-    explicacao: 'O item 9.3.5.6 lista vazão, ΔP em internos de torre e baixa pressão absoluta como aplicações onde o selo diafragma deve ser evitado. Em viscosos, corrosivos e solidificáveis ele é justamente a solução.',
-  },
-  {
-    pergunta: 'Por que não se usa glicerina pura como selante?',
-    certa: 'Ela solidifica perto de 18 °C; a mistura com água congela bem mais baixo',
-    erradas: ['É cara demais', 'É mais leve que os hidrocarbonetos', 'Evapora com facilidade'],
-    explicacao: 'Glicerina pura cristaliza perto de 18 °C. Misturada com água o ponto de congelamento cai até cerca de −46 °C (67%); 50% congela perto de −23 °C.',
-  },
-  {
-    pergunta: 'Quando o próprio fluido de processo pode encher as linhas, sem selante?',
-    certa: 'Líquido limpo, que não ataca, não congela, não vaporiza e não endurece',
-    erradas: ['Sempre que o processo for líquido', 'Só em gás seco', 'Quando o fluido é corrosivo, para não contaminar'],
-    explicacao: 'É a perna molhada simples: o próprio líquido transmite a pressão, sem risco de contaminar o processo nem de perder selante. Diesel, querosene e água de resfriamento são exemplos.',
   },
 ])
 

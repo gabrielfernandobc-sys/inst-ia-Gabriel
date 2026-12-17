@@ -223,9 +223,9 @@ export const FAQ: Faq[] = [
   },
   {
     id: 'fluido-selagem',
-    pergunta: 'Como escolho o fluido de selagem do transmissor de ΔP: glicerina, água, o próprio fluido ou um específico?',
-    resposta: 'Líquido limpo e estável: o próprio fluido. Vapor: condensado (água), com potes na mesma elevação. Hidrocarboneto que vaporiza ou congela (GLP, propano): glicerina com água de 50 a 60%, transmissor abaixo do tê. Solução aquosa ou amina: glicerina se dissolve, então silicone, fluorado ou selo diafragma. Cloro e oxigênio: fluorado. Viscoso, corrosivo ou vácuo: selo diafragma em nível e pressão, evitado em vazão. A N-1882 diz quando selar e como instalar; confirme a revisão do projeto.',
-    chaves: ['selagem', 'selante', 'fluido de selagem', 'glicerina', 'glicol', 'pote', 'te de selagem', 'perna molhada', 'selo', 'n1882', 'silicone', 'fluorado', 'dp'],
+    pergunta: 'Como escolho o fluido de selagem do transmissor de ΔP: glicerina, água, o próprio fluido ou outro?',
+    resposta: 'Pela N-1882 rev. F, Anexo E, que dá o selante por fluido e tipo de medição. Gás: transmissor acima, sem selagem; abaixo, glicerina (água se houver água no vapor). Vapor d’água, água ácida, petróleo e nafta leve instável: água. GLP: próprio fluido em pressão e vazão, água em nível. Querosene e diesel estável: próprio fluido, glicerina em nível. Instáveis e pesados: glicerina. Abaixo de 0 °C: óleo para temperatura negativa. Confira as notas da tabela (aquecimento, purga, diafragma remoto).',
+    chaves: ['selagem', 'selante', 'fluido de selagem', 'glicerina', 'pote', 'te de selagem', 'perna molhada', 'selo', 'n1882', 'anexo e', 'rev f', 'dp'],
     link: { caminho: 'modulo/pressao/licao/fluido-selagem', rotulo: 'Lição: fluido de selagem' },
   },
 ]

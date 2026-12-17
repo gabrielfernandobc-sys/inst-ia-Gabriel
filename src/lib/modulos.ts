@@ -88,7 +88,7 @@ export const MODULOS: Modulo[] = [
     trilha: 'medicao',
     icone: 'pressao',
     status: 'disponivel',
-    topicos: ['Unidades e referências, com conversor', 'Manômetros, transmissores e selos diafragma', 'Tomadas, linhas de impulso e manifolds', 'Fluido de selagem: glicerina, água, próprio fluido ou específico (N-1882)', 'Calibração: as found e as left', 'Práticas: manifold de 3 vias, assistente de selagem e bancada de calibração', 'Quiz com correção explicada'],
+    topicos: ['Unidades e referências, com conversor', 'Manômetros, transmissores e selos diafragma', 'Tomadas, linhas de impulso e manifolds', 'Fluido de selagem pela N-1882 rev. F (Anexo E)', 'Calibração: as found e as left', 'Práticas: manifold de 3 vias, assistente de selagem e bancada de calibração', 'Quiz com correção explicada'],
   },
   {
     id: 'nivel',

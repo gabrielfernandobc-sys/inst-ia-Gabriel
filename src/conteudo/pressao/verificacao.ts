@@ -14,8 +14,8 @@ export const verificacao = {
     q('No manifold de 3 vias, qual é o primeiro passo para colocar em operação?', ['Abrir a equalizadora', 'Abrir o bloqueio de baixa', 'Abrir o dreno', 'Fechar a equalizadora'], 'Com a equalizadora aberta, ao abrir a alta os dois lados do sensor recebem a mesma pressão.'),
   ],
   'fluido-selagem': [
-    q('Nível de uma esfera de GLP por ΔP: qual selagem costuma ser usada nas pernas?', ['Glicerina com água, transmissor abaixo dos potes', 'O próprio GLP nas linhas', 'Água pura', 'Nenhuma: perna seca'], 'O GLP vaporiza na linha e a perna molhada com ele não fica estável. A glicerina com água não se mistura com hidrocarboneto e é mais pesada, por isso o transmissor fica abaixo.'),
-    q('Por que não usar glicerina para selar um transmissor de nível de soda cáustica ou de amina?', ['Ela se dissolve em soluções aquosas e a selagem se perde', 'Ela congela a 0 °C', 'Ela é mais leve que a soda', 'A N-1882 proíbe glicerina em qualquer serviço'], 'Glicerina se mistura com água, aminas e glicóis. Em processo aquoso usa-se selo diafragma ou um selante imiscível em água, como silicone ou fluorado.'),
+    q('Pela N-1882 rev. F, qual a selagem para nível de uma esfera de GLP?', ['Água', 'Glicerina', 'O próprio GLP', 'Selo diafragma remoto'], 'Para GLP, propano e butano sem água, o Anexo E indica o próprio fluido em pressão e vazão, mas água em nível.'),
+    q('Transmissor de vazão de gás combustível. Qual a montagem preferencial pela N-1882 rev. F?', ['Acima das tomadas, sem selagem', 'Abaixo das tomadas, com glicerina', 'Abaixo das tomadas, com água', 'Com selo diafragma remoto'], 'A nota 1 do Anexo E e o item 14.6.6 preferem o transmissor acima, com as linhas drenando para o processo. Glicerina só se ele tiver de ficar abaixo.'),
     q('Num FT de vazão com pernas seladas, por que os potes de selagem ficam na mesma elevação?', ['Para as colunas de selante serem iguais e se anularem', 'Para facilitar a drenagem', 'Para o transmissor ficar mais perto da placa', 'Por estética da montagem'], 'Colunas iguais nas duas pernas se cancelam no ΔP. Um desnível entre as interfaces vira erro de zero.'),
   ],
   'calibracao': [

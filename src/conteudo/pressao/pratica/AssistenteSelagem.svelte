@@ -1,13 +1,14 @@
 <script lang="ts">
-  // Prática: descreva o serviço e veja qual selagem usar. A decisão vem de selagem.ts,
-  // a mesma lógica das perguntas geradas, para que lição, assistente e quiz concordem.
-  import { EXEMPLOS, recomendar, SERVICO_PADRAO, SOLUCOES, type Base, type Fase, type Medicao, type Servico } from '../selagem'
+  // Prática: escolha o fluido de processo e o tipo de medição e veja a selagem pela N-1882 rev. F
+  // (Anexo E). A decisão vem de selagem.ts, a mesma lógica das perguntas geradas.
+  import { EXEMPLOS, FAMILIAS, recomendar, ROTULO_CONDICAO, SERVICO_PADRAO, SOLUCOES, type Condicao, type Familia, type Medicao, type Servico } from '../selagem'
 
   let servico = $state<Servico>({ ...SERVICO_PADRAO })
   let exemplo = $state('')
 
   const rec = $derived(recomendar(servico))
   const info = $derived(SOLUCOES[rec.solucao])
+  const fam = $derived(FAMILIAS[servico.familia])
 
   function usarExemplo(id: string) {
     exemplo = id
@@ -19,52 +20,34 @@
     exemplo = ''
   }
 
-  const FASES: { id: Fase; rotulo: string }[] = [
-    { id: 'liquido', rotulo: 'Líquido' },
-    { id: 'vapor', rotulo: 'Vapor d’água' },
-    { id: 'gas-seco', rotulo: 'Gás seco' },
-    { id: 'gas-umido', rotulo: 'Gás úmido' },
+  const GRUPOS: { rotulo: string; ids: Familia[] }[] = [
+    { rotulo: 'Gás e vapor', ids: ['gas', 'gas-natural', 'gas-com-agua', 'vapor-dagua'] },
+    { rotulo: 'Água e soluções', ids: ['agua', 'agua-acida', 'soda', 'amina'] },
+    { rotulo: 'Hidrocarbonetos e óleos', ids: ['glp', 'hc-leve-estavel', 'nafta-leve-instavel', 'hc-instavel', 'hc-pesado', 'hc-com-agua', 'hc-frio', 'oleo-servico'] },
+    { rotulo: 'Outros', ids: ['enxofre', 'outro'] },
   ]
   const MEDICOES: { id: Medicao; rotulo: string }[] = [
-    { id: 'vazao', rotulo: 'Vazão (placa, venturi)' },
-    { id: 'nivel', rotulo: 'Nível' },
     { id: 'pressao', rotulo: 'Pressão' },
+    { id: 'vazao', rotulo: 'Vazão e ΔP' },
+    { id: 'nivel', rotulo: 'Nível' },
   ]
-  const BASES: { id: Base; rotulo: string }[] = [
-    { id: 'hidrocarboneto', rotulo: 'Hidrocarboneto' },
-    { id: 'aquoso', rotulo: 'Água ou solução aquosa' },
-    { id: 'oxidante', rotulo: 'Oxidante forte (cloro, oxigênio)' },
-  ]
-  type Marca = 'corrosivo' | 'viscoso' | 'congela' | 'vaporiza' | 'vacuo'
-  const MARCAS: { id: Marca; rotulo: string }[] = [
-    { id: 'corrosivo', rotulo: 'Corrosivo ou tóxico' },
-    { id: 'viscoso', rotulo: 'Viscoso ou solidifica' },
-    { id: 'congela', rotulo: 'Pode congelar no inverno' },
-    { id: 'vaporiza', rotulo: 'Vaporiza na linha (leve ou quente)' },
-    { id: 'vacuo', rotulo: 'Opera em vácuo' },
-  ]
-  const marcasVisiveis = $derived(
-    servico.fase === 'liquido'
-      ? MARCAS
-      : servico.fase === 'vapor'
-        ? MARCAS.filter((m) => m.id === 'congela')
-        : MARCAS.filter((m) => m.id === 'corrosivo'),
-  )
-  const mostraBase = $derived(servico.fase === 'liquido' || servico.fase === 'gas-umido')
+  const condicoes = $derived(fam.condicoes.filter((c: Condicao) => c !== 'fundoQuente' || servico.medicao === 'nivel'))
 
   // ---------- desenho ----------
   const acima = $derived(rec.transmissor === 'acima')
   const nivel = $derived(servico.medicao === 'nivel')
   const umaPerna = $derived(servico.medicao === 'pressao')
   const letra = $derived(servico.medicao === 'vazao' ? 'FT' : servico.medicao === 'nivel' ? 'LT' : 'PT')
+  const HC = new Set<Familia>(['glp', 'hc-leve-estavel', 'nafta-leve-instavel', 'hc-instavel', 'hc-pesado', 'hc-com-agua', 'hc-frio', 'oleo-servico', 'enxofre'])
   const corProcesso = $derived(
-    servico.fase === 'vapor' ? 'var(--p-vapor)' : servico.fase === 'liquido' ? 'var(--fluido)' : 'var(--p-gas)',
+    servico.familia === 'vapor-dagua' ? 'var(--p-vapor)' : fam.fase === 'gas' ? 'var(--p-gas)' : HC.has(servico.familia) ? 'var(--p-nafta)' : 'var(--fluido)',
   )
   /** Cor do que enche a linha entre o elemento e o transmissor. */
   const corLinha = $derived(
-    rec.solucao === 'seco' ? 'var(--tubo)' : rec.solucao === 'proprio' ? corProcesso : info.cor,
+    rec.solucao === 'seco' ? 'var(--tubo)' : rec.solucao === 'proprio' || rec.solucao === 'sem-selagem' ? corProcesso : info.cor,
   )
-  const comInterface = $derived(rec.elemento === 'pote' || rec.elemento === 'te' || rec.elemento === 'pote-condensado' || rec.elemento === 'outro')
+  const comInterface = $derived(rec.elemento === 'pote' || rec.elemento === 'te' || rec.elemento === 'pote-condensado')
+  const naoPrevisto = $derived(rec.solucao === 'na')
 
   interface Perna {
     rotulo: 'H' | 'L'
@@ -120,7 +103,7 @@
 </script>
 
 <div class="as">
-  <label class="exemplos">
+  <label class="campo">
     <span>Comece por um serviço típico</span>
     <select value={exemplo} onchange={(e) => usarExemplo(e.currentTarget.value)}>
       <option value="">Escolha um exemplo ou descreva abaixo</option>
@@ -131,109 +114,118 @@
   <div class="layout">
     <div class="perguntas">
       <fieldset>
-        <legend>O que passa na tomada?</legend>
-        <div class="opcoes">
-          {#each FASES as o (o.id)}<button aria-pressed={servico.fase === o.id} onclick={() => mudar('fase', o.id)}>{o.rotulo}</button>{/each}
-        </div>
+        <legend>Fluido de processo</legend>
+        <select class="familia" value={servico.familia} onchange={(e) => mudar('familia', e.currentTarget.value as Familia)} aria-label="Fluido de processo">
+          {#each GRUPOS as g (g.rotulo)}
+            <optgroup label={g.rotulo}>
+              {#each g.ids as id (id)}<option value={id}>{FAMILIAS[id].nome}</option>{/each}
+            </optgroup>
+          {/each}
+        </select>
+        <p class="exemplos-fam">Ex.: {fam.exemplos}</p>
       </fieldset>
       <fieldset>
-        <legend>O que o transmissor mede?</legend>
+        <legend>Tipo de medição</legend>
         <div class="opcoes">
           {#each MEDICOES as o (o.id)}<button aria-pressed={servico.medicao === o.id} onclick={() => mudar('medicao', o.id)}>{o.rotulo}</button>{/each}
         </div>
       </fieldset>
-      {#if servico.fase === 'gas-umido'}
+      {#if condicoes.length}
         <fieldset>
-          <legend>Dá para instalar o transmissor acima das tomadas?</legend>
+          <legend>Condições do serviço</legend>
           <div class="opcoes">
-            <button aria-pressed={servico.acimaPossivel} onclick={() => mudar('acimaPossivel', true)}>Sim</button>
-            <button aria-pressed={!servico.acimaPossivel} onclick={() => mudar('acimaPossivel', false)}>Não</button>
+            {#each condicoes as c (c)}
+              <button aria-pressed={servico[c]} onclick={() => mudar(c, !servico[c])}>{servico[c] ? '✓ ' : ''}{ROTULO_CONDICAO[c]}</button>
+            {/each}
           </div>
+          {#if servico.familia === 'enxofre'}<p class="exemplos-fam">Desmarcado: equipamento acima da superfície.</p>{/if}
         </fieldset>
       {/if}
-      {#if mostraBase}
-        <fieldset>
-          <legend>{servico.fase === 'gas-umido' ? 'De que é o condensado?' : 'De que é o líquido?'}</legend>
-          <div class="opcoes">
-            {#each BASES as o (o.id)}<button aria-pressed={servico.base === o.id} onclick={() => mudar('base', o.id)}>{o.rotulo}</button>{/each}
-          </div>
-        </fieldset>
-      {/if}
-      <fieldset>
-        <legend>Marque o que vale para o serviço</legend>
-        <div class="opcoes">
-          {#each marcasVisiveis as m (m.id)}
-            <button aria-pressed={servico[m.id]} onclick={() => mudar(m.id, !servico[m.id])}>{servico[m.id] ? '✓ ' : ''}{m.rotulo}</button>
-          {/each}
-        </div>
-      </fieldset>
     </div>
 
     <div class="resultado" aria-live="polite">
       <svg viewBox="0 0 300 240" role="img" aria-label="Arranjo: {info.nome}, transmissor {rec.transmissor} das tomadas">
-        <!-- processo -->
-        {#if geo.vaso}
-          <rect x="14" y={geo.vaso.y} width="72" height={geo.vaso.h} rx="10" class="vaso" />
-          {#if servico.fase === 'liquido' || servico.fase === 'vapor'}
-            <rect x="16" y={geo.vaso.y + geo.vaso.h * 0.45} width="68" height={geo.vaso.h * 0.55 - 2} rx="8" fill={servico.fase === 'vapor' ? '#5eaee8' : corProcesso} opacity="0.55" />
-          {/if}
-          <text x="50" y={geo.vaso.y + 16} class="peq meio">vaso</text>
+        {#if naoPrevisto}
+          <text x="150" y="112" class="aviso meio">Combinação não prevista</text>
+          <text x="150" y="130" class="aviso meio">no Anexo E</text>
         {:else}
-          <line x1="8" y1={geo.tuboY} x2="292" y2={geo.tuboY} stroke={corProcesso} stroke-width="14" opacity="0.5" stroke-linecap="round" />
-          {#if servico.medicao === 'vazao'}<line x1="193" y1={geo.tuboY - 12} x2="193" y2={geo.tuboY + 12} class="placa" />{/if}
-          <text x="10" y={acima ? geo.tuboY + 24 : geo.tuboY - 12} class="peq">{servico.medicao === 'vazao' ? 'tubulação · placa de orifício' : 'tubulação'}</text>
-        {/if}
-
-        <!-- pernas -->
-        {#each geo.pernas as p (p.rotulo)}
-          {#if rec.elemento === 'selo'}
-            <polyline points={p.antes} class="cap" />
-            <polyline points={p.depois} class="cap" />
-            {#if geo.vaso}
-              <rect x="86" y={p.ey - 9} width="8" height="18" rx="2" class="selo" />
-            {:else}
-              <rect x={p.ex - 10} y={acima ? geo.tuboY - 16 : geo.tuboY + 8} width="20" height="8" rx="2" class="selo" />
-            {/if}
+          <!-- processo -->
+          {#if geo.vaso}
+            <rect x="14" y={geo.vaso.y} width="72" height={geo.vaso.h} rx="10" class="vaso" />
+            <rect x="16" y={geo.vaso.y + geo.vaso.h * 0.45} width="68" height={geo.vaso.h * 0.55 - 2} rx="8" fill={corProcesso} opacity="0.55" />
+            <text x="50" y={geo.vaso.y + 16} class="peq meio">vaso</text>
           {:else}
-            <polyline points={p.antes} class="linha" stroke={comInterface ? corProcesso : corLinha} class:vazia={rec.solucao === 'seco'} />
-            <polyline points={p.depois} class="linha" stroke={corLinha} class:vazia={rec.solucao === 'seco'} class:duvida={rec.solucao === 'reavaliar'} />
-            {#if rec.elemento === 'pote' || rec.elemento === 'pote-condensado'}
-              <rect x={p.ex - 9} y={p.ey - 14} width="18" height="28" rx="4" class="pote" />
-              <rect x={p.ex - 7} y={rec.selanteMaisPesado ? p.ey : p.ey - 12} width="14" height="12" fill={corLinha} />
-              <rect x={p.ex - 7} y={rec.selanteMaisPesado ? p.ey - 12 : p.ey} width="14" height="12" fill={corProcesso} opacity="0.7" />
-              <line x1={p.ex - 7} y1={p.ey} x2={p.ex + 7} y2={p.ey} class="interface" />
-            {:else if rec.elemento === 'te' || rec.elemento === 'outro'}
-              <circle cx={p.ex} cy={p.ey} r="6" class="te" />
-              <line x1={p.ex} y1={p.ey} x2={p.ex + 14} y2={p.ey} class="te-ramal" />
-              <circle cx={p.ex + 16} cy={p.ey} r="3" class="tampao" />
-            {:else if rec.elemento === 'sifao'}
-              <circle cx={p.ex} cy={p.ey} r="11" fill="none" stroke={corLinha} stroke-width="5" />
-            {/if}
+            <line x1="8" y1={geo.tuboY} x2="292" y2={geo.tuboY} stroke={corProcesso} stroke-width="14" opacity="0.6" stroke-linecap="round" />
+            {#if servico.medicao === 'vazao'}<line x1="193" y1={geo.tuboY - 12} x2="193" y2={geo.tuboY + 12} class="placa" />{/if}
+            <text x="10" y={acima ? geo.tuboY + 24 : geo.tuboY - 12} class="peq">{servico.medicao === 'vazao' ? 'tubulação · placa de orifício' : 'tubulação'}</text>
           {/if}
-          <text x={p.px - 12} y={acima ? p.py + 14 : p.py - 6} class="peq forte">{p.rotulo}</text>
-        {/each}
 
-        <!-- transmissor -->
-        <rect x={txX} y={geo.txY} width={txL} height={TX_ALT} rx="7" class="tx" />
-        <text x={txX + txL / 2} y={geo.txY + 22} class="tag meio">{letra}</text>
-        {#if rec.solucao === 'reavaliar'}<text x="72" y="124" class="aviso meio">ultrassônico</text><text x="72" y="138" class="aviso meio">ou Coriolis?</text>{/if}
+          <!-- pernas -->
+          {#each geo.pernas as p (p.rotulo)}
+            {#if rec.elemento === 'selo'}
+              <polyline points={p.antes} class="cap" />
+              <polyline points={p.depois} class="cap" />
+              {#if geo.vaso}
+                <rect x="86" y={p.ey - 9} width="8" height="18" rx="2" class="selo" />
+              {:else}
+                <rect x={p.ex - 10} y={acima ? geo.tuboY - 16 : geo.tuboY + 8} width="20" height="8" rx="2" class="selo" />
+              {/if}
+            {:else}
+              {#if rec.aquecimento}
+                <polyline points={p.antes} class="traco" transform="translate(5 5)" />
+                <polyline points={p.depois} class="traco" transform="translate(5 0)" />
+              {/if}
+              <polyline points={p.antes} class="linha" stroke={comInterface ? corProcesso : corLinha} class:vazia={rec.solucao === 'seco'} />
+              <polyline points={p.depois} class="linha" stroke={corLinha} class:vazia={rec.solucao === 'seco'} />
+              {#if rec.elemento === 'pote' || rec.elemento === 'pote-condensado'}
+                <rect x={p.ex - 9} y={p.ey - 14} width="18" height="28" rx="4" class="pote" />
+                <rect x={p.ex - 7} y={p.ey} width="14" height="12" fill={corLinha} />
+                <rect x={p.ex - 7} y={p.ey - 12} width="14" height="12" fill={corProcesso} opacity="0.7" />
+                <line x1={p.ex - 7} y1={p.ey} x2={p.ex + 7} y2={p.ey} class="interface" />
+              {:else if rec.elemento === 'te'}
+                <circle cx={p.ex} cy={p.ey} r="6" class="te" />
+                <line x1={p.ex} y1={p.ey} x2={p.ex + 14} y2={p.ey} class="te-ramal" />
+                <circle cx={p.ex + 16} cy={p.ey} r="3" class="tampao" />
+              {:else if rec.elemento === 'sifao'}
+                <circle cx={p.ex} cy={p.ey} r="11" fill="none" stroke={corLinha} stroke-width="5" />
+              {/if}
+              {#if rec.purga}
+                {@const py = geo.vaso ? p.ey - 10 : p.ey + (acima ? 22 : -22)}
+                <line x1={p.ex + 30} y1={py} x2={p.ex + 9} y2={py} class="seta-purga" />
+                <polygon points="{p.ex + 4},{py} {p.ex + 11},{py - 4} {p.ex + 11},{py + 4}" class="ponta-purga" />
+              {/if}
+            {/if}
+            <text x={p.px - 12} y={acima ? p.py + 14 : p.py - 6} class="peq forte">{p.rotulo}</text>
+          {/each}
+          {@const rotX = geo.vaso ? 296 : 10}
+          {@const rotY = geo.vaso ? 12 : acima ? 110 : 150}
+          {#if rec.purga}<text x={rotX} y={rotY} class="peq" class:fim={!!geo.vaso}>← {rec.purga === 'nitrogenio' ? 'purga com N₂' : 'purga'}</text>{/if}
+          {#if rec.aquecimento}<text x={rotX} y={rotY + (rec.purga ? 13 : 0)} class="peq quente" class:fim={!!geo.vaso}>┆ aquecimento</text>{/if}
+
+          <!-- transmissor -->
+          <rect x={txX} y={geo.txY} width={txL} height={TX_ALT} rx="7" class="tx" />
+          <text x={txX + txL / 2} y={geo.txY + 22} class="tag meio">{letra}</text>
+        {/if}
       </svg>
 
-      <ul class="legenda">
-        {#if rec.solucao !== 'seco' && rec.solucao !== 'proprio'}
-          <li><i style="background:{corProcesso}"></i>processo</li>
-          <li><i style="background:{rec.elemento === 'selo' ? info.cor : corLinha}"></i>{rec.elemento === 'selo' ? 'enchimento do selo' : 'selante'}</li>
-        {:else if rec.solucao === 'proprio'}
-          <li><i style="background:{corProcesso}"></i>o próprio processo enche as linhas</li>
-        {:else}
-          <li><i class="vazio"></i>linhas com o próprio gás</li>
-        {/if}
-      </ul>
+      {#if !naoPrevisto}
+        <ul class="legenda">
+          {#if rec.solucao === 'seco'}
+            <li><i class="vazio"></i>linhas com o próprio gás</li>
+          {:else if rec.solucao === 'proprio' || rec.solucao === 'sem-selagem'}
+            <li><i style="background:{corProcesso}"></i>o próprio processo nas linhas</li>
+          {:else}
+            <li><i style="background:{corProcesso}"></i>processo</li>
+            <li><i style="background:{info.cor}"></i>{rec.elemento === 'selo' ? 'enchimento do selo' : `selante: ${info.nome.toLowerCase()}`}</li>
+          {/if}
+        </ul>
+      {/if}
 
       <div class="cartao-res" style="--cor:{info.cor}">
         <p class="nome">{info.nome}</p>
         <p class="resumo">{info.resumo}</p>
         <p><strong>Arranjo:</strong> {rec.arranjo}</p>
+        {#if rec.alternativa}<p><strong>Alternativa:</strong> {rec.alternativa}</p>{/if}
         <p class="sub">Por quê</p>
         <ul>{#each rec.motivos as m (m)}<li>{m}</li>{/each}</ul>
         {#if rec.cuidados.length}
@@ -244,8 +236,8 @@
         <ul class="norma">{#each rec.norma as n (n)}<li>{n}</li>{/each}</ul>
       </div>
       <p class="aviso-final">
-        Ferramenta de estudo. A selagem de um instrumento real é a da folha de dados e dos detalhes de instalação do
-        projeto.
+        Ferramenta de estudo, com resumo próprio da N-1882 rev. F. A selagem de um instrumento real é a da folha de dados
+        e dos detalhes de instalação do projeto; confira sempre o Anexo E da revisão aplicável.
       </p>
     </div>
   </div>
@@ -257,13 +249,14 @@
     gap: 1rem;
     grid-template-columns: minmax(0, 1fr);
   }
-  .exemplos {
+  .campo {
     display: grid;
     gap: 0.3rem;
     font-size: 0.9rem;
     color: var(--texto-2);
   }
-  .exemplos select {
+  .campo select,
+  .familia {
     font: inherit;
     font-size: 0.95rem;
     color: var(--texto);
@@ -334,8 +327,29 @@
     stroke-dasharray: 2 5;
     stroke-linecap: round;
   }
-  .linha.duvida {
-    stroke-dasharray: 6 5;
+  .traco {
+    fill: none;
+    stroke: #f97316;
+    stroke-width: 1.6;
+    stroke-dasharray: 3 3;
+  }
+  .seta-purga {
+    stroke: var(--texto-2);
+    stroke-width: 1.5;
+  }
+  .ponta-purga {
+    fill: var(--texto-2);
+  }
+  .fim {
+    text-anchor: end;
+  }
+  .quente {
+    fill: #f97316;
+  }
+  .exemplos-fam {
+    margin: 0.4rem 0 0;
+    font-size: 0.82rem;
+    color: var(--texto-2);
   }
   .cap {
     fill: none;
