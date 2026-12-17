@@ -56,8 +56,8 @@
       </tr>
       <tr>
         <td><strong>Selo diafragma</strong> (enchimento de fábrica)</td>
-        <td>Viscoso, corrosivo, tóxico ou vácuo em nível e pressão.</td>
-        <td>Evitar em vazão. Capilares iguais e protegidos do sol, enchimento para a menor pressão e a maior temperatura.</td>
+        <td>Viscoso, corrosivo ou tóxico em nível e pressão. Em vácuo, só em nível, quando a selagem comum não se mantém.</td>
+        <td>Evitar em vazão e, fora desse caso de nível, em vácuo. Capilares iguais e protegidos do sol, enchimento para a menor pressão e a maior temperatura.</td>
       </tr>
     </tbody>
   </table>

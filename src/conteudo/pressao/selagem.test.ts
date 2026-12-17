@@ -52,6 +52,14 @@ describe('selagem', () => {
         }
   })
 
+  it('em pressão, vácuo sozinho não leva a selo diafragma (N-1882 rev. D, 9.3.5.6)', () => {
+    for (const base of ['hidrocarboneto', 'aquoso'] as const)
+      for (const vaporiza of [false, true]) {
+        const r = recomendar({ ...SERVICO_PADRAO, base, medicao: 'pressao', vacuo: true, vaporiza })
+        expect(r.solucao).not.toBe('diafragma')
+      }
+  })
+
   it('glicerina nunca em processo aquoso nem com oxidante', () => {
     const marcas = ['corrosivo', 'viscoso', 'congela', 'vaporiza', 'vacuo'] as const
     for (const medicao of ['vazao', 'nivel', 'pressao'] as const)

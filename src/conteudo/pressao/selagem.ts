@@ -91,6 +91,8 @@ export interface Recomendacao {
 }
 
 const POTES_IGUAIS = 'Em vazão, potes ou tês das duas pernas na mesma elevação: colunas iguais se anulam.'
+const VACUO_SELO =
+  'A N-1882 pede evitar selo diafragma em baixa pressão absoluta (9.3.5.6), mas admite o selo remoto em nível de vácuo quando a selagem convencional não se mantém (9.5.4.4): use enchimento próprio para vácuo e confirme com o projeto.'
 
 /** Selante para quando o processo não pode ficar na linha, escolhido pela natureza do fluido. */
 function selante(s: Servico): Pick<Recomendacao, 'solucao' | 'selanteMaisPesado' | 'transmissor' | 'motivos' | 'cuidados'> {
@@ -219,8 +221,12 @@ export function recomendar(s: Servico): Recomendacao {
         elemento: 'selo',
         arranjo: 'Selo diafragma com material compatível com o processo, capilares iguais e protegidos.',
         motivos: [s.corrosivo ? 'Fluido corrosivo ou tóxico não deve chegar ao transmissor nem ficar parado numa linha de impulso.' : 'Em vácuo, a perna molhada evapora e é difícil manter a selagem convencional.'],
-        cuidados: ['Material do diafragma adequado ao processo e aos limites de pressão e temperatura.', 'Enchimento compatível com a menor pressão (vácuo) e a maior temperatura.'],
-        norma: [NORMA.d9354, NORMA.d9355, NORMA.d9544],
+        cuidados: [
+          'Material do diafragma adequado ao processo e aos limites de pressão e temperatura.',
+          'Enchimento compatível com a menor pressão (vácuo) e a maior temperatura.',
+          ...(s.vacuo ? [VACUO_SELO] : []),
+        ],
+        norma: s.vacuo ? [NORMA.d9354, NORMA.d9544, NORMA.d9356] : [NORMA.d9354, NORMA.d9355, NORMA.d9544],
       }
     }
     const sel = selante(s)
@@ -248,7 +254,8 @@ export function recomendar(s: Servico): Recomendacao {
   }
 
   if (s.congela || s.vaporiza || s.vacuo) {
-    if (s.base === 'aquoso' && s.medicao !== 'vazao') {
+    // aquoso que congela, fora de vazão: selo. Só vácuo (em pressão) fica com selante, pois a N-1882 pede evitar selo em vácuo.
+    if (s.base === 'aquoso' && s.medicao !== 'vazao' && s.congela) {
       return {
         solucao: 'diafragma',
         transmissor: 'abaixo',
