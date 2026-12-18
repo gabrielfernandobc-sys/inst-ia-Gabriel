@@ -137,7 +137,8 @@ Use o endereço definitivo do app (`SITE.url`) nos passos abaixo. Se for mudar p
    ficar no código. Nunca coloque no código nem envie a ninguém a **Secret key** (`sb_secret_...`) nem o Client secret.
 9. Em `src/lib/site.ts`: preencha `SITE.conta.supabaseUrl` e `SITE.conta.chavePublica`; suba `TERMOS.versao` para
    `'2'` e `TERMOS.vigencia` para a data do dia (o teste `site.test.ts` cobra isso: todo mundo aceita a política
-   nova); preencha `SITE.contato`, porque com a conta a política precisa de um canal para pedidos sobre os dados.
+   nova); confira se `SITE.contato` está preenchido, porque com a conta a política precisa de um canal para pedidos
+   sobre os dados.
    Depois do deploy, atualize a ficha da Play (`android/loja/ficha.md`, "Com o login do Google ligado").
 
 **Bom saber**

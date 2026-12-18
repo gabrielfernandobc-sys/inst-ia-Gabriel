@@ -32,6 +32,9 @@ describe('dados do site', () => {
     expect(SITE.url.endsWith('/')).toBe(true)
     expect((SITE.hostsOficiais as readonly string[]).includes(new URL(SITE.url).hostname)).toBe(true)
   })
+  test('e-mail de contato, quando há, tem cara de e-mail', () => {
+    if (SITE.contato) expect(SITE.contato).toMatch(/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/)
+  })
   test('vigência dos termos é uma data válida', () => {
     expect(TERMOS.vigencia).toMatch(/^\d{4}-\d{2}-\d{2}$/)
     expect(dataPorExtenso('2026-12-17')).toBe('17 de dezembro de 2026')

@@ -36,7 +36,7 @@ export const SITE = {
   /** Titular dos direitos autorais e responsável pelo app (controlador, na LGPD). */
   titular: 'Gabriel Fernando Bernardes Caetano',
   /** E-mail público de contato. Vazio: as páginas mostram que o canal ainda vai ser divulgado. */
-  contato: '',
+  contato: 'instrumentacao.facilitada@gmail.com',
   anoInicio: 2026,
   /** Onde o site fica hospedado (a política de privacidade explica o que a hospedagem registra). */
   hospedagem: HOSPEDAGENS.githubPages,

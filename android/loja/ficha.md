@@ -57,8 +57,8 @@ celular ou gere novas com `npm run imagens` (na raiz do repositório).
 
 - **Tipo**: App. **Categoria**: Educação.
 - **Tags**: Educação, Referência (escolha as que a Play Console oferecer).
-- **E-mail de contato**: **(decisão sua)** fica público na página da loja. Use o mesmo do app (`SITE.contato` em
-  `src/lib/site.ts`).
+- **E-mail de contato** (decidido): `instrumentacao.facilitada@gmail.com`, o mesmo do app (`SITE.contato` em
+  `src/lib/site.ts`). Fica público na página da loja.
 - **Site**: o endereço oficial do app (`SITE.url`).
 
 ## Conteúdo do app (Política > Conteúdo do app)
