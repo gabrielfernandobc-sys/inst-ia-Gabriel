@@ -2,7 +2,10 @@
   import CanalContato from '../../components/legal/CanalContato.svelte'
   import Documento from '../../components/legal/Documento.svelte'
   import { link } from '../../lib/rota.svelte'
-  import { SITE, TERMOS } from '../../lib/site'
+  import { SITE, TERMOS, contaConfigurada } from '../../lib/site'
+
+  /** Conta opcional ligada (SITE.conta preenchido): os termos falam dela. */
+  const comConta = contaConfigurada()
 
   const secoes = [
     { id: 'aceite', titulo: 'Aceite destes termos' },
@@ -60,7 +63,9 @@
     Um material educativo gratuito sobre instrumentação industrial e analítica, com foco em refinarias: lições, animações,
     exercícios, quizzes, simulações de malhas, calculadoras, simuladores de comunicadores de campo, glossário e busca. Ele
     funciona no navegador, pode ser instalado no celular ou no computador e funciona sem internet depois de aberto uma vez.
-    Não é preciso criar conta.
+    Não é preciso criar conta.{#if comConta}
+      Se quiser, você pode entrar com a sua conta Google só para guardar o progresso na nuvem e continuar em outro
+      aparelho.{/if}
   </p>
 
   <h2 id="pode" tabindex="-1">4. O que você pode fazer</h2>
@@ -92,6 +97,12 @@
     </li>
     <li>remover ou alterar avisos de autoria, de direitos ou de segurança;</li>
     <li>usar o app para fins ilegais ou tentar prejudicar o funcionamento dele ou de quem o hospeda.</li>
+    {#if comConta}
+      <li>
+        usar a conta para guardar outra coisa que não o progresso no app, acessar ou tentar acessar a conta de outra
+        pessoa, ou sobrecarregar de propósito o serviço que guarda as contas.
+      </li>
+    {/if}
   </ul>
 
   <h2 id="estudo" tabindex="-1">6. Material de estudo, não de projeto</h2>
@@ -144,16 +155,25 @@
     conteúdo e pode suspender ou encerrar o app, sem aviso prévio. Não há garantia de que o app fique sempre no ar, sem
     erros ou compatível com todos os aparelhos.
   </p>
-  <p>
-    O seu progresso fica salvo só no seu aparelho. Ele se perde se você limpar os dados do navegador, desinstalar o app ou
-    trocar de aparelho.
-  </p>
+  {#if comConta}
+    <p>
+      Sem conta, o seu progresso fica salvo só no seu aparelho e se perde se você limpar os dados do navegador, desinstalar
+      o app ou trocar de aparelho. Com a conta, uma cópia fica guardada na nuvem, mas ela também é oferecida sem garantia:
+      o responsável pode suspender ou encerrar a conta opcional, avisando antes no app sempre que puder, e pode excluir
+      contas usadas em desacordo com estes termos.
+    </p>
+  {:else}
+    <p>
+      O seu progresso fica salvo só no seu aparelho. Ele se perde se você limpar os dados do navegador, desinstalar o app ou
+      trocar de aparelho.
+    </p>
+  {/if}
 
   <h2 id="responsabilidade" tabindex="-1">10. Limites de responsabilidade</h2>
   <p>
     Na medida em que a lei permite, o responsável não responde por danos que resultem do uso do conteúdo em instalações
     reais, de decisões tomadas com base no app, de erros ou desatualizações do conteúdo, de períodos fora do ar ou da perda
-    dos dados guardados no aparelho.
+    dos dados guardados no aparelho{#if comConta} ou na conta{/if}.
   </p>
   <p>
     Nada nestes termos limita direitos que a lei, inclusive o Código de Defesa do Consumidor, garante a você e que não
@@ -169,8 +189,9 @@
 
   <h2 id="links" tabindex="-1">12. Links e serviços de terceiros</h2>
   <p>
-    Algumas páginas levam a outros sites, como o botão da busca que abre a sua pergunta no claude.ai. Esses sites têm
-    termos e políticas próprios. O responsável não os controla e não responde por eles.
+    Algumas páginas levam a outros sites, como o botão da busca que abre a sua pergunta no claude.ai{#if comConta}, e o
+      login da conta opcional acontece na tela do Google{/if}. Esses sites têm termos e políticas próprios. O responsável
+    não os controla e não responde por eles.
   </p>
 
   <h2 id="menores" tabindex="-1">13. Menores de idade</h2>

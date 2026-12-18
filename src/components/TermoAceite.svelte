@@ -3,7 +3,9 @@
   // pé da página, para a pessoa ler os termos com calma antes de aceitar.
   import { aceitarTermos } from '../lib/aceite.svelte'
   import { link } from '../lib/rota.svelte'
+  import { contaConfigurada } from '../lib/site'
 
+  const comConta = contaConfigurada()
   let { barra = false }: { barra?: boolean } = $props()
 
   let concordo = $state(false)
@@ -49,7 +51,8 @@
       </li>
       <li>
         <strong>Seus dados ficam com você.</strong> Não há cadastro, cookies, anúncios nem rastreamento. O progresso fica
-        salvo só neste aparelho, e você pode baixar ou apagar tudo quando quiser.
+        salvo só neste aparelho, e você pode baixar ou apagar tudo quando quiser.{#if comConta}
+          Entrar com a conta Google, para levar o progresso a outros aparelhos, é opcional.{/if}
       </li>
       <li>
         <strong>O conteúdo tem dono.</strong> Estude à vontade e indique o app a quem quiser. Copiar, republicar ou vender

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { motivoAvisoCopia } from './oficial'
-import { SITE, TERMOS, anosDireitos, dataPorExtenso } from './site'
+import { SITE, TERMOS, anosDireitos, contaConfigurada, dataPorExtenso } from './site'
 
 describe('aviso de cópia não oficial', () => {
   test('endereço oficial e desenvolvimento não recebem aviso', () => {
@@ -35,6 +35,14 @@ describe('dados do site', () => {
   test('vigência dos termos é uma data válida', () => {
     expect(TERMOS.vigencia).toMatch(/^\d{4}-\d{2}-\d{2}$/)
     expect(dataPorExtenso('2026-12-17')).toBe('17 de dezembro de 2026')
+  })
+  test('conta opcional: só liga com endereço https e chave, e então pede um novo aceite dos termos', () => {
+    expect(contaConfigurada({ supabaseUrl: '', chavePublica: '' })).toBe(false)
+    expect(contaConfigurada({ supabaseUrl: 'http://x.supabase.co', chavePublica: 'sb_publishable_x' })).toBe(false)
+    expect(contaConfigurada({ supabaseUrl: 'https://x.supabase.co', chavePublica: '' })).toBe(false)
+    expect(contaConfigurada({ supabaseUrl: 'https://x.supabase.co', chavePublica: 'sb_publishable_x' })).toBe(true)
+    // A versão 1 dos termos é a sem conta: ligou a conta, suba TERMOS.versao para quem já aceitou ver a nova política.
+    if (contaConfigurada()) expect(TERMOS.versao).not.toBe('1')
   })
   test('anos dos direitos autorais', () => {
     expect(anosDireitos(new Date(2026, 5, 1))).toBe('2026')

@@ -40,7 +40,28 @@ export const SITE = {
   anoInicio: 2026,
   /** Onde o site fica hospedado (a política de privacidade explica o que a hospedagem registra). */
   hospedagem: HOSPEDAGENS.githubPages,
+  /**
+   * Conta opcional (entrar com o Google para guardar o progresso na nuvem), no Supabase. Vazio: o app não mostra
+   * nada de conta e não carrega o código dela. Os dois valores ficam em Settings > API Keys do projeto no Supabase; a
+   * chave publicável pode ficar no código (só acessa o que as regras do banco permitem). Ao preencher, suba
+   * TERMOS.versao e TERMOS.vigencia: a política de privacidade passa a falar da conta. Passo a passo no README.
+   */
+  conta: {
+    supabaseUrl: '',
+    chavePublica: '',
+    /** Região escolhida ao criar o projeto, como aparece na política de privacidade. */
+    regiao: 'São Paulo (Brasil)',
+    servico: 'Supabase',
+    empresa: 'Supabase, Inc.',
+    pais: 'Estados Unidos',
+    politica: 'https://supabase.com/privacy',
+  },
 } as const
+
+/** A conta opcional está ligada (SITE.conta preenchido)? */
+export function contaConfigurada(conta: { supabaseUrl: string; chavePublica: string } = SITE.conta): boolean {
+  return conta.supabaseUrl.startsWith('https://') && conta.chavePublica.length > 0
+}
 
 /**
  * Versão dos termos de uso e da política de privacidade. Mudou algo que a pessoa precisa saber (o que é coletado,

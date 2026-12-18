@@ -1,6 +1,7 @@
 // Progresso do usuário, salvo só no aparelho (localStorage): módulos (lições, práticas, quizzes), o que foi
 // visto nas abas Fieldbus, Comunicadores, Simulações e Cálculos e a última página aberta ("continuar de onde parou").
 
+import { avisarMudanca } from './conta/aviso'
 import { zerarHistorico } from './quiz/historico'
 import { zerarConcluidos } from './simulacao/armazenamento'
 
@@ -23,6 +24,8 @@ export interface UltimaPagina {
   titulo: string
   /** Onde fica: "Fieldbus", "Pressão · Lição"… */
   onde: string
+  /** Quando foi aberta (ISO): com a conta, vale a página aberta por último em qualquer aparelho. */
+  em?: string
 }
 
 export interface Progresso {
@@ -56,12 +59,27 @@ function carregar(): Progresso {
 
 export const progresso = $state<Progresso>(carregar())
 
-function salvar() {
+function gravar() {
   try {
     localStorage.setItem(CHAVE, JSON.stringify(progresso))
   } catch {
     // Armazenamento cheio ou bloqueado (modo privado): o app segue sem salvar.
   }
+}
+
+function salvar() {
+  gravar()
+  avisarMudanca()
+}
+
+/** Troca o progresso pelo que veio da sincronização com a conta (já juntado com o deste aparelho). */
+export function aplicarProgresso(novo: Progresso) {
+  progresso.modulos = novo.modulos
+  progresso.diasEstudados = novo.diasEstudados
+  progresso.abas = novo.abas ?? {}
+  progresso.ultimoModulo = novo.ultimoModulo
+  progresso.ultimaPagina = novo.ultimaPagina
+  gravar()
 }
 
 function hoje(): string {
@@ -89,7 +107,7 @@ export function registrarVisita(id: string) {
 export function registrarPagina(pagina: UltimaPagina) {
   const atual = progresso.ultimaPagina
   if (atual && atual.caminho === pagina.caminho && atual.titulo === pagina.titulo) return
-  progresso.ultimaPagina = { ...pagina }
+  progresso.ultimaPagina = { ...pagina, em: new Date().toISOString() }
   salvar()
 }
 
@@ -133,9 +151,11 @@ export function zerarProgresso() {
   progresso.ultimoModulo = undefined
   progresso.abas = {}
   progresso.ultimaPagina = undefined
-  salvar()
+  gravar()
   zerarHistorico()
   zerarConcluidos()
+  // Com a conta, o progresso zerado substitui o da nuvem (juntar traria tudo de volta).
+  avisarMudanca({ substituir: true })
 }
 
 /** Dias seguidos de estudo terminando hoje (ou ontem, se ainda não estudou hoje). */

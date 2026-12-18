@@ -1,7 +1,9 @@
 <script lang="ts">
+  import ContaNuvem from '../components/conta/ContaNuvem.svelte'
   import { CALCULADORAS } from '../lib/calculos'
   import { APARELHOS, LICOES_COMUNICADORES } from '../lib/comunicadores/secoes'
   import { SECOES_FIELDBUS } from '../lib/fieldbus/secoes'
+  import { conta } from '../lib/conta/conta.svelte'
   import { MODULOS, TRILHAS, modulosDaTrilha, type TrilhaId } from '../lib/modulos'
   import { progresso, sequenciaAtual, vistosDaAba, zerarProgresso } from '../lib/progresso.svelte'
   import { link } from '../lib/rota.svelte'
@@ -21,6 +23,10 @@
   // Abas fora dos módulos: o que já foi visto (ou vencido) em cada uma, sobre o total que existe hoje.
   interface Contagem { rotulo: string; feitos: number; total: number }
   let desafiosVencidos = $state(desafiosConcluidos())
+  // Depois de sincronizar com a conta, podem ter chegado desafios vencidos em outro aparelho.
+  $effect(() => {
+    if (conta.ultimaSincronia) desafiosVencidos = desafiosConcluidos()
+  })
   const abas = $derived.by(() => {
     const ids = (l: { id: string }[]) => l.map((x) => x.id)
     const vencidos = new Set(desafiosVencidos)
@@ -49,7 +55,11 @@
 </script>
 
 <h1>Seu progresso</h1>
-<p class="nota">Salvo só neste aparelho. Nada é enviado para a internet.</p>
+<p class="nota">
+  {conta.usuario ? 'Salvo neste aparelho e na sua conta.' : 'Salvo só neste aparelho. Nada é enviado para a internet.'}
+</p>
+
+<ContaNuvem />
 
 <div class="numeros">
   <div class="cartao"><span class="valor">{percentual}%</span><span>dos módulos explorados</span></div>
@@ -97,7 +107,11 @@
 
 <section class="zona-perigo cartao">
   {#if confirmando}
-    <p>Apagar todo o progresso deste aparelho? Isso não pode ser desfeito.</p>
+    <p>
+      {conta.usuario
+        ? 'Apagar todo o progresso deste aparelho e da sua conta? Isso não pode ser desfeito.'
+        : 'Apagar todo o progresso deste aparelho? Isso não pode ser desfeito.'}
+    </p>
     <div class="acoes">
       <button class="botao botao-perigo" onclick={() => { zerarProgresso(); desafiosVencidos = desafiosConcluidos(); confirmando = false }}>Apagar</button>
       <button class="botao botao-secundario" onclick={() => (confirmando = false)}>Cancelar</button>

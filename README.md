@@ -81,6 +81,73 @@ página estourando a largura, texto `NaN`/`undefined` ou página vazia. Se falha
   passo a passo completo, da chave de assinatura ao teste fechado, está em [`android/README.md`](android/README.md),
   e os textos da loja em [`android/loja/ficha.md`](android/loja/ficha.md).
 
+## Login com o Google (opcional)
+
+Quem quiser entra com a conta Google na página Progresso e o progresso passa a valer em todos os aparelhos em que
+entrar. Quem não entra não percebe nada: o app funciona igual e nem baixa o código da conta. O código está pronto e
+fica desligado enquanto `SITE.conta` (em `src/lib/site.ts`) estiver vazio.
+
+**Como funciona**
+
+- `src/lib/conta/conta.svelte.ts` é a parte leve, sempre carregada: o estado da conta e os botões. O cliente do
+  Supabase fica em `src/lib/conta/nuvem.ts`, num arquivo à parte (`nuvem-*.js`, ~60 kB comprimido), baixado só por
+  quem entra ou já tem sessão. Ele fica fora do cache offline inicial e é guardado na primeira vez que é usado.
+- Login com o Google pelo fluxo PKCE: o Google devolve `?code=` no endereço, sem brigar com as rotas por `#`. Depois
+  do login o app volta à página em que a pessoa estava.
+- Sincronização (`src/lib/conta/sincronia.ts` e `mesclar.ts`): ao entrar, ao abrir o app e alguns segundos depois de
+  cada mudança, o app lê a conta, junta com o aparelho e grava a junção nos dois lados. Nada se perde: lições,
+  notas (vale a maior), dias de estudo, abas vistas e desafios vencidos se somam; "Continuar de onde parou" vem do
+  aparelho que estudou por último. Vão para a conta o progresso, as simulações e as perguntas já vistas; os valores
+  das calculadoras e o aceite dos termos ficam só no aparelho. "Zerar progresso" zera também a conta.
+- Banco: `supabase/schema.sql`, uma linha por pessoa (`progresso`), com Row Level Security: cada conta só lê e grava a
+  própria linha. "Excluir minha conta" chama `excluir_minha_conta()`, que apaga a conta e a linha junto.
+- A sessão fica no aparelho em `instrumentacao:sessao:v1` (listada na política, fora do arquivo "Baixar meus dados").
+- Com `SITE.conta` preenchido, a política de privacidade, os termos, o termo de aceite e a página Sobre passam a falar
+  da conta, e a CSP libera o endereço do Supabase.
+
+**Para ligar (uma vez, uns 30 minutos)**
+
+Use o endereço definitivo do app (`SITE.url`) nos passos abaixo. Se for mudar para a Cloudflare, faça a mudança antes.
+
+1. **Supabase**: crie uma conta em [supabase.com](https://supabase.com) e um projeto (New project) no plano Free,
+   com o nome `instrumentacao-industrial` e a região **South America (São Paulo)**. Guarde a senha do banco num lugar
+   seguro; o app não usa.
+2. No projeto, abra **SQL Editor**, cole o conteúdo de `supabase/schema.sql` e clique em **Run**.
+3. Em **Authentication > Sign In / Providers**: desligue **Email** (assim ninguém cria conta com e-mail e senha) e
+   abra **Google**. Deixe a página aberta: ela mostra a **Callback URL**, que vai no passo 5.
+4. **Google**: em [console.cloud.google.com](https://console.cloud.google.com), crie um projeto e abra **Google Auth
+   Platform**:
+   - **Branding**: nome do app "Instrumentação Industrial", e-mail de suporte, página inicial (`SITE.url`), política
+     de privacidade (`SITE.url` + `#/privacidade`), termos (`SITE.url` + `#/termos`) e, em domínios autorizados, o
+     domínio do app (por exemplo `instrumentacao-industrial.pages.dev`). Não envie logo por enquanto: logo exige
+     verificação do Google.
+   - **Audience**: tipo **External** e clique em **Publish app** (fica "In production"). Em "Testing", só os e-mails
+     de teste conseguem entrar.
+   - **Data Access**: os escopos padrão (`openid`, `email`, `profile`) bastam e não precisam de verificação.
+5. Ainda no Google, em **Clients > Create client**: tipo **Web application**; em **Authorized JavaScript origins**,
+   o endereço do app sem caminho (por exemplo `https://instrumentacao-industrial.pages.dev`; para testar no
+   computador, também `http://localhost:5173`); em **Authorized redirect URIs**, a Callback URL do passo 3. Clique em
+   **Create** e copie o **Client ID** e o **Client secret**.
+6. De volta ao Supabase, na página do Google (passo 3): ligue, cole o Client ID e o Client secret e salve.
+7. Em **Authentication > URL Configuration**: **Site URL** = `SITE.url`; em **Redirect URLs**, acrescente `SITE.url`
+   seguido de `**` (por exemplo `https://instrumentacao-industrial.pages.dev/**`) e, para testar no computador,
+   `http://localhost:5173/**`.
+8. Em **Project Settings > API Keys**, copie a **Publishable key** (`sb_publishable_...`); o **Project URL**
+   (`https://<id>.supabase.co`) aparece em **Project Settings > Data API** e no botão **Connect**. Esses dois podem
+   ficar no código. Nunca coloque no código nem envie a ninguém a **Secret key** (`sb_secret_...`) nem o Client secret.
+9. Em `src/lib/site.ts`: preencha `SITE.conta.supabaseUrl` e `SITE.conta.chavePublica`; suba `TERMOS.versao` para
+   `'2'` e `TERMOS.vigencia` para a data do dia (o teste `site.test.ts` cobra isso: todo mundo aceita a política
+   nova); preencha `SITE.contato`, porque com a conta a política precisa de um canal para pedidos sobre os dados.
+   Depois do deploy, atualize a ficha da Play (`android/loja/ficha.md`, "Com o login do Google ligado").
+
+**Bom saber**
+
+- No plano Free, o projeto do Supabase é pausado depois de uma semana sem nenhum acesso; com gente usando, não pausa.
+  Pausado, o login falha e o app segue com o progresso no aparelho; dá para reativar no painel.
+- A tela do Google mostra `<id>.supabase.co` como destino. Trocar por um domínio próprio exige plano pago no Supabase.
+- Teste o login no iPhone com o app instalado na tela de início: no iOS, sites instalados às vezes abrem o login
+  numa janela à parte. Se a sessão não voltar para o app, entre pelo Safari.
+
 ## Estrutura
 
 - `src/lib/modulos.ts` — catálogo de trilhas e módulos.

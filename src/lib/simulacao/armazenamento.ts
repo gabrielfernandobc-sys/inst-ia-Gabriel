@@ -1,4 +1,5 @@
 // Diagramas salvos no aparelho (localStorage), como o progresso das lições.
+import { avisarMudanca } from '../conta/aviso'
 import type { Diagrama } from './tipos'
 
 const CHAVE = 'instrumentacao:simulacoes:v1'
@@ -25,6 +26,7 @@ function ler(): Salvo {
 function gravar(s: Salvo) {
   try {
     localStorage.setItem(CHAVE, JSON.stringify(s))
+    avisarMudanca()
   } catch {
     // sem espaço ou modo privado: segue sem salvar
   }

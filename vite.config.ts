@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
-import { SITE } from './src/lib/site.ts'
+import { SITE, contaConfigurada } from './src/lib/site.ts'
 
 // No GitHub Pages o app fica em /<nome-do-repo>/. O workflow define BASE_PATH.
 const base = process.env.BASE_PATH ?? '/'
@@ -13,15 +13,17 @@ const pacote = JSON.parse(readFileSync('package.json', 'utf8')) as { version: st
  * Política de segurança de conteúdo: o app só carrega código, estilos, imagens e dados do próprio endereço. Vai como
  * <meta> porque o GitHub Pages não deixa configurar cabeçalhos; na Cloudflare Pages vai também no _headers. Só no
  * build: o servidor de desenvolvimento usa WebSocket e scripts próprios. 'unsafe-inline' em style-src é pelos
- * atributos style dos componentes.
+ * atributos style dos componentes. Com a conta opcional ligada, o app também conversa com o Supabase (login e
+ * progresso); a tela do Google é uma página à parte, fora desta regra.
  */
+const conexoes = ["'self'", ...(contaConfigurada() ? [new URL(SITE.conta.supabaseUrl).origin] : [])]
 const CSP = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  "connect-src 'self'",
+  `connect-src ${conexoes.join(' ')}`,
   "worker-src 'self'",
   "manifest-src 'self'",
   "object-src 'none'",
@@ -175,9 +177,17 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        // Imagens da loja e de compartilhamento não precisam ir para o cache offline.
-        globIgnores: ['**/loja/**', '**/og-imagem.png'],
+        // Imagens da loja e de compartilhamento não precisam ir para o cache offline. O código da conta opcional
+        // (nuvem-*.js, com o cliente do Supabase) só é baixado por quem entra: fica num cache próprio, na primeira vez.
+        globIgnores: ['**/loja/**', '**/og-imagem.png', '**/assets/nuvem-*.js'],
         navigateFallback: 'index.html',
+        runtimeCaching: [
+          {
+            urlPattern: /\/assets\/nuvem-[\w-]+\.js$/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'instrumentacao-conta', expiration: { maxEntries: 2 } },
+          },
+        ],
       },
     }),
   ],

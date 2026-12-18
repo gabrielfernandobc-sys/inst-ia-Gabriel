@@ -11,6 +11,8 @@
   --sobre-destaque: #1a1204;
   --ok: #34d399;
   --perigo: #f87171;
+  /* Texto sobre fundo --perigo (botão de apagar): escuro no tema escuro, onde o vermelho é claro. */
+  --sobre-perigo: #2a0707;
   --tubo: #3a4b5f;
   --fluido: #38bdf8;
   --raio: 14px;
@@ -54,6 +56,7 @@
     --sobre-destaque: #ffffff;
     --ok: #0a7650;
     --perigo: #b42318;
+    --sobre-perigo: #ffffff;
     --tubo: #b8c4d2;
     --fluido: #0284c7;
     --p-vapor: #64748b;
@@ -114,7 +117,7 @@ a {
 }
 .botao-perigo {
   background: var(--perigo);
-  color: #fff;
+  color: var(--sobre-perigo);
 }
 
 .cartao {

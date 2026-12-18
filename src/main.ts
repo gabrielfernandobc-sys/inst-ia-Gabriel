@@ -1,6 +1,7 @@
 import { mount } from 'svelte'
 import './app.css'
 import App from './App.svelte'
+import { iniciarConta } from './lib/conta/conta.svelte'
 
 // Com "reduzir movimento" ligado no aparelho, pausa as animações SVG (SMIL) assim que aparecem.
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -24,5 +25,8 @@ new MutationObserver(() => {
 }).observe(document.body, { childList: true, subtree: true })
 
 const app = mount(App, { target: document.getElementById('app')! })
+
+// Conta opcional: só baixa o código dela se a pessoa já entrou antes ou está voltando da tela do Google.
+void iniciarConta()
 
 export default app
