@@ -867,7 +867,7 @@
   }
   .modos button[aria-selected='true'] {
     background: var(--destaque);
-    color: #1a1204;
+    color: var(--sobre-destaque);
   }
   .acoes {
     display: flex;

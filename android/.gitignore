@@ -1,0 +1,14 @@
+# Gerador (instale com npm install só para regenerar o projeto)
+node_modules/
+# Chave de assinatura: NUNCA no repositório (vai nos segredos do GitHub e num backup seu)
+*.keystore
+*.jks
+# Saídas do Gradle
+.gradle/
+build/
+app/build/
+local.properties
+*.aab
+*.apk
+*.idsig
+store_icon.png

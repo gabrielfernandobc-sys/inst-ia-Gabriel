@@ -7,6 +7,8 @@
   --texto-2: #9fb0c3;
   --destaque: #f5a524;
   --destaque-fundo: rgb(245 165 36 / 0.12);
+  /* Texto sobre fundo de destaque (botões, selos). */
+  --sobre-destaque: #1a1204;
   --ok: #34d399;
   --perigo: #f87171;
   --tubo: #3a4b5f;
@@ -46,10 +48,12 @@
     --borda: #d5dce5;
     --texto: #142030;
     --texto-2: #52627a;
-    --destaque: #b86e00;
-    --destaque-fundo: rgb(184 110 0 / 0.1);
-    --ok: #0f8a5f;
-    --perigo: #c53030;
+    /* Tons escurecidos para texto pequeno passar no contraste AA (4,5:1) também sobre fundos tingidos. */
+    --destaque: #935600;
+    --destaque-fundo: rgb(147 86 0 / 0.1);
+    --sobre-destaque: #ffffff;
+    --ok: #0a7650;
+    --perigo: #b42318;
     --tubo: #b8c4d2;
     --fluido: #0284c7;
     --p-vapor: #64748b;
@@ -97,7 +101,7 @@ a {
   border: 1px solid transparent;
   border-radius: 10px;
   background: var(--destaque);
-  color: #1a1204;
+  color: var(--sobre-destaque);
   font: inherit;
   font-weight: 650;
   text-decoration: none;

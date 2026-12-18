@@ -417,7 +417,7 @@
   }
   .modo.manual {
     background: var(--destaque);
-    color: #1a1204;
+    color: var(--sobre-destaque);
   }
   .grande {
     margin: 0;

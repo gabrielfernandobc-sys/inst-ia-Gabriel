@@ -468,7 +468,7 @@
     stroke-dasharray: none;
   }
   .ponto.atual text {
-    fill: #1a1204;
+    fill: var(--sobre-destaque);
   }
   .ponto:focus-visible circle {
     stroke-width: 3;

@@ -115,6 +115,6 @@
   .matriz td, .matriz th { text-align: center; }
   .matriz th.col, .matriz tr.lin th { color: var(--destaque); }
   .matriz td { transition: background 0.3s, transform 0.3s; }
-  .matriz td.alvo { background: var(--destaque); color: #1a1204; font-weight: 800; }
+  .matriz td.alvo { background: var(--destaque); color: var(--sobre-destaque); font-weight: 800; }
   .nota { margin: 0; font-size: 0.82rem; color: var(--texto-2); }
 </style>

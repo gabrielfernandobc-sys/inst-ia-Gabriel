@@ -1,0 +1,14 @@
+{
+  "name": "instrumentacao-android",
+  "private": true,
+  "version": "1.0.0",
+  "license": "UNLICENSED",
+  "description": "Gera o projeto Android (TWA) do app com o Bubblewrap. Separado do app por ser grande (só quem gera o projeto instala).",
+  "type": "module",
+  "scripts": {
+    "gerar": "node gerar.mjs"
+  },
+  "dependencies": {
+    "@bubblewrap/core": "1.28.1"
+  }
+}

@@ -16,6 +16,9 @@ concurrency:
 
 jobs:
   build:
+    # Com o repositório privado, o app passa a ser publicado pela Cloudflare Pages (README, "Publicação") e o plano
+    # gratuito do GitHub não publica Pages de repositório privado: aí este workflow é pulado.
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

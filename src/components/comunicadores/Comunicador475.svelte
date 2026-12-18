@@ -124,7 +124,7 @@
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v8M6.3 6.8a8 8 0 1 0 11.4 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
       </button>
       <button class="tecla redonda" onclick={() => (luz = !luz)} aria-label="Luz da tela" title="Luz da tela">☀</button>
-      <button class="tecla redonda fn" aria-label="Função" title="Tecla de função (sem uso nesta simulação)">Fn</button>
+      <button class="tecla redonda fn" aria-label="Fn (função)" title="Tecla de função (sem uso nesta simulação)">Fn</button>
       <button class="tecla redonda" onclick={() => tecla(() => nav.mover(1))} aria-label="Tab" title="Tab: próximo item">⇥</button>
     </div>
 
@@ -138,7 +138,7 @@
 
     <div class="numeros" role="group" aria-label="Teclado numérico">
       {#each NUMEROS as [c, letras] (c)}
-        <button class="tecla num" onclick={() => tecla(() => nav.digitar(c))} aria-label="Tecla {c}">
+        <button class="tecla num" onclick={() => tecla(() => nav.digitar(c))}>
           <span>{c}</span>{#if letras}<small>{letras}</small>{/if}
         </button>
       {/each}

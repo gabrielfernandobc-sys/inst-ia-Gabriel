@@ -12,6 +12,13 @@ export type Rota =
   | { nome: 'calculos'; item?: string }
   | { nome: 'fieldbus'; secao?: string; item?: string }
   | { nome: 'comunicadores'; secao?: string }
+  | { nome: 'termos' }
+  | { nome: 'privacidade' }
+  | { nome: 'direitos' }
+  | { nome: 'contato' }
+
+/** Páginas legais: nelas o termo de aceite vira uma barra no pé, para a pessoa ler antes de aceitar. */
+export const ROTAS_LEGAIS = ['termos', 'privacidade', 'direitos', 'contato'] as const
 
 function ler(): Rota {
   const partes = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean)
@@ -32,6 +39,11 @@ function ler(): Rota {
       return { nome: 'progresso' }
     case 'sobre':
       return { nome: 'sobre' }
+    case 'termos':
+    case 'privacidade':
+    case 'direitos':
+    case 'contato':
+      return { nome: partes[0] }
     case 'glossario':
       return { nome: 'glossario', termo: partes[1] ? decodeURIComponent(partes[1]) : undefined }
     case 'duvidas':
