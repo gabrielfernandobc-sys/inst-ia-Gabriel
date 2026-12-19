@@ -131,10 +131,21 @@ function cabecalhos(): Plugin {
   }
 }
 
+/**
+ * Aviso de autoria no início de cada arquivo de código publicado, depois da compactação (que apaga os comentários). Quem
+ * copiar o código do site leva junto o nome do titular e o endereço oficial, o que também serve de prova de autoria.
+ */
+const avisoAutoria = `/*! ${SITE.nome} (${SITE.url}). © ${SITE.anoInicio} ${SITE.titular}. Todos os direitos reservados: cópia, republicação e uso comercial proibidos sem autorização (${SITE.url}#/termos). */`
+
 export default defineConfig({
   base,
   define: {
     __VERSAO_APP__: JSON.stringify(pacote.version),
+  },
+  build: {
+    // Sem mapas de código-fonte: o site publica só o código compactado.
+    sourcemap: false,
+    rolldownOptions: { output: { postBanner: avisoAutoria } },
   },
   plugins: [
     svelte(),

@@ -37,21 +37,21 @@ publicações por mês). O plano gratuito do GitHub não publica Pages de reposi
    vem do arquivo `.node-version`. Salve e espere a primeira publicação.
 5. Abra o endereço novo. Até o passo 6, ele mostra o aviso vermelho de cópia não oficial: é esperado.
 6. Em `src/lib/site.ts`: `url` e `hostsOficiais` com o endereço novo e `hospedagem: HOSPEDAGENS.cloudflarePages`
-   (a política de privacidade passa a citar a Cloudflare). No app Android, troque o endereço (veja
-   `android/README.md`, "Mudar o pacote ou o endereço").
+   (a política de privacidade passa a citar a Cloudflare).
 7. Só então: **Settings › General › Danger Zone › Change visibility › Private**. O endereço do github.io sai do ar,
    e o `deploy.yml` passa a ser pulado sozinho (ele só roda com o repositório público).
 
 Na Cloudflare, o build gera também `_headers` (a mesma política de segurança da página, mais o bloqueio de abrir o
 app dentro de outro site) e o `robots.txt` da raiz, que bloqueia os robôs de treinamento de IA. Com o repositório
-privado, as Actions (testes e app Android) gastam da cota gratuita do GitHub, de cerca de 2.000 minutos por mês.
+privado, as Actions (os testes de cada pull request, uns 3 minutos por vez) gastam da cota gratuita do GitHub, de
+cerca de 2.000 minutos por mês.
 
 Cada pull request roda `.github/workflows/testes.yml`: checagem de tipos, `npm test`, build e os testes de tela
 (`e2e/telas.e2e.ts`), que abrem todas as páginas do app no desktop e no celular e falham com erro no console,
 página estourando a largura, texto `NaN`/`undefined` ou página vazia. Se falhar, as capturas ficam no artefato
 `playwright` da execução.
 
-## Lançamento: termos, privacidade, direitos e Play Store
+## Lançamento: termos, privacidade e direitos
 
 - `src/lib/site.ts` é a fonte única dos dados públicos do app: nome, descrição, endereço oficial, endereços onde o
   app é oficial, responsável (titular), e-mail de contato e hospedagem. O rodapé, as páginas legais, o termo de
@@ -74,12 +74,12 @@ página estourando a largura, texto `NaN`/`undefined` ou página vazia. Se falha
 - **Segurança e SEO**: o build põe no `index.html` uma política de segurança de conteúdo (CSP) por `<meta>` (o
   GitHub Pages não permite cabeçalhos), etiquetas Open Graph e dados estruturados (JSON-LD).
 - **Imagens**: `npm run imagens` (depois de `npm run build`) gera a imagem de compartilhamento, os ícones dos atalhos,
-  as capturas de tela do manifest e as imagens da Play Store a partir do app de verdade.
+  e as capturas de tela do manifest a partir do app de verdade.
 - **Testes**: `e2e/lancamento.e2e.ts` (aceite, rodapé, dados, SEO) e `e2e/acessibilidade.e2e.ts` (WCAG 2.1 AA com
   axe, tema claro e escuro). Os demais testes de tela aceitam o termo antes de abrir as páginas (`e2e/apoio.ts`).
-- **Play Store**: o app Android (TWA) fica em `android/`, montado pelo workflow `.github/workflows/android.yml`. O
-  passo a passo completo, da chave de assinatura ao teste fechado, está em [`android/README.md`](android/README.md),
-  e os textos da loja em [`android/loja/ficha.md`](android/loja/ficha.md).
+- **Só site, sem loja de aplicativos** (decisão de 19/12/2026): o app é publicado apenas como site. Quem quiser
+  pode instalá-lo pelo navegador (PWA). O pacote da Play Store que existiu até então está no histórico do git
+  (commit `140e19f`), se um dia for preciso.
 
 ## Login com o Google (opcional)
 
@@ -139,7 +139,6 @@ Use o endereço definitivo do app (`SITE.url`) nos passos abaixo. Se for mudar p
    `'2'` e `TERMOS.vigencia` para a data do dia (o teste `site.test.ts` cobra isso: todo mundo aceita a política
    nova); confira se `SITE.contato` está preenchido, porque com a conta a política precisa de um canal para pedidos
    sobre os dados.
-   Depois do deploy, atualize a ficha da Play (`android/loja/ficha.md`, "Com o login do Google ligado").
 
 **Bom saber**
 
