@@ -149,7 +149,6 @@
     <a href={SITE.hospedagem.politica} target="_blank" rel="noopener noreferrer">política de privacidade dela</a>, fora do
     Brasil. O responsável pelo app não tem acesso a eles.
   </p>
-  <p>Se o app for instalado pela loja de aplicativos, a loja trata os dados da instalação segundo a política dela.</p>
 
   <h2 id="terceiros" tabindex="-1">{n('terceiros')} Quando você leva algo a outro serviço</h2>
   <p>

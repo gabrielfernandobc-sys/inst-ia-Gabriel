@@ -1,7 +1,8 @@
 // Itens de lançamento: termo de aceite da primeira visita, páginas legais, rodapé, dados do aparelho (baixar e apagar),
 // etiquetas de SEO e segurança no index.html e título da aba por página.
 import { expect, test } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
+import { SITE } from '../src/lib/site.ts'
 import { aceitarTermosAntes } from './apoio.ts'
 
 const CHAVE_ACEITE = 'instrumentacao:aceite:v1'
@@ -111,4 +112,16 @@ test('build traz robots.txt contra robôs de treinamento de IA e cabeçalhos de 
   expect(cabecalhos).toContain(`Content-Security-Policy: ${cspMeta}; frame-ancestors 'none'`)
   expect(cabecalhos).toContain('X-Frame-Options: DENY')
   expect(cabecalhos).toMatch(/assets\/\*\n\s+Cache-Control: public, max-age=31536000, immutable/)
+})
+
+test('código publicado leva o aviso de autoria e não traz mapas do código-fonte', async () => {
+  const arquivos = readdirSync('dist/assets')
+  expect(arquivos.filter((f) => f.endsWith('.map'))).toEqual([])
+  const codigo = arquivos.filter((f) => f.endsWith('.js'))
+  expect(codigo.length).toBeGreaterThan(5)
+  for (const f of codigo) {
+    // No topo do arquivo (no principal, logo depois da lista de arquivos que o Vite põe na primeira linha).
+    const inicio = readFileSync(`dist/assets/${f}`, 'utf8').slice(0, 6000)
+    expect(inicio, f).toContain(`/*! ${SITE.nome} (${SITE.url}). © ${SITE.anoInicio} ${SITE.titular}. Todos os direitos reservados`)
+  }
 })

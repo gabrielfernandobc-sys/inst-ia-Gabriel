@@ -1,8 +1,7 @@
 // Gera as imagens de lançamento a partir do app compilado (rode `npm run build` antes):
 //   public/og-imagem.png            prévia ao compartilhar o link (1200×630)
 //   public/atalho-*.png             ícones dos atalhos do app instalado (96×96)
-//   public/loja/tela-*.png          telas do manifest (instalação no Android)
-//   android/loja/*.png              ícone, imagem de destaque e telas para a ficha da Google Play
+//   public/loja/tela-*.png          telas do manifest (aparecem ao instalar o app pelo navegador)
 // Uso: npm run imagens
 import { spawn } from 'node:child_process'
 import { mkdirSync, readFileSync } from 'node:fs'
@@ -14,7 +13,6 @@ const CHAVE_ACEITE = 'instrumentacao:aceite:v1'
 const versaoTermos = readFileSync('src/lib/site.ts', 'utf8').match(/versao: '([^']+)'/)[1]
 
 mkdirSync('public/loja', { recursive: true })
-mkdirSync('android/loja/telas', { recursive: true })
 
 // Node direto (e não npx), para servidor.kill() encerrar o próprio vite.
 const servidor = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORTA), '--strictPort', '--bypass-lock'], { stdio: 'ignore' })
@@ -94,20 +92,10 @@ try {
   const abas = readFileSync('src/lib/abas.ts', 'utf8')
   const desenho = (nome) => abas.match(new RegExp(`nome: '${nome}'[^\\n]*?d: '([^']+)'`))[1]
 
-  // Prévia de compartilhamento e imagem de destaque da Play
+  // Prévia de compartilhamento
   const p = await navegador.newPage({ viewport: { width: 1200, height: 630 } })
   await p.setContent(arte({ largura: 1200, altura: 630, titulo: 'Aprenda como no <strong>campo</strong>, teste o que sabe.', subtitulo: 'P&amp;ID, malhas de controle, medição, Fieldbus e comunicadores HART, com animações e as normas usadas em refinaria.', chips: ['ISA 5.1', 'Malhas', 'Fieldbus', 'HART', 'NR-10 e NR-13'] }), { waitUntil: 'networkidle' })
   await p.screenshot({ path: 'public/og-imagem.png' })
-  await p.setViewportSize({ width: 1024, height: 500 })
-  await p.setContent(arte({ largura: 1024, altura: 500, titulo: 'Aprenda como no <strong>campo</strong>.', subtitulo: 'Instrumentação industrial com animações, simulações e as normas de refinaria.', chips: ['P&amp;ID', 'Malhas', 'Fieldbus', 'HART'] }), { waitUntil: 'networkidle' })
-  await p.screenshot({ path: 'android/loja/imagem-destaque-1024x500.png' })
-
-  // Ícone da Play (512×512, PNG de 32 bits com alfa). A loja recorta os cantos com a própria máscara, então o fundo
-  // vai quase até a borda; os cantos levemente arredondados (que a máscara corta) garantem o canal alfa no PNG.
-  const favicon = readFileSync('public/favicon.svg', 'utf8').replace('rx="14"', 'rx="2"')
-  await p.setViewportSize({ width: 512, height: 512 })
-  await p.setContent(`<!doctype html><style>*{margin:0}svg{display:block;width:512px;height:512px}</style>${favicon}`)
-  await p.screenshot({ path: 'android/loja/icone-512.png', omitBackground: true })
 
   // Ícones dos atalhos do app instalado
   await p.setViewportSize({ width: 96, height: 96 })
@@ -142,16 +130,6 @@ try {
   await tela('modulo/pid-isa-5-1/licao/malhas', 'public/loja/tela-celular-1.png', CELULAR, 3)
   await tela('simulacoes/exemplo/vazao', 'public/loja/tela-celular-2.png', CELULAR, 3, SIMULACAO)
   await tela('', 'public/loja/tela-desktop-1.png', LARGA, 1.5)
-  // Telas para a ficha da Play (9:16, 1080×1920)
-  const PLAY = [
-    ['', '1-inicio'],
-    ['modulo/pid-isa-5-1/licao/malhas', '2-licao-animada'],
-    ['simulacoes/exemplo/vazao', '3-simulacao-malha', SIMULACAO],
-    ['calculos/pressao-coluna', '4-calculadora', { alvo: '.painel', clicar: { papel: 'button', nome: 'Calcular e animar' } }],
-    ['fieldbus/barreiras', '5-fieldbus-barreira', { alvo: 'svg[viewBox="0 0 400 214"]' }],
-    ['comunicadores/475', '6-comunicador', { alvo: '.aparelho', clicar: { papel: 'button', nome: 'Ligar' } }],
-  ]
-  for (const [rota, nome, opcoes] of PLAY) await tela(rota, `android/loja/telas/${nome}.png`, CELULAR, 3, opcoes)
 } finally {
   await navegador.close()
   servidor.kill()
