@@ -1,7 +1,7 @@
 // A política de privacidade lista o que o app guarda no aparelho (DADOS_LOCAIS). Este teste procura no código todas
 // as chaves do localStorage e falha se alguma não estiver na lista, para a política não ficar desatualizada.
 import { describe, expect, test } from 'vitest'
-import { DADOS_LOCAIS, PREFIXO, apagarDados, chavesGuardadas, exportarDados } from './dados-locais'
+import { DADOS_LOCAIS, PREFIXO, apagarDados, chavesGuardadas, dadoDaChave, exportarDados } from './dados-locais'
 
 /** Todo o código do app (src), como texto. */
 const CODIGO = import.meta.glob(['../**/*.ts', '../**/*.svelte', '!../**/*.test.ts'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>
@@ -51,5 +51,16 @@ describe('dados guardados no aparelho', () => {
     expect(s.length).toBe(1)
     expect(s.getItem('outro-site')).toBe('x')
     expect(PREFIXO).toBe('instrumentacao:')
+  })
+
+  test('o código de acesso da conta não vai no arquivo baixado, mas é apagado com o resto', () => {
+    const s = new Memoria()
+    s.setItem('instrumentacao:progresso:v1', '{"versao":1}')
+    s.setItem('instrumentacao:sessao:v1', '{"access_token":"segredo"}')
+    s.setItem('instrumentacao:sessao:v1-code-verifier', '"segredo"')
+    expect(dadoDaChave('instrumentacao:sessao:v1-code-verifier')?.chave).toBe('instrumentacao:sessao:v1')
+    expect(dadoDaChave('instrumentacao:sessaoextra:v1')).toBeUndefined()
+    expect(Object.keys(exportarDados(s).dados)).toEqual(['instrumentacao:progresso:v1'])
+    expect(apagarDados(s)).toBe(3)
   })
 })

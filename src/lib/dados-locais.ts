@@ -4,9 +4,14 @@
 export const PREFIXO = 'instrumentacao:'
 
 export interface DadoLocal {
+  /** Chave no localStorage. Chaves que começam com ela (como o código temporário do login) contam como a mesma. */
   chave: string
   nome: string
   oQue: string
+  /** Só existe com a conta opcional ligada (SITE.conta preenchido). */
+  soComConta?: boolean
+  /** Fica fora do arquivo baixado: é um código de acesso, que daria entrada na conta a quem tivesse o arquivo. */
+  secreto?: boolean
 }
 
 export const DADOS_LOCAIS: DadoLocal[] = [
@@ -35,7 +40,20 @@ export const DADOS_LOCAIS: DadoLocal[] = [
     nome: 'Aceite dos termos',
     oQue: 'A versão dos termos de uso e da política de privacidade que você aceitou, e quando.',
   },
+  {
+    chave: 'instrumentacao:sessao:v1',
+    nome: 'Sessão da conta',
+    oQue:
+      'Só se você entrou com a conta Google: o código que mantém você conectado neste aparelho. Não vai no arquivo baixado e some ao sair da conta.',
+    soComConta: true,
+    secreto: true,
+  },
 ]
+
+/** O dado da lista a que uma chave guardada pertence. */
+export function dadoDaChave(chave: string): DadoLocal | undefined {
+  return DADOS_LOCAIS.find((d) => chave === d.chave || chave.startsWith(`${d.chave}-`))
+}
 
 /** Chaves do app presentes neste aparelho (as conhecidas e qualquer outra com o prefixo do app). */
 export function chavesGuardadas(armazenamento: Storage = localStorage): string[] {
@@ -52,10 +70,11 @@ export function tamanhoGuardado(armazenamento: Storage = localStorage): number {
   return chavesGuardadas(armazenamento).reduce((t, k) => t + (k.length + (armazenamento.getItem(k)?.length ?? 0)) * 2, 0)
 }
 
-/** Tudo o que o app guardou, num objeto pronto para virar arquivo JSON. */
+/** Tudo o que o app guardou (menos o código de acesso da conta), num objeto pronto para virar arquivo JSON. */
 export function exportarDados(armazenamento: Storage = localStorage, agora = new Date()) {
   const dados: Record<string, unknown> = {}
   for (const k of chavesGuardadas(armazenamento)) {
+    if (dadoDaChave(k)?.secreto) continue
     const bruto = armazenamento.getItem(k)
     try {
       dados[k] = bruto === null ? null : JSON.parse(bruto)

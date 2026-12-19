@@ -1,6 +1,8 @@
 // Histórico das perguntas já respondidas, por grupo (um módulo, a aba Fieldbus...), salvo só no aparelho.
 // Serve para a próxima rodada preferir o que a pessoa ainda não viu.
 
+import { avisarMudanca } from '../conta/aviso'
+
 const CHAVE = 'instrumentacao:perguntas-vistas:v1'
 /** Quantos itens guardar por grupo: o suficiente para dar a volta no banco de qualquer módulo. */
 const LIMITE = 300
@@ -31,6 +33,7 @@ export function marcarVista(grupo: string, modelo: string) {
     lista.push(modelo)
     h[grupo] = lista.slice(-LIMITE)
     localStorage.setItem(CHAVE, JSON.stringify(h))
+    avisarMudanca()
   } catch {
     // Armazenamento cheio ou bloqueado (modo privado): só perde a preferência por perguntas novas.
   }

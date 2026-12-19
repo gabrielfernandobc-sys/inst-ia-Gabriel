@@ -1,6 +1,11 @@
 <script lang="ts">
   // O que o app guardou neste aparelho, com botões para baixar tudo (portabilidade) e apagar tudo (eliminação).
-  import { DADOS_LOCAIS, apagarDados, chavesGuardadas, exportarDados, tamanhoGuardado } from '../../lib/dados-locais'
+  import { conta } from '../../lib/conta/conta.svelte'
+  import { DADOS_LOCAIS, apagarDados, chavesGuardadas, dadoDaChave, exportarDados, tamanhoGuardado } from '../../lib/dados-locais'
+  import { link } from '../../lib/rota.svelte'
+  import { contaConfigurada } from '../../lib/site'
+
+  const lista = DADOS_LOCAIS.filter((d) => !d.soComConta || contaConfigurada())
 
   let guardadas = $state<string[]>([])
   let tamanho = $state(0)
@@ -18,7 +23,8 @@
   }
   atualizar()
 
-  const outras = $derived(guardadas.filter((k) => !DADOS_LOCAIS.some((d) => d.chave === k)))
+  const outras = $derived(guardadas.filter((k) => !dadoDaChave(k)))
+  const guardado = (chave: string) => guardadas.some((k) => dadoDaChave(k)?.chave === chave)
 
   function kb(bytes: number): string {
     return bytes < 1024 ? `${bytes} bytes` : `${(bytes / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} kB`
@@ -54,11 +60,11 @@
         <tr><th scope="col">O que</th><th scope="col">Para que serve</th><th scope="col">Neste aparelho</th></tr>
       </thead>
       <tbody>
-        {#each DADOS_LOCAIS as d (d.chave)}
+        {#each lista as d (d.chave)}
           <tr>
             <td><strong>{d.nome}</strong></td>
             <td>{d.oQue}</td>
-            <td>{guardadas.includes(d.chave) ? 'Guardado' : 'Nada guardado'}</td>
+            <td>{guardado(d.chave) ? 'Guardado' : 'Nada guardado'}</td>
           </tr>
         {/each}
         {#each outras as k (k)}
@@ -67,7 +73,10 @@
       </tbody>
     </table>
   </div>
-  <p class="total">Ocupa {kb(tamanho)} neste aparelho. Nada disso sai dele.</p>
+  <p class="total">
+    Ocupa {kb(tamanho)} neste aparelho.
+    {conta.usuario ? 'Com a conta conectada, uma cópia do progresso vai também para a sua conta.' : 'Nada disso sai dele.'}
+  </p>
 
   <div class="acoes">
     <button class="botao botao-secundario" onclick={baixar} disabled={!guardadas.length}>Baixar meus dados (.json)</button>
@@ -83,7 +92,13 @@
     {/if}
   </div>
   {#if confirmando}
-    <p class="alerta">Apaga progresso, diagramas, valores das calculadoras e o aceite dos termos. Não dá para desfazer.</p>
+    <p class="alerta">
+      Apaga progresso, diagramas, valores das calculadoras e o aceite dos termos. Não dá para desfazer.
+      {#if conta.usuario}
+        Você também sai da conta, mas o que está guardado nela continua lá: para apagar, use “Excluir minha conta” na
+        página <a href={link('progresso')}>Progresso</a>.
+      {/if}
+    </p>
   {/if}
   <p class="status" role="status">{aviso}</p>
 </div>

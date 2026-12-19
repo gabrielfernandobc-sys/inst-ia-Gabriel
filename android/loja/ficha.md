@@ -57,8 +57,8 @@ celular ou gere novas com `npm run imagens` (na raiz do repositório).
 
 - **Tipo**: App. **Categoria**: Educação.
 - **Tags**: Educação, Referência (escolha as que a Play Console oferecer).
-- **E-mail de contato**: **(decisão sua)** fica público na página da loja. Use o mesmo do app (`SITE.contato` em
-  `src/lib/site.ts`).
+- **E-mail de contato** (decidido): `instrumentacao.facilitada@gmail.com`, o mesmo do app (`SITE.contato` em
+  `src/lib/site.ts`). Fica público na página da loja.
 - **Site**: o endereço oficial do app (`SITE.url`).
 
 ## Conteúdo do app (Política > Conteúdo do app)
@@ -105,8 +105,25 @@ Dois pontos que você deve conhecer antes de responder "Não coleta":
 2. O botão "Perguntar no Claude" (busca do app) abre o claude.ai com o texto da pergunta, só quando a pessoa toca
    nele, e o app avisa isso antes. É uma ação da pessoa para outro serviço, que tem a própria política.
 
-Se um dia o app tiver login (decisão 1 da lista), a resposta muda: e-mail e identificador da conta passam a ser
-coletados. Atualize a política de privacidade do app antes, e esta ficha depois.
+### Com o login do Google ligado
+
+O login opcional com a conta Google (decisão 1) já está no código, mas só liga quando `SITE.conta` estiver preenchido
+em `src/lib/site.ts` (passo a passo no README). Enquanto estiver vazio, valem as respostas acima. Depois de ligar, troque
+na descrição completa a linha "Seu progresso fica só no seu aparelho. O app não coleta seus dados." por "Seu progresso
+fica no seu aparelho. Se quiser, entre com a sua conta Google para continuar em outro aparelho." e responda assim:
+
+| Pergunta | Resposta sugerida | Por quê |
+| --- | --- | --- |
+| O app coleta ou compartilha algum dos tipos de dados exigidos? | Sim | Quem entra com o Google tem nome, e-mail e progresso guardados no Supabase. |
+| Os dados são criptografados em trânsito? | Sim | Tudo vai por HTTPS. |
+| Quais métodos de criação de conta? | "Login com o Google" (OAuth) | É o único jeito de entrar. |
+| Link para pedir a exclusão da conta | `<endereço do app>#/progresso` | A Play exige um link na web, que funcione sem o app instalado: a pessoa entra no site e toca em "Excluir minha conta". Diga também que pode pedir pelo e-mail de contato. |
+| A pessoa pode pedir para apagar os dados? | Sim | "Excluir minha conta" apaga na hora a conta e o progresso guardado nela. |
+| Informações pessoais | Nome, Endereço de e-mail, IDs de usuário: coletados, não compartilhados, opcionais; finalidades "Funcionalidade do app" e "Gerenciamento da conta" | Vêm da conta Google ao entrar. |
+| Atividade no app | Interações com o app e Outros conteúdos gerados pelo usuário: coletados, não compartilhados, opcionais; finalidade "Funcionalidade do app" | Lições vistas, notas dos quizzes, diagramas montados e desafios vencidos. |
+
+"Não compartilhados" porque, pela definição da Play, enviar dados a um prestador que os processa em nome do app (o
+Supabase) não conta como compartilhamento. Os dados ficam no app só para a função de sincronizar o progresso.
 
 ## Países e conta
 

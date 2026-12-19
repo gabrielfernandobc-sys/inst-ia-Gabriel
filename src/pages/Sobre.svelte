@@ -1,6 +1,6 @@
 <script lang="ts">
   import { link } from '../lib/rota.svelte'
-  import { SITE, anosDireitos } from '../lib/site'
+  import { SITE, anosDireitos, contaConfigurada } from '../lib/site'
 </script>
 
 <h1>Sobre o app</h1>
@@ -36,7 +36,9 @@
   <h2>Seus dados</h2>
   <p>
     Não há cadastro, cookies nem rastreamento. O progresso fica salvo apenas neste aparelho, e você pode baixar ou apagar
-    tudo na <a href={link('privacidade')}>Política de privacidade</a>.
+    tudo na <a href={link('privacidade')}>Política de privacidade</a>.{#if contaConfigurada()}
+      Se quiser continuar em outro aparelho, entre com a sua conta Google na página
+      <a href={link('progresso')}>Progresso</a>: é opcional.{/if}
   </p>
 </section>
 
